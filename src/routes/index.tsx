@@ -6,9 +6,13 @@ import { HomepageSections } from "@/components/home/HomepageSections";
 import { hasEventsSection } from "@/lib/home/sections";
 import { getHomepageData } from "@/lib/home/homepage.server";
 import heroImg from "@/assets/hero-home.jpg";
+import logo from "@/assets/logo.svg";
+import { guildJsonLd } from "@/lib/seo/structured-data";
+
+const guildLd = (origin: string) => guildJsonLd(origin, new URL(logo, origin).href);
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Inland Southern California Brewers Guild — Home" },
       { name: "description", content: "The home of independent craft alcohol producers. The Guild promotes, supports, and connects independently owned producers and industry partners throughout our region." },
@@ -16,6 +20,10 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "The home of independent craft alcohol producers." },
       { property: "og:image", content: heroImg },
       { property: "twitter:image", content: heroImg },
+      // The Guild as an Organization + WebSite, for AI answer engines
+      // (docs/superpowers/specs/2026-12-01-ai-search-phase-1-design.md).
+      ...(loaderData ? [{ "script:ld+json": guildLd(loaderData.siteOrigin)[0] }] : []),
+      ...(loaderData ? [{ "script:ld+json": guildLd(loaderData.siteOrigin)[1] }] : []),
     ],
   }),
   loader: () => getHomepageData(),

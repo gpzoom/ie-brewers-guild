@@ -3,6 +3,7 @@ import { getMemberProfileData } from "@/lib/members/member-profile.server";
 import { validateDirectorySearch } from "@/lib/directory/search-params";
 import { MemberProfileTemplate } from "@/components/profile/MemberProfileTemplate";
 import { ProfilePreviewBanner } from "@/components/guild/ProfilePreviewBanner";
+import { memberJsonLd } from "@/lib/seo/structured-data";
 
 export const Route = createFileRoute("/members_/$slug")({
   validateSearch: validateDirectorySearch,
@@ -46,27 +47,20 @@ export const Route = createFileRoute("/members_/$slug")({
         // doesn't escape "<" or "/", so a value containing
         // "</script><script>..." would break out and execute.
         {
-          "script:ld+json": {
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: member.business_name,
+          // Brewery / FoodEstablishment / LocalBusiness with hours, links,
+          // coordinates and upcoming events, for AI answer engines
+          // (docs/superpowers/specs/2026-12-01-ai-search-phase-1-design.md).
+          "script:ld+json": memberJsonLd({
+            member,
             description,
             url: canonicalUrl,
-            image: ogImageUrl ?? undefined,
-            telephone: member.phone ?? undefined,
-            // city/state are always present (mobile members have no
-            // street_address by design), so PostalAddress is emitted
-            // unconditionally with streetAddress/postalCode added only
-            // when available, rather than omitting address entirely for
-            // every mobile member.
-            address: {
-              "@type": "PostalAddress",
-              ...(member.street_address ? { streetAddress: member.street_address } : {}),
-              addressLocality: member.city,
-              addressRegion: member.state,
-              ...(member.postal_code ? { postalCode: member.postal_code } : {}),
-            },
-          },
+            image: ogImageUrl,
+            hours: loaderData.hours,
+            links: loaderData.links,
+            events: loaderData.events,
+            origin: siteOrigin,
+            now: new Date(loaderData.now),
+          }),
         },
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
