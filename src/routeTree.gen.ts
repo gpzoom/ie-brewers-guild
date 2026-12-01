@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SurveyResultsRouteImport } from './routes/survey-results'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -80,6 +81,11 @@ const TermsRoute = TermsRouteImport.update({
 const SurveyResultsRoute = SurveyResultsRouteImport.update({
   id: '/survey-results',
   path: '/survey-results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SigninRoute = SigninRouteImport.update({
@@ -400,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
@@ -462,6 +469,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
@@ -591,6 +600,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
@@ -653,6 +663,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
@@ -715,6 +726,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/robots.txt'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
@@ -780,6 +792,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SigninRoute: typeof SigninRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SurveyResultsRoute: typeof SurveyResultsRoute
   TermsRoute: typeof TermsRoute
   AdminPreviewRoute: typeof AdminPreviewRoute
@@ -815,6 +828,13 @@ declare module '@tanstack/react-router' {
       path: '/survey-results'
       fullPath: '/survey-results'
       preLoaderRoute: typeof SurveyResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signin': {
@@ -1347,6 +1367,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SigninRoute: SigninRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SurveyResultsRoute: SurveyResultsRoute,
   TermsRoute: TermsRoute,
   AdminPreviewRoute: AdminPreviewRoute,
