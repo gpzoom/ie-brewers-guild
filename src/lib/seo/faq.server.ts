@@ -20,6 +20,7 @@ export const getFaqData = createServerFn({ method: "GET" }).handler(
       business_name: r.business_name,
       city: r.city,
       member_type: r.member_type,
+      business_id: r.business_id,
     }));
     return { items: buildFaq(faqFacts(members, joinOpen)), siteOrigin: new URL(getRequest().url).origin };
   },
