@@ -5,6 +5,7 @@ import { getCategories } from "@/lib/categories/categories.server";
 import { SupplyCategoriesPicker } from "@/components/admin/SupplyCategoriesPicker";
 import { BasicsForm } from "@/components/admin/BasicsForm";
 import { HoursEditor } from "@/components/admin/HoursEditor";
+import { AmenitiesCard } from "@/components/admin/AmenitiesCard";
 import { SameMemberGuard } from "@/components/admin/SameMemberGuard";
 import { FillFromGooglePanel } from "@/components/admin/basics/FillFromGooglePanel";
 
@@ -77,6 +78,7 @@ function BasicsRoute() {
       hours={
         <HoursEditor memberId={memberId} hours={basics.hours} specialHours={basics.special_hours} />
       }
+      amenities={draft.member.member_type === "producer" ? <AmenitiesCard memberId={memberId} /> : undefined}
     />
     </SameMemberGuard>
   );

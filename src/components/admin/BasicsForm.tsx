@@ -189,6 +189,7 @@ export function BasicsForm({
   canChangeSignInEmail = false,
   logo,
   hours,
+  amenities,
   typeChange,
   categories,
   googleFill,
@@ -207,6 +208,8 @@ export function BasicsForm({
   logo?: ReactNode;
   /** The weekly/special hours editor (HoursEditor), shown after IDENTITY. */
   hours?: ReactNode;
+  /** The Amenities card (breweries), shown after the hours. */
+  amenities?: ReactNode;
   /**
    * The portal's "Request a type change" control, shown with the locked
    * type once it's confirmed (docs/member-profiles.md, "Member type: confirm
@@ -777,6 +780,9 @@ export function BasicsForm({
           </div>
         </div>
       )}
+
+      {/* Breweries only (the routes pass it for producers); saves on its own, not with Publish. */}
+      {amenities && !isMobile && amenities}
 
       <p className="border-t border-canvas-2 pt-[22px] text-[13px] text-ink-muted">
         <SaveNoteText />
