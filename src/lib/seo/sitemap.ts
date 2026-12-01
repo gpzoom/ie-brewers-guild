@@ -1,4 +1,5 @@
 import type { MemberType } from "@/lib/supabase/types";
+import { computeBreweryPages } from "@/lib/breweries/regions";
 
 /** A published member, as the sitemap and llms.txt need it. */
 export type SeoMember = {
@@ -43,8 +44,11 @@ function urlEntry(loc: string, modified: string | null): string {
 }
 
 export function buildSitemapXml(origin: string, members: SeoMember[]): string {
+  const breweryPages = computeBreweryPages(members);
   const urls = [
     ...PUBLIC_PAGES.map((path) => urlEntry(`${origin}${path}`, null)),
+    ...(breweryPages.length > 0 ? [urlEntry(`${origin}/breweries`, null)] : []),
+    ...breweryPages.map((page) => urlEntry(`${origin}/breweries/${page.slug}`, null)),
     ...members.map((m) => urlEntry(`${origin}/members/${m.slug}`, lastmod(m.updated_at))),
   ];
   return [
