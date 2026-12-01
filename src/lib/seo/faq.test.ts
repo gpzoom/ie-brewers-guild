@@ -155,6 +155,19 @@ describe("open-today answer", () => {
   });
 });
 
+describe("independence (owner, 2026-12-01: not a membership requirement)", () => {
+  it("says plainly that independence isn't required", () => {
+    const { text } = byId(facts(), "independent");
+    expect(text).toContain("isn't a requirement");
+  });
+
+  it("doesn't describe would-be members as independent in the join answer", () => {
+    for (const joinOpen of [true, false]) {
+      expect(byId(facts({ joinOpen }), "join").text).not.toMatch(/independent/i);
+    }
+  });
+});
+
 describe("faqJsonLd", () => {
   it("is a FAQPage whose answers are the plain-text answers", () => {
     const items = buildFaq(facts());
