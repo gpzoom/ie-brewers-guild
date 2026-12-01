@@ -47,6 +47,21 @@ describe("buildLlmsTxt", () => {
     expect(txt).toContain("[Nowhere]");
   });
 
+  it("lists region and city pages before the members, with brewery counts", () => {
+    const txt = buildLlmsTxt(LIVE, [
+      m({ slug: "a", city: "Palm Springs" }),
+      m({ slug: "b", city: "Indio" }),
+      m({ slug: "c", city: "Indio", member_type: "mobile" }),
+    ]);
+    expect(txt).toContain("## Breweries by region and city");
+    expect(txt).toContain(`- [Breweries in the Coachella Valley](${LIVE}/breweries/coachella-valley): 2 breweries`);
+    expect(txt.indexOf("## Breweries by region and city")).toBeLessThan(txt.indexOf("## Members by city"));
+  });
+
+  it("no breweries section when no page is showing", () => {
+    expect(buildLlmsTxt(LIVE, [m({})])).not.toContain("## Breweries by region");
+  });
+
   it("escapes brackets in names so links stay intact", () => {
     const txt = buildLlmsTxt(LIVE, [m({ business_name: "Brew [Lab]" })]);
     expect(txt).toContain("- [Brew \\[Lab\\]](");

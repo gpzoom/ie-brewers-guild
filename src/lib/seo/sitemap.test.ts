@@ -29,6 +29,18 @@ describe("buildSitemapXml", () => {
     expect(xml).toContain(`<url><loc>${LIVE}/members/a-b</loc><lastmod>2026-11-30</lastmod></url>`);
   });
 
+  it("lists the breweries index and each showing region and city page", () => {
+    const xml = buildSitemapXml(LIVE, [
+      member({ slug: "a", city: "Riverside" }),
+      member({ slug: "b", city: "Riverside" }),
+      member({ slug: "c", city: "Corona" }),
+    ]);
+    expect(xml).toContain(`<loc>${LIVE}/breweries</loc>`);
+    expect(xml).toContain(`<loc>${LIVE}/breweries/riverside-corona</loc>`);
+    expect(xml).toContain(`<loc>${LIVE}/breweries/riverside</loc>`);
+    expect(xml).not.toContain("temecula-valley");
+  });
+
   it("escapes XML characters", () => {
     const xml = buildSitemapXml(LIVE, [member({ slug: "x&y<z" })]);
     expect(xml).toContain("/members/x&amp;y&lt;z</loc>");

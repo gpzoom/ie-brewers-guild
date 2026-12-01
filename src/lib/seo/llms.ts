@@ -1,5 +1,6 @@
 import type { MemberType } from "@/lib/supabase/types";
 import type { SeoMember } from "@/lib/seo/sitemap";
+import { computeBreweryPages } from "@/lib/breweries/regions";
 
 /**
  * llms.txt (https://llmstxt.org): a plain-language map of the site for AI
@@ -45,8 +46,17 @@ export function buildLlmsTxt(origin: string, members: SeoMember[]): string {
     `- [Join the Guild](${origin}/join): membership for independent producers and partners`,
     `- [Contact](${origin}/contact)`,
     "",
-    "## Members by city",
   ];
+  const breweryPages = computeBreweryPages(members);
+  if (breweryPages.length > 0) {
+    lines.push("## Breweries by region and city", "");
+    for (const page of breweryPages) {
+      const count = page.producers.length;
+      lines.push(`- [Breweries in ${linkText(page.heading)}](${origin}/breweries/${page.slug}): ${count} ${count === 1 ? "brewery" : "breweries"}`);
+    }
+    lines.push("");
+  }
+  lines.push("## Members by city");
   for (const city of cities) {
     lines.push("", `### ${city}`, "");
     const list = [...byCity.get(city)!].sort((a, b) => a.business_name.localeCompare(b.business_name));
