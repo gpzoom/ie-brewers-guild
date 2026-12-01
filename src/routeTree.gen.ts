@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrailRouteImport } from './routes/trail'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SurveyResultsRouteImport } from './routes/survey-results'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -102,6 +103,11 @@ const TermsRoute = TermsRouteImport.update({
 const SurveyResultsRoute = SurveyResultsRouteImport.update({
   id: '/survey-results',
   path: '/survey-results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SigninRoute = SigninRouteImport.update({
@@ -504,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/trail': typeof TrailRoute
@@ -583,6 +590,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/trail': typeof TrailRoute
@@ -663,6 +671,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/trail': typeof TrailRoute
@@ -746,6 +755,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/scanner'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/trail'
@@ -825,6 +835,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/scanner'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/trail'
@@ -904,6 +915,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/scanner'
     | '/signin'
+    | '/sitemap.xml'
     | '/survey-results'
     | '/terms'
     | '/trail'
@@ -986,6 +998,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ScannerRoute: typeof ScannerRoute
   SigninRoute: typeof SigninRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SurveyResultsRoute: typeof SurveyResultsRoute
   TermsRoute: typeof TermsRoute
   TrailRoute: typeof TrailRoute
@@ -1039,6 +1052,13 @@ declare module '@tanstack/react-router' {
       path: '/survey-results'
       fullPath: '/survey-results'
       preLoaderRoute: typeof SurveyResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signin': {
@@ -1693,6 +1713,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   ScannerRoute: ScannerRoute,
   SigninRoute: SigninRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SurveyResultsRoute: SurveyResultsRoute,
   TermsRoute: TermsRoute,
   TrailRoute: TrailRoute,
