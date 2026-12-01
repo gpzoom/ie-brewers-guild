@@ -25,8 +25,13 @@ export type FaqFacts = {
   joinOpen: boolean;
 };
 
-export function faqFacts(members: AreaMember[], joinOpen: boolean): FaqFacts {
-  const count = (t: AreaMember["member_type"]) => members.filter((m) => m.member_type === t).length;
+/** A published member row; a multi-location business is several rows sharing a business_id. */
+export type FaqMember = AreaMember & { business_id?: string | null };
+
+export function faqFacts(members: FaqMember[], joinOpen: boolean): FaqFacts {
+  // One per business, as the /members directory shows them (directory.ts groups the same way).
+  const count = (t: AreaMember["member_type"]) =>
+    new Set(members.filter((m) => m.member_type === t).map((m) => m.business_id ?? m.slug)).size;
   return {
     breweries: count("producer"),
     mobile: count("mobile"),
@@ -76,9 +81,9 @@ export function buildFaq(f: FaqFacts): FaqItem[] {
       id: "open-today",
       question: "Which breweries are open today?",
       answer: [
-        "Each ",
+        "Pick a region or city on ",
         { text: "Breweries by region", to: "/breweries" },
-        " page shows which breweries are open today and their hours. A brewery's own page lists its weekly hours and any special hours. Hours can change, so check the brewery's page before you go.",
+        " to see which breweries are open today and their hours, for breweries that list them. A brewery's own page lists its weekly hours and any special hours. Hours can change, so check the brewery's page before you go.",
       ],
     },
     {

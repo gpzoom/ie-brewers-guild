@@ -133,6 +133,28 @@ describe("faqFacts", () => {
   });
 });
 
+describe("faqFacts locations", () => {
+  it("counts a business with several locations once", () => {
+    const loc = (slug: string, city: string) => ({
+      slug,
+      business_name: "Multi",
+      city,
+      member_type: "producer" as const,
+      business_id: "biz-1",
+    });
+    const f = faqFacts([loc("m-ontario", "Ontario"), loc("m-upland", "Upland"), { ...loc("solo", "Chino"), business_id: null }], false);
+    expect(f.breweries).toBe(2);
+  });
+});
+
+describe("open-today answer", () => {
+  it("tells visitors to pick a region or city, where the hours are", () => {
+    const { text } = byId(facts(), "open-today");
+    expect(text).toContain("Pick a region or city");
+    expect(text).toContain("open today");
+  });
+});
+
 describe("faqJsonLd", () => {
   it("is a FAQPage whose answers are the plain-text answers", () => {
     const items = buildFaq(facts());
