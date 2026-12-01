@@ -138,7 +138,7 @@ export function buildFaq(f: FaqFacts): FaqItem[] {
       id: "independent",
       question: "Are Guild breweries independently owned?",
       answer: [
-        "The Guild exists to promote and support independently owned craft producers. Its producer members are local breweries, wineries, cideries, meaderies and distilleries. ",
+        "Not always. Independent ownership isn't a requirement to join the Guild. Its producer members are breweries, wineries, cideries, meaderies and distilleries in the region. ",
         { text: "Read more about the Guild", to: "/about" },
         ".",
       ],
@@ -155,12 +155,12 @@ export function buildFaq(f: FaqFacts): FaqItem[] {
       question: "How does a brewery join the Guild?",
       answer: f.joinOpen
         ? [
-            "Breweries and other independent producers, mobile businesses such as food trucks, and affiliate businesses such as suppliers can apply on the ",
+            "Breweries and other craft producers, mobile businesses such as food trucks, and affiliate businesses such as suppliers can apply on the ",
             { text: "Join the Guild", to: "/join" },
             " page. You'll see a preview of your member page in seconds, and the Guild reviews every application before the page goes live.",
           ]
         : [
-            "Online joining opens soon for breweries and other independent producers, mobile businesses such as food trucks, and affiliate businesses such as suppliers. Until then, ",
+            "Online joining opens soon for breweries and other craft producers, mobile businesses such as food trucks, and affiliate businesses such as suppliers. Until then, ",
             { text: "contact us", to: "/contact" },
             " and we'll help you get started.",
           ],
