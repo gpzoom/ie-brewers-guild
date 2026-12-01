@@ -1,6 +1,7 @@
 import type { HoursRow, MemberLinkRow, MemberRow, MemberType } from "@/lib/supabase/types";
 import type { ProfileEvent } from "@/lib/events/guest-display";
 import type { BreweryPage } from "@/lib/breweries/regions";
+import { amenityLabels } from "@/lib/members/amenities";
 
 /**
  * schema.org data for AI answer engines and search
@@ -103,6 +104,12 @@ export function memberJsonLd(args: {
   const hours = openingHours(args.hours);
   const sameAs = args.links.filter((l) => SAME_AS_KINDS.has(l.kind) && l.url).map((l) => l.url);
   const events = eventsLd(member, args.events, url, args.now);
+  // Confirmed amenities only (members.amenities), plus the kitchen switch.
+  const features = amenityLabels(member.amenities ?? [], member.has_kitchen === true).map((name) => ({
+    "@type": "LocationFeatureSpecification",
+    name,
+    value: true,
+  }));
   // Numeric columns can arrive as text; send numbers or nothing.
   const lat = member.latitude == null ? NaN : Number(member.latitude);
   const lng = member.longitude == null ? NaN : Number(member.longitude);
@@ -129,6 +136,7 @@ export function memberJsonLd(args: {
     ...(hasGeo ? { geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng } } : {}),
     ...(hours.length > 0 ? { openingHoursSpecification: hours } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
+    ...(features.length > 0 ? { amenityFeature: features } : {}),
     memberOf: { "@id": organizationId(origin) },
     ...(events.length > 0 ? { event: events } : {}),
   };

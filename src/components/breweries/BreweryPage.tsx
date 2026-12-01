@@ -48,6 +48,15 @@ function Card({ card }: { card: BreweryCard }) {
             <span>{card.openLine}</span>
           </p>
         )}
+        {card.amenities.length > 0 && (
+          <ul aria-label="Amenities" className="relative z-10 mt-0.5 flex flex-wrap gap-1.5">
+            {card.amenities.map((label) => (
+              <li key={label} className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                {label}
+              </li>
+            ))}
+          </ul>
+        )}
         {card.nextEvent && (
           <p className="flex gap-2 text-[13px] leading-snug text-foreground">
             <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0" />

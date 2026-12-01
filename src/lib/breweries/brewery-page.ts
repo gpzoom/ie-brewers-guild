@@ -1,6 +1,7 @@
 import type { EventRow, HoursRow, SpecialHoursRow } from "@/lib/supabase/types";
 import { getZonedNow } from "@/lib/hours/open-now";
 import type { BreweryPage } from "@/lib/breweries/regions";
+import { amenityLabels } from "@/lib/members/amenities";
 
 /**
  * Shapes one "Breweries in …" page (docs/superpowers/specs/2026-12-01-region-city-pages-design.md).
@@ -16,6 +17,8 @@ export type BreweryCard = {
   /** "Open today 12–9 pm", "Closed today", or null with no hours on file. */
   openLine: string | null;
   nextEvent: { title: string; when: string } | null;
+  /** Confirmed amenity labels, "Kitchen" first (src/lib/members/amenities.ts). */
+  amenities: string[];
 };
 
 export type BreweryEventItem = {
@@ -126,6 +129,8 @@ export function assembleBreweryPage(args: {
   hoursBySlug: Map<string, BreweryHours>;
   events: PageEvent[];
   now: Date;
+  /** Each brewery's confirmed amenities and kitchen switch, by slug. */
+  facts?: Map<string, { amenities: readonly string[]; hasKitchen: boolean }>;
 }): { cards: BreweryCard[]; events: BreweryEventItem[] } {
   const start = args.now.getTime();
   const upcoming = args.events
@@ -152,6 +157,7 @@ export function assembleBreweryPage(args: {
       logoBackground: logo?.logoBackground ?? null,
       openLine: openLine(args.hoursBySlug.get(p.slug), args.now),
       nextEvent: next ? { title: next.title, when: next.when } : null,
+      amenities: amenityLabels(args.facts?.get(p.slug)?.amenities ?? [], args.facts?.get(p.slug)?.hasKitchen === true),
     };
   });
 

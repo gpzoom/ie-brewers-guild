@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { StopTapCard } from "@/lib/tap-card/trail.server";
 import { ProfileHero } from "@/components/profile/ProfileHero";
 import { StatusBlock } from "@/components/profile/StatusBlock";
+import { AmenityLabels } from "@/components/profile/AmenityLabels";
 import { ScheduleChips } from "@/components/profile/ScheduleChips";
 import { EventsModule } from "@/components/profile/EventsModule";
 import { FoodCalendarModule } from "@/components/profile/FoodCalendarModule";
@@ -239,6 +240,9 @@ export function MemberProfileTemplate({ data, search, mediaMode, hideVisitorCont
               tonightEvent={tonightEvent}
               now={now}
             />
+            {member.member_type === "producer" && (
+              <AmenityLabels amenities={member.amenities} hasKitchen={member.has_kitchen === true} />
+            )}
             <DiscountBlock member={member} />
             {tapCard && <TapCardStopNote tapCard={tapCard} />}
             <CategoryChips categories={categories} memberType={member.member_type} />
