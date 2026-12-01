@@ -155,5 +155,11 @@ export function assembleBreweryPage(args: {
     };
   });
 
-  return { cards, events: upcoming.slice(0, MAX_EVENTS) };
+  // Owner, 2026-12-01: breweries that haven't filled out their weekly hours
+  // (no day with times or marked closed) go to the bottom; A–Z within each group.
+  const hasWeeklyHours = (slug: string) =>
+    (args.hoursBySlug.get(slug)?.hours ?? []).some((r) => r.is_closed || (r.opens_at && r.closes_at));
+  const ranked = [...cards.filter((c) => hasWeeklyHours(c.slug)), ...cards.filter((c) => !hasWeeklyHours(c.slug))];
+
+  return { cards: ranked, events: upcoming.slice(0, MAX_EVENTS) };
 }
