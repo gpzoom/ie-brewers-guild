@@ -103,7 +103,8 @@ export const getBreweryPageData = createServerFn({ method: "GET" })
     const regionPages = pages.filter((p) => p.kind === "region");
     const region = page.regionSlug ? (regionPages.find((p) => p.slug === page.regionSlug) ?? null) : null;
     return {
-      page,
+      // The search engines' list (ItemList) follows the cards' order.
+      page: { ...page, producers: cards.map((c) => page.producers.find((p) => p.slug === c.slug)!) },
       cards,
       events: eventItems,
       nearby: page.nearby.map((n) => ({

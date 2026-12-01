@@ -94,6 +94,27 @@ describe("assembleBreweryPage: cards", () => {
     expect(cards[1]).toMatchObject({ name: "Zed Brewing", city: "Palm Springs", logo: "/z.png", logoBackground: "#000" });
   });
 
+  it("breweries without weekly hours go to the bottom, A–Z within each group (owner, 2026-12-01)", () => {
+    const three: BreweryPage = {
+      ...page,
+      producers: [
+        { slug: "a", business_name: "Ace", city: "Indio", member_type: "producer" },
+        { slug: "b", business_name: "Bee", city: "Indio", member_type: "producer" },
+        { slug: "c", business_name: "Cee", city: "Indio", member_type: "producer" },
+        { slug: "d", business_name: "Dee", city: "Indio", member_type: "producer" },
+      ],
+    };
+    const { cards } = build({
+      page: three,
+      hoursBySlug: new Map([
+        ["a", { timezone: TZ, hours: [], specialHours: [special({ date: "2026-12-24" })] }],
+        ["b", { timezone: TZ, hours: [hour({ weekday: 5, is_closed: true, opens_at: null, closes_at: null })], specialHours: [] }],
+        ["d", { timezone: TZ, hours: [hour({})], specialHours: [] }],
+      ]),
+    });
+    expect(cards.map((c) => c.slug)).toEqual(["b", "d", "a", "c"]);
+  });
+
   it("today's hours, in the brewery's own time zone", () => {
     const { cards } = build({
       hoursBySlug: new Map([
