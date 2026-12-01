@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@vis.gl/react-google-maps", () => ({}));
 vi.mock("./MembersV2Map", () => ({ MembersV2Map: () => null }));
-vi.mock("@tanstack/react-router", () => ({ Link: () => null, useNavigate: () => () => {} }));
+vi.mock("@tanstack/react-router", async () => {
+  const { createElement: h } = await import("react");
+  return {
+    Link: ({ children, to }: { children?: unknown; to: string }) => h("a", { href: to }, children as never),
+    useNavigate: () => () => {},
+  };
+});
 const { visibleCards, MembersV2Page } = await import("./MembersV2Page");
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,6 +29,13 @@ describe("visibleCards", () => {
   });
   it("type filter and search apply together", () => {
     expect(visibleCards(cards, { query: "tru", type: "mobile", origin: null }).map((x) => x.name)).toEqual(["Truck"]);
+  });
+});
+
+describe("browse by region", () => {
+  it("links to the breweries-by-region pages", () => {
+    const html = renderToStaticMarkup(createElement(MembersV2Page, { cards: [], pins: [], search: {} }));
+    expect(html).toMatch(/<a href="\/breweries"[^>]*>Browse breweries by region/);
   });
 });
 
