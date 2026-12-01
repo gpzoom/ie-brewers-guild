@@ -86,6 +86,12 @@ describe("getPlaceDetails", () => {
     expect(out.id).toBe("abc");
   });
 
+  it("asks for the amenity hints too", () => {
+    for (const field of ["allowsDogs", "goodForChildren", "outdoorSeating", "liveMusic", "accessibilityOptions"]) {
+      expect(DETAILS_FIELD_MASK.split(",")).toContain(field);
+    }
+  });
+
   it("encodes the place id", async () => {
     const f = fakeFetch({ id: "a/b" });
     await getPlaceDetails("a/b", f);
