@@ -1,5 +1,6 @@
 import type { HoursRow, MemberLinkRow, MemberRow, MemberType } from "@/lib/supabase/types";
 import type { ProfileEvent } from "@/lib/events/guest-display";
+import type { BreweryPage } from "@/lib/breweries/regions";
 
 /**
  * schema.org data for AI answer engines and search
@@ -131,6 +132,35 @@ export function memberJsonLd(args: {
     memberOf: { "@id": organizationId(origin) },
     ...(events.length > 0 ? { event: events } : {}),
   };
+}
+
+/** A "Breweries in …" page: the list of breweries, then Home › Breweries › {name}. */
+export function breweryListJsonLd(args: { origin: string; page: BreweryPage; url: string }): [Record<string, unknown>, Record<string, unknown>] {
+  const { origin, page, url } = args;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: `Breweries in ${page.heading}`,
+      url,
+      numberOfItems: page.producers.length,
+      itemListElement: page.producers.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${origin}/members/${p.slug}`,
+        name: p.business_name,
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "Breweries", item: `${origin}/breweries` },
+        { "@type": "ListItem", position: 3, name: page.name, item: url },
+      ],
+    },
+  ];
 }
 
 export function guildJsonLd(origin: string, logoUrl: string): Record<string, unknown>[] {

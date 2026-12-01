@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HoursRow, MemberLinkRow, MemberRow } from "@/lib/supabase/types";
 import type { ProfileEvent } from "@/lib/events/guest-display";
-import { guildJsonLd, memberJsonLd } from "./structured-data";
+import { breweryListJsonLd, guildJsonLd, memberJsonLd } from "./structured-data";
 
 const LIVE = "https://iscbrewersguild.org";
 const now = new Date("2026-12-01T20:00:00Z");
@@ -159,6 +159,43 @@ describe("memberJsonLd", () => {
   it("at most 10 events", () => {
     const many = Array.from({ length: 14 }, (_, i) => ev({ id: `e${i}`, starts_at: at(i + 1) }));
     expect((build({ events: many }).event as unknown[]).length).toBe(10);
+  });
+});
+
+describe("breweryListJsonLd", () => {
+  it("an ItemList of the breweries, then breadcrumbs", () => {
+    const page = {
+      kind: "region" as const,
+      slug: "coachella-valley",
+      name: "Coachella Valley",
+      heading: "the Coachella Valley",
+      cities: ["Indio"],
+      producers: [
+        { slug: "a", business_name: "Ace", city: "Indio", member_type: "producer" as const },
+        { slug: "b", business_name: "Bee", city: "Indio", member_type: "producer" as const },
+      ],
+      nearby: [],
+      regionSlug: null,
+    };
+    const [list, crumbs] = breweryListJsonLd({ origin: LIVE, page, url: `${LIVE}/breweries/coachella-valley` });
+    expect(list).toMatchObject({
+      "@type": "ItemList",
+      name: "Breweries in the Coachella Valley",
+      url: `${LIVE}/breweries/coachella-valley`,
+      numberOfItems: 2,
+    });
+    expect((list.itemListElement as unknown[])[1]).toEqual({
+      "@type": "ListItem",
+      position: 2,
+      url: `${LIVE}/members/b`,
+      name: "Bee",
+    });
+    expect(crumbs).toMatchObject({ "@type": "BreadcrumbList" });
+    expect((crumbs.itemListElement as Array<Record<string, unknown>>).map((c) => c.name)).toEqual([
+      "Home",
+      "Breweries",
+      "Coachella Valley",
+    ]);
   });
 });
 

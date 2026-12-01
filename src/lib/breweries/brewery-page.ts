@@ -33,7 +33,20 @@ export type PageEvent = Pick<
   "id" | "member_id" | "title" | "starts_at" | "ends_at" | "all_day" | "venue_name" | "overlay_status" | "overlay_starts_at" | "is_hidden"
 > & { memberSlug: string; memberName: string; timezone: string };
 
-export type BreweryHours = { timezone: string; hours: HoursRow[]; specialHours: SpecialHoursRow[] };
+export type NearbyMember = { slug: string; name: string; city: string; type: "Mobile member" | "Affiliate Member" };
+
+/** Everything one page shows (getBreweryPageData). */
+export type BreweryPageData = {
+  page: BreweryPage;
+  cards: BreweryCard[];
+  events: BreweryEventItem[];
+  nearby: NearbyMember[];
+  region: { slug: string; heading: string } | null;
+  otherRegions: Array<{ slug: string; heading: string }>;
+  siteOrigin: string;
+};
+
+export type BreweryHours ={ timezone: string; hours: HoursRow[]; specialHours: SpecialHoursRow[] };
 
 const WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_EVENTS = 12;

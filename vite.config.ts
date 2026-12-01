@@ -447,6 +447,11 @@ export default defineConfig(async ({ command, mode }) => {
             // only imported by src/server.ts's scheduled handler, so it
             // stays protected.
             "src/lib/members/members-v2.server.ts",
+            // "Breweries in …" pages (2026-12-01): brewery-page.server.ts's
+            // createServerFn exports (getBreweryIndexData, getBreweryPageData)
+            // are imported straight into the /breweries route loaders -- the
+            // same RPC pattern as members-v2.server.ts above.
+            "src/lib/breweries/brewery-page.server.ts",
             // Guild Mobile members at taprooms (2026-10-07): guest-stops.server.ts's
             // createServerFn exports (listGuestStops, setGuestStopStatus) are
             // called from GuestStopsBox, a client component. The linker,
