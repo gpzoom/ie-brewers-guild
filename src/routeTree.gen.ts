@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SurveyResultsRouteImport } from './routes/survey-results'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as Members2RouteImport } from './routes/members-2'
@@ -84,6 +85,11 @@ const SurveyResultsRoute = SurveyResultsRouteImport.update({
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -392,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
@@ -453,6 +460,7 @@ export interface FileRoutesByTo {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
@@ -515,6 +523,7 @@ export interface FileRoutesById {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
@@ -580,6 +589,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/signin'
     | '/survey-results'
     | '/terms'
@@ -641,6 +651,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/signin'
     | '/survey-results'
     | '/terms'
@@ -702,6 +713,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/signin'
     | '/survey-results'
     | '/terms'
@@ -766,6 +778,7 @@ export interface RootRouteChildren {
   Members2Route: typeof Members2Route
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SigninRoute: typeof SigninRoute
   SurveyResultsRoute: typeof SurveyResultsRoute
   TermsRoute: typeof TermsRoute
@@ -809,6 +822,13 @@ declare module '@tanstack/react-router' {
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1325,6 +1345,7 @@ const rootRouteChildren: RootRouteChildren = {
   Members2Route: Members2Route,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SigninRoute: SigninRoute,
   SurveyResultsRoute: SurveyResultsRoute,
   TermsRoute: TermsRoute,
