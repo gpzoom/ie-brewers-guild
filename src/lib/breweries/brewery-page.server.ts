@@ -8,9 +8,8 @@ import type { HoursRow, SpecialHoursRow } from "@/lib/supabase/types";
 import { computeBreweryPages, REGIONS, type AreaMember, type BreweryPage } from "@/lib/breweries/regions";
 import {
   assembleBreweryPage,
-  type BreweryCard,
-  type BreweryEventItem,
   type BreweryHours,
+  type BreweryPageData,
   type PageEvent,
 } from "@/lib/breweries/brewery-page";
 
@@ -22,18 +21,6 @@ import {
 
 const EVENT_COLUMNS =
   "id, member_id, title, starts_at, ends_at, all_day, venue_name, overlay_status, overlay_starts_at, is_hidden";
-
-export type NearbyMember = { slug: string; name: string; city: string; type: "Mobile member" | "Affiliate Member" };
-
-export type BreweryPageData = {
-  page: BreweryPage;
-  cards: BreweryCard[];
-  events: BreweryEventItem[];
-  nearby: NearbyMember[];
-  region: { slug: string; heading: string } | null;
-  otherRegions: Array<{ slug: string; heading: string }>;
-  siteOrigin: string;
-};
 
 async function loadPages() {
   const supabase = await getSupabaseServerClient();

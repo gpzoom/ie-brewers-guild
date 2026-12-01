@@ -29,6 +29,7 @@ import { Route as GuildRouteImport } from './routes/guild'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CardRouteImport } from './routes/card'
+import { Route as BreweriesRouteImport } from './routes/breweries'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -65,6 +66,7 @@ import { Route as GuildAlertsRouteImport } from './routes/guild.alerts'
 import { Route as GuildAdminsRouteImport } from './routes/guild.admins'
 import { Route as CardSigninRouteImport } from './routes/card_.signin'
 import { Route as CardJoinRouteImport } from './routes/card_.join'
+import { Route as BreweriesSlugRouteImport } from './routes/breweries_.$slug'
 import { Route as AuthConfirmRouteImport } from './routes/auth.confirm'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AdminPreviewRouteImport } from './routes/admin_.preview'
@@ -189,6 +191,11 @@ const ContactRoute = ContactRouteImport.update({
 const CardRoute = CardRouteImport.update({
   id: '/card',
   path: '/card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BreweriesRoute = BreweriesRouteImport.update({
+  id: '/breweries',
+  path: '/breweries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -371,6 +378,11 @@ const CardJoinRoute = CardJoinRouteImport.update({
   path: '/card/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BreweriesSlugRoute = BreweriesSlugRouteImport.update({
+  id: '/breweries_/$slug',
+  path: '/breweries/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthConfirmRoute = AuthConfirmRouteImport.update({
   id: '/auth/confirm',
   path: '/auth/confirm',
@@ -501,6 +513,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/breweries': typeof BreweriesRoute
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
@@ -537,6 +550,7 @@ export interface FileRoutesByFullPath {
   '/admin/preview': typeof AdminPreviewRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/breweries/$slug': typeof BreweriesSlugRoute
   '/card/join': typeof CardJoinRoute
   '/card/signin': typeof CardSigninRoute
   '/guild/admins': typeof GuildAdminsRoute
@@ -583,6 +597,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/breweries': typeof BreweriesRoute
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
@@ -618,6 +633,7 @@ export interface FileRoutesByTo {
   '/admin/preview': typeof AdminPreviewRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/breweries/$slug': typeof BreweriesSlugRoute
   '/card/join': typeof CardJoinRoute
   '/card/signin': typeof CardSigninRoute
   '/guild/admins': typeof GuildAdminsRoute
@@ -664,6 +680,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/breweries': typeof BreweriesRoute
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
@@ -700,6 +717,7 @@ export interface FileRoutesById {
   '/admin_/preview': typeof AdminPreviewRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/confirm': typeof AuthConfirmRoute
+  '/breweries_/$slug': typeof BreweriesSlugRoute
   '/card_/join': typeof CardJoinRoute
   '/card_/signin': typeof CardSigninRoute
   '/guild/admins': typeof GuildAdminsRoute
@@ -749,6 +767,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/breweries'
     | '/card'
     | '/contact'
     | '/events'
@@ -785,6 +804,7 @@ export interface FileRouteTypes {
     | '/admin/preview'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/breweries/$slug'
     | '/card/join'
     | '/card/signin'
     | '/guild/admins'
@@ -831,6 +851,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/breweries'
     | '/card'
     | '/contact'
     | '/events'
@@ -866,6 +887,7 @@ export interface FileRouteTypes {
     | '/admin/preview'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/breweries/$slug'
     | '/card/join'
     | '/card/signin'
     | '/guild/admins'
@@ -911,6 +933,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/breweries'
     | '/card'
     | '/contact'
     | '/events'
@@ -947,6 +970,7 @@ export interface FileRouteTypes {
     | '/admin_/preview'
     | '/auth/callback'
     | '/auth/confirm'
+    | '/breweries_/$slug'
     | '/card_/join'
     | '/card_/signin'
     | '/guild/admins'
@@ -995,6 +1019,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BreweriesRoute: typeof BreweriesRoute
   CardRoute: typeof CardRoute
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
@@ -1018,6 +1043,7 @@ export interface RootRouteChildren {
   AdminPreviewRoute: typeof AdminPreviewRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthConfirmRoute: typeof AuthConfirmRoute
+  BreweriesSlugRoute: typeof BreweriesSlugRoute
   CardJoinRoute: typeof CardJoinRoute
   CardSigninRoute: typeof CardSigninRoute
   JoinFinishRoute: typeof JoinFinishRoute
@@ -1184,6 +1210,13 @@ declare module '@tanstack/react-router' {
       path: '/card'
       fullPath: '/card'
       preLoaderRoute: typeof CardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/breweries': {
+      id: '/breweries'
+      path: '/breweries'
+      fullPath: '/breweries'
+      preLoaderRoute: typeof BreweriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -1436,6 +1469,13 @@ declare module '@tanstack/react-router' {
       path: '/card/join'
       fullPath: '/card/join'
       preLoaderRoute: typeof CardJoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/breweries_/$slug': {
+      id: '/breweries_/$slug'
+      path: '/breweries/$slug'
+      fullPath: '/breweries/$slug'
+      preLoaderRoute: typeof BreweriesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/confirm': {
@@ -1718,6 +1758,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  BreweriesRoute: BreweriesRoute,
   CardRoute: CardRoute,
   ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
@@ -1741,6 +1782,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPreviewRoute: AdminPreviewRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthConfirmRoute: AuthConfirmRoute,
+  BreweriesSlugRoute: BreweriesSlugRoute,
   CardJoinRoute: CardJoinRoute,
   CardSigninRoute: CardSigninRoute,
   JoinFinishRoute: JoinFinishRoute,
