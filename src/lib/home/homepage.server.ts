@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { getSupabaseServerClient, getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import {
@@ -43,6 +44,8 @@ export type HomepageData = {
   heroImageUrl: string | null;
   /** The blocks below the hero, in order (src/lib/home/sections.ts). */
   sections: VisibleSection[];
+  /** This site's origin, for the Guild's structured data. */
+  siteOrigin: string;
 };
 
 const EVENT_COLUMNS =
@@ -261,6 +264,7 @@ export const getHomepageData = createServerFn({ method: "GET" }).handler(
     // Which version of a shared night shows first this visit (2026-11-13
     // alternation spec). Picked here so the browser renders the same.
     const startOffset: 0 | 1 = Math.random() < 0.5 ? 0 : 1;
-    return { cards, guildEvent: nextGuildEvent(guildEvents, now), startOffset, sections, ...settings };
+    const siteOrigin = new URL(getRequest().url).origin;
+    return { cards, guildEvent: nextGuildEvent(guildEvents, now), startOffset, sections, siteOrigin, ...settings };
   },
 );
