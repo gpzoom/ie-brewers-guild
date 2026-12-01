@@ -23,12 +23,12 @@ type ViewProps = {
 export function AmenitiesCardView({ state, ticked, busy, message, onToggle, onSave }: ViewProps) {
   const instant = state.canConfirm && state.confirmed;
   const note = !state.canConfirm
-    ? "Your ticks are suggestions. They go public when the brewery saves them."
+    ? "Your checks are suggestions. They go public when the brewery saves them."
     : instant
-      ? "Changes save as you tick."
+      ? "Each change saves as you check or uncheck a box."
       : state.suggestions.length > 0
-        ? "Google suggests the ticked ones. Check them and save."
-        : "Tick what applies, then save.";
+        ? "Google suggests the checked ones. Look them over and save."
+        : "Check what applies, then save.";
   const publicNow = state.confirmed ? amenityLabels(state.amenities, false) : [];
 
   return (
@@ -45,8 +45,11 @@ export function AmenitiesCardView({ state, ticked, busy, message, onToggle, onSa
             <input
               type="checkbox"
               checked={ticked.has(a.key)}
-              disabled={busy}
-              onChange={() => onToggle(a.key)}
+              // Not `disabled`: a disabled box drops keyboard focus mid-save.
+              aria-disabled={busy}
+              onChange={() => {
+                if (!busy) onToggle(a.key);
+              }}
               className="size-[18px] accent-ink"
             /><span className="text-[14px] text-ink">{a.label}</span>
           </label>
@@ -67,11 +70,10 @@ export function AmenitiesCardView({ state, ticked, busy, message, onToggle, onSa
           >{state.canConfirm ? "Save" : "Save suggestions"}</button>
         </div>
       )}
-      {message && (
-        <p role={message.kind === "error" ? "alert" : "status"} className={cn("text-[13px]", message.kind === "error" ? "text-[#B42318]" : "text-ink-muted")}>
-          {message.text}
-        </p>
-      )}
+      {/* Always mounted, so screen readers announce "Saved." when it fills in. */}
+      <p role="status" aria-live="polite" className={cn("min-h-[1lh] text-[13px]", message?.kind === "error" ? "text-[#B42318]" : "text-ink-muted")}>
+        {message?.text ?? ""}
+      </p>
     </section>
   );
 }

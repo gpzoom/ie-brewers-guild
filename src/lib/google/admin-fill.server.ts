@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getSupabaseServerClientForRequest } from "@/lib/supabase/server";
+import { getSupabaseServerClientForRequest, getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { loadMemberDraftBundle, touchImpersonation } from "@/lib/drafts/drafts.server";
 import { normalizeSections, type DraftSection } from "@/lib/drafts/sections";
 import { validateDraftPatch } from "@/lib/drafts/validate-patch";
@@ -87,13 +87,20 @@ export const adminFillFromGoogle = createServerFn({ method: "POST" })
       .eq("id", data.memberId);
     if (placeError) throw new Error(placeError.message || "Couldn't remember the Google match.");
 
-    // Google's amenity hints become SUGGESTIONS (a Guild admin can only
-    // suggest; save_member_amenities checks). Only breweries have amenities,
-    // so the function refusing a mobile/Affiliate Member is expected; a
-    // failure here never undoes the fill.
+    // Google's amenity hints are only ever SUGGESTIONS (owner, 2026-12-01),
+    // even when the Guild admin is also linked to this brewery (where the
+    // card's own save would confirm). requireGuildAdmin passed above, so the
+    // service client writes amenity_suggestions directly -- never amenities.
+    // Breweries only; a failure here never undoes the fill.
     const suggested = amenitiesFromGoogle(place);
     if (suggested.length > 0) {
-      await supabase.rpc("save_member_amenities", { p_member_id: data.memberId, p_amenities: suggested });
+      const service = await getSupabaseServiceRoleClient();
+      const { error: suggestError } = await service
+        .from("members")
+        .update({ amenity_suggestions: suggested })
+        .eq("id", data.memberId)
+        .eq("member_type", "producer");
+      if (suggestError) console.error("adminFillFromGoogle: couldn't store amenity suggestions", suggestError.message);
     }
 
     await touchImpersonation(data.memberId);
