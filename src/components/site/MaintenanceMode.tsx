@@ -34,7 +34,7 @@ export function MaintenanceMode() {
 
       <div className="mt-8 flex items-center gap-4 text-foreground/70">
         <a
-          href="https://www.instagram.com/iebrewers/"
+          href="https://www.instagram.com/isc_brewersguild/"
           target="_blank"
           rel="noreferrer"
           aria-label="Instagram"

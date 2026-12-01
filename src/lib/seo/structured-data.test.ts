@@ -219,7 +219,7 @@ describe("guildJsonLd", () => {
       url: `${LIVE}/`,
       logo: `${LIVE}/assets/logo.svg`,
       areaServed: "Inland Southern California",
-      sameAs: ["https://www.instagram.com/iebrewers/", "https://www.facebook.com/iebrewersguild/"],
+      sameAs: ["https://www.instagram.com/isc_brewersguild/", "https://www.facebook.com/iebrewersguild/"],
     });
     expect(site).toMatchObject({ "@type": "WebSite", url: `${LIVE}/`, publisher: { "@id": `${LIVE}/#organization` } });
   });

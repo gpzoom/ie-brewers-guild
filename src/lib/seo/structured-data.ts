@@ -12,7 +12,7 @@ import { amenityLabels } from "@/lib/members/amenities";
 
 const GUILD_NAME = "Inland Southern California Brewers Guild";
 /** The Guild's own social pages, as linked in the site header and footer. */
-const GUILD_SOCIAL = ["https://www.instagram.com/iebrewers/", "https://www.facebook.com/iebrewersguild/"];
+const GUILD_SOCIAL = ["https://www.instagram.com/isc_brewersguild/", "https://www.facebook.com/iebrewersguild/"];
 const MAX_EVENTS = 10;
 
 const MEMBER_SCHEMA_TYPE: Record<MemberType, string> = {
