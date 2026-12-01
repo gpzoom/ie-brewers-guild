@@ -447,6 +447,10 @@ export default defineConfig(async ({ command, mode }) => {
             // only imported by src/server.ts's scheduled handler, so it
             // stays protected.
             "src/lib/members/members-v2.server.ts",
+            // Brewery amenities (2026-12-01): amenities.server.ts's createServerFn
+            // exports are imported by the AmenitiesCard on Basics & hours, like
+            // calendar-connection.server.ts's kitchen switch.
+            "src/lib/members/amenities.server.ts",
             // "Breweries in …" pages (2026-12-01): brewery-page.server.ts's
             // createServerFn exports (getBreweryIndexData, getBreweryPageData)
             // are imported straight into the /breweries route loaders -- the

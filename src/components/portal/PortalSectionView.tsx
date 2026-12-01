@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PortalSectionData, PortalShell } from "@/lib/portal/portal-shell.server";
 import { BasicsForm } from "@/components/admin/BasicsForm";
 import { HoursEditor } from "@/components/admin/HoursEditor";
+import { AmenitiesCard } from "@/components/admin/AmenitiesCard";
 import { LogoPhotosCoverSection } from "@/components/admin/LogoPhotosCoverSection";
 import { EventsEditor } from "@/components/admin/EventsEditor";
 import { GuestStopsBox } from "@/components/admin/GuestStopsBox";
@@ -111,6 +112,9 @@ export function PortalSectionView({
                 hours={basics.hours}
                 specialHours={basics.special_hours}
               />
+            }
+            amenities={
+              data.draft.member.member_type === "producer" ? <AmenitiesCard memberId={shell.memberId} /> : undefined
             }
           />
         </div>
