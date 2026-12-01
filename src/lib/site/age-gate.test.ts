@@ -89,6 +89,14 @@ describe("isCrawler", () => {
     expect(isCrawler("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1")).toBe(false);
     expect(isCrawler(null)).toBe(false);
   });
+
+  it("AI answer tools skip the check too (owner, 2026-12-01)", () => {
+    expect(isCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot")).toBe(true);
+    expect(isCrawler("Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)")).toBe(true);
+  });
 });
 
 describe("the cookie", () => {
