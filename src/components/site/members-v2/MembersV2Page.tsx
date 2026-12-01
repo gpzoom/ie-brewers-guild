@@ -1,6 +1,6 @@
 /// <reference types="google.maps" />
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Crosshair, List, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import type { V2Card, V2Pin } from "@/lib/members/members-v2";
 import type { MemberType } from "@/lib/supabase/types";
@@ -145,6 +145,9 @@ export function MembersV2Page(props: { cards: V2Card[]; pins: V2Pin[]; search: D
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary lg:text-xs">Find a member</p>
           <h1 className="mt-1.5 text-[26px] lg:text-[38px]">Members on the map.</h1>
+          <Link to="/breweries" className="mt-1 inline-flex min-h-8 items-center text-[13px] font-semibold text-primary hover:underline">
+            Browse breweries by region →
+          </Link>
         </div>
         <p className="mt-1.5 text-sm text-muted-foreground lg:max-w-[470px] lg:text-right lg:text-[15px]">
           <span className="lg:hidden">Search by name, or see who is near you.</span>
