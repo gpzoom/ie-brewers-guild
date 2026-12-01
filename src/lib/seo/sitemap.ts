@@ -15,7 +15,7 @@ export const PUBLIC_PAGES = [
   "/about",
   "/members",
   "/events",
-  "/trail",
+  // "/trail" joins this list when the Beer Trail launches (it isn't live yet).
   "/news",
   "/jobs",
   "/join",
