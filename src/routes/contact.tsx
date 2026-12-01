@@ -37,8 +37,8 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
 });
 
-const GUILD_INSTAGRAM_URL = "https://www.instagram.com/iebrewers/";
-const GUILD_INSTAGRAM_HANDLE = "@iebrewers";
+const GUILD_INSTAGRAM_URL = "https://www.instagram.com/isc_brewersguild/";
+const GUILD_INSTAGRAM_HANDLE = "@isc_brewersguild";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", message: "", wantsMembershipInfo: false, honeypot: "" };
 
