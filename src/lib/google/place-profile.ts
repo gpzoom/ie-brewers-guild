@@ -23,6 +23,12 @@ export type GooglePlaceDetails = {
   };
   editorialSummary?: { text: string };
   businessStatus?: string;
+  // Amenity hints (src/lib/members/amenities.ts): suggestions only, never public on their own.
+  allowsDogs?: boolean;
+  goodForChildren?: boolean;
+  outdoorSeating?: boolean;
+  liveMusic?: boolean;
+  accessibilityOptions?: { wheelchairAccessibleEntrance?: boolean };
 };
 
 export type PlaceProfile = {

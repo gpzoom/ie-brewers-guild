@@ -12,7 +12,9 @@ export type PlaceCandidate = { placeId: string; name: string; address: string };
 
 export const SEARCH_FIELD_MASK = "places.id,places.displayName,places.formattedAddress";
 export const DETAILS_FIELD_MASK =
-  "id,displayName,addressComponents,formattedAddress,location,nationalPhoneNumber,websiteUri,regularOpeningHours,editorialSummary,businessStatus";
+  "id,displayName,addressComponents,formattedAddress,location,nationalPhoneNumber,websiteUri,regularOpeningHours,editorialSummary,businessStatus" +
+  // Amenity hints (2026-12-01): pre-ticks only; the brewery confirms before anything is public.
+  ",allowsDogs,goodForChildren,outdoorSeating,liveMusic,accessibilityOptions";
 
 const BASE = "https://places.googleapis.com/v1";
 
