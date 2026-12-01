@@ -41,9 +41,13 @@ export function ageGateApplies(pathname: string, state: { confirmed: boolean; cr
   return !OPEN_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
-/** Search engines and link-preview fetchers, so listings and shared links keep working. */
+/**
+ * Search engines, link-preview fetchers and AI answer tools, so listings,
+ * shared links and AI answers keep working. Most AI tools say "bot"; Perplexity's
+ * and Claude's on-demand fetchers don't (owner, 2026-12-01).
+ */
 const CRAWLER =
-  /bot\b|crawler|spider|slurp|googlebot|bingbot|duckduckbot|baiduspider|yandex|facebookexternalhit|facebookcatalog|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|pinterest|applebot|embedly|quora link preview|redditbot|skypeuripreview|vkshare|w3c_validator|google-inspectiontool|lighthouse/i;
+  /bot\b|perplexity-user|claude-user|crawler|spider|slurp|googlebot|bingbot|duckduckbot|baiduspider|yandex|facebookexternalhit|facebookcatalog|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|pinterest|applebot|embedly|quora link preview|redditbot|skypeuripreview|vkshare|w3c_validator|google-inspectiontool|lighthouse/i;
 
 export function isCrawler(userAgent: string | null | undefined): boolean {
   return !!userAgent && CRAWLER.test(userAgent);
