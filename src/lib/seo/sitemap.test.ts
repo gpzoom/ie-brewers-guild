@@ -22,6 +22,7 @@ describe("buildSitemapXml", () => {
     const xml = buildSitemapXml(LIVE, []);
     for (const path of PUBLIC_PAGES) expect(xml).toContain(`<loc>${LIVE}${path}</loc>`);
     expect(xml).not.toContain("/guild");
+    expect(PUBLIC_PAGES).toContain("/faq");
   });
 
   it("lists each member's profile with its last update date", () => {

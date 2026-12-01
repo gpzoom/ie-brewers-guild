@@ -24,6 +24,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as GuildRouteImport } from './routes/guild'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as BreweriesRouteImport } from './routes/breweries'
@@ -149,6 +150,11 @@ const JobsRoute = JobsRouteImport.update({
 const GuildRoute = GuildRouteImport.update({
   id: '/guild',
   path: '/guild',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/breweries': typeof BreweriesRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
@@ -481,6 +488,7 @@ export interface FileRoutesByTo {
   '/breweries': typeof BreweriesRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -547,6 +555,7 @@ export interface FileRoutesById {
   '/breweries': typeof BreweriesRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
@@ -617,6 +626,7 @@ export interface FileRouteTypes {
     | '/breweries'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/guild'
     | '/jobs'
     | '/join'
@@ -684,6 +694,7 @@ export interface FileRouteTypes {
     | '/breweries'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/jobs'
     | '/join'
     | '/llms.txt'
@@ -749,6 +760,7 @@ export interface FileRouteTypes {
     | '/breweries'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/guild'
     | '/jobs'
     | '/join'
@@ -818,6 +830,7 @@ export interface RootRouteChildren {
   BreweriesRoute: typeof BreweriesRoute
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
+  FaqRoute: typeof FaqRoute
   GuildRoute: typeof GuildRouteWithChildren
   JobsRoute: typeof JobsRoute
   JoinRoute: typeof JoinRoute
@@ -958,6 +971,13 @@ declare module '@tanstack/react-router' {
       path: '/guild'
       fullPath: '/guild'
       preLoaderRoute: typeof GuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -1417,6 +1437,7 @@ const rootRouteChildren: RootRouteChildren = {
   BreweriesRoute: BreweriesRoute,
   ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
+  FaqRoute: FaqRoute,
   GuildRoute: GuildRouteWithChildren,
   JobsRoute: JobsRoute,
   JoinRoute: JoinRoute,

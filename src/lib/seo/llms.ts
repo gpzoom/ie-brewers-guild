@@ -43,6 +43,7 @@ export function buildLlmsTxt(origin: string, members: SeoMember[]): string {
     `- [Events](${origin}/events): upcoming Guild and member events`,
     `- [News](${origin}/news): Guild news`,
     `- [About the Guild](${origin}/about): mission, history and leadership`,
+    `- [Frequently asked questions](${origin}/faq): finding breweries, hours, amenities, events and joining`,
     `- [Join the Guild](${origin}/join): membership for independent producers and partners`,
     `- [Contact](${origin}/contact)`,
     "",

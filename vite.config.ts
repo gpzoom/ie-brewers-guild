@@ -456,6 +456,9 @@ export default defineConfig(async ({ command, mode }) => {
             // are imported straight into the /breweries route loaders -- the
             // same RPC pattern as members-v2.server.ts above.
             "src/lib/breweries/brewery-page.server.ts",
+            // FAQ page (2026-12-01): faq.server.ts's getFaqData is imported
+            // straight into the /faq route loader (same RPC pattern).
+            "src/lib/seo/faq.server.ts",
             // Guild Mobile members at taprooms (2026-10-07): guest-stops.server.ts's
             // createServerFn exports (listGuestStops, setGuestStopStatus) are
             // called from GuestStopsBox, a client component. The linker,
