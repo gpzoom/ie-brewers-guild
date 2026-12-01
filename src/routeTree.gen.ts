@@ -20,6 +20,7 @@ import { Route as Members2RouteImport } from './routes/members-2'
 import { Route as Members1RouteImport } from './routes/members-1'
 import { Route as MembersRouteImport } from './routes/members'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as GuildRouteImport } from './routes/guild'
@@ -126,6 +127,11 @@ const MembersRoute = MembersRouteImport.update({
 const MaintenanceRoute = MaintenanceRouteImport.update({
   id: '/maintenance',
   path: '/maintenance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -398,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
@@ -461,6 +468,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
@@ -592,6 +601,7 @@ export interface FileRouteTypes {
     | '/guild'
     | '/jobs'
     | '/join'
+    | '/llms.txt'
     | '/maintenance'
     | '/members'
     | '/members-1'
@@ -655,6 +665,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/jobs'
     | '/join'
+    | '/llms.txt'
     | '/maintenance'
     | '/members'
     | '/members-1'
@@ -718,6 +729,7 @@ export interface FileRouteTypes {
     | '/guild'
     | '/jobs'
     | '/join'
+    | '/llms.txt'
     | '/maintenance'
     | '/members'
     | '/members-1'
@@ -784,6 +796,7 @@ export interface RootRouteChildren {
   GuildRoute: typeof GuildRouteWithChildren
   JobsRoute: typeof JobsRoute
   JoinRoute: typeof JoinRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   MaintenanceRoute: typeof MaintenanceRoute
   MembersRoute: typeof MembersRoute
   Members1Route: typeof Members1Route
@@ -891,6 +904,13 @@ declare module '@tanstack/react-router' {
       path: '/maintenance'
       fullPath: '/maintenance'
       preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -1359,6 +1379,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuildRoute: GuildRouteWithChildren,
   JobsRoute: JobsRoute,
   JoinRoute: JoinRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   MaintenanceRoute: MaintenanceRoute,
   MembersRoute: MembersRoute,
   Members1Route: Members1Route,
