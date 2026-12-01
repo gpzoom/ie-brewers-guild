@@ -14,11 +14,11 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-/** "4 independent Guild breweries in Cathedral City, Indio, Palm Springs and Thousand Palms." */
+/** "4 Guild breweries in Cathedral City, Indio, Palm Springs and Thousand Palms." */
 export function breweryPageSummary(page: BreweryPage): string {
   const cities = [...new Set(page.producers.map((p) => (p.city ?? "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const n = page.producers.length;
-  return `${n} independent Guild ${n === 1 ? "brewery" : "breweries"} in ${joinList(cities)}.`;
+  return `${n} Guild ${n === 1 ? "brewery" : "breweries"} in ${joinList(cities)}.`;
 }
 
 function Card({ card }: { card: BreweryCard }) {

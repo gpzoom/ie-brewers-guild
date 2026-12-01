@@ -54,10 +54,10 @@ const render = (d: BreweryPageData) => renderToStaticMarkup(createElement(Brewer
 describe("breweryPageSummary", () => {
   it("counts the breweries and names their cities", () => {
     expect(breweryPageSummary(page)).toBe(
-      "4 independent Guild breweries in Cathedral City, Indio, Palm Springs and Thousand Palms.",
+      "4 Guild breweries in Cathedral City, Indio, Palm Springs and Thousand Palms.",
     );
     expect(breweryPageSummary({ ...page, producers: page.producers.slice(0, 2) })).toBe(
-      "2 independent Guild breweries in Cathedral City and Palm Springs.",
+      "2 Guild breweries in Cathedral City and Palm Springs.",
     );
   });
 });
@@ -66,7 +66,7 @@ describe("BreweryPageView", () => {
   it("heading, summary, a linked card per brewery, today's hours and next event", () => {
     const html = render(data());
     expect(html).toContain("Breweries in the Coachella Valley");
-    expect(html).toContain("4 independent Guild breweries in");
+    expect(html).toContain("4 Guild breweries in");
     for (const slug of ["cvb", "lu", "in", "tp"]) expect(html).toContain(`href="/members/${slug}"`);
     expect(html).toContain("Open today 12–9 pm");
     expect(html).toContain("Next: Lucha Night");

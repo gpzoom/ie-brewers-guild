@@ -21,6 +21,7 @@ describe("buildLlmsTxt", () => {
 
   it("links the main pages", () => {
     const txt = buildLlmsTxt(LIVE, []);
+    expect(txt).toContain(`- [Join the Guild](${LIVE}/join): membership for craft producers, mobile businesses and industry partners`);
     for (const path of ["/members", "/events", "/news", "/join", "/faq"]) expect(txt).toContain(`](${LIVE}${path})`);
   });
 

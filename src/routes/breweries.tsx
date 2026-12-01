@@ -4,7 +4,7 @@ import type { BreweryPage } from "@/lib/breweries/regions";
 
 const TITLE = "Breweries by region — Inland Southern California Brewers Guild";
 const DESCRIPTION =
-  "Find independent Guild breweries by region and city across Inland Southern California, from the West Valley to the Coachella Valley.";
+  "Find Guild breweries by region and city across Inland Southern California, from the West Valley to the Coachella Valley.";
 
 export const Route = createFileRoute("/breweries")({
   loader: () => getBreweryIndexData(),
@@ -51,7 +51,7 @@ function BreweryIndex() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-primary lg:text-xs">Find a brewery</p>
         <h1 className="text-[26px] lg:text-[38px]">Breweries by region</h1>
         <p className="text-[15px] text-muted-foreground lg:text-base">
-          Independent Guild breweries across Inland Southern California. Pick a region or a city, or{" "}
+          Guild breweries across Inland Southern California. Pick a region or a city, or{" "}
           <Link to="/members" className="font-semibold text-foreground underline underline-offset-2">
             see every member on the map
           </Link>
