@@ -126,6 +126,14 @@ describe("assembleBreweryPage: cards", () => {
     expect(cards[1].openLine).toBe("Closed today");
   });
 
+  it("each card carries its public amenity labels (Kitchen first)", () => {
+    const { cards } = build({
+      facts: new Map([["ace", { amenities: ["live_music", "dogs"], hasKitchen: true }]]),
+    });
+    expect(cards[0].amenities).toEqual(["Kitchen", "Dog-friendly", "Live music"]);
+    expect(cards[1].amenities).toEqual([]);
+  });
+
   it("no hours on file: no line", () => {
     expect(build().cards[0].openLine).toBeNull();
   });

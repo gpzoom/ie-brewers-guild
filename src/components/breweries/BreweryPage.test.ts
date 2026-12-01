@@ -39,6 +39,7 @@ const data = (o: Partial<BreweryPageData> = {}): BreweryPageData => ({
     logoBackground: null,
     openLine: p.slug === "cvb" ? "Open today 12–9 pm" : null,
     nextEvent: p.slug === "lu" ? { title: "Lucha Night", when: "Fri, Dec 4 · 7 pm" } : null,
+    amenities: [],
   })),
   events: [{ id: "e1", title: "Lucha Night", when: "Fri, Dec 4 · 7 pm", memberName: "Luchador Brewing Co.", memberSlug: "lu", startsAt: "x" }],
   nearby: [],
@@ -69,6 +70,14 @@ describe("BreweryPageView", () => {
     for (const slug of ["cvb", "lu", "in", "tp"]) expect(html).toContain(`href="/members/${slug}"`);
     expect(html).toContain("Open today 12–9 pm");
     expect(html).toContain("Next: Lucha Night");
+  });
+
+  it("shows a brewery's amenity labels on its card", () => {
+    const d = data();
+    d.cards[0] = { ...d.cards[0], amenities: ["Dog-friendly", "Outdoor patio"] };
+    const html = render(d);
+    expect(html).toContain("Dog-friendly");
+    expect(html).toContain("Outdoor patio");
   });
 
   it("lists upcoming events with the brewery's name", () => {

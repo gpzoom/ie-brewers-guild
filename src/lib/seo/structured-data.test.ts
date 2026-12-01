@@ -132,6 +132,16 @@ describe("memberJsonLd", () => {
     ]);
   });
 
+  it("confirmed amenities and the kitchen as amenityFeature; none → left out", () => {
+    const out = build({ member: member({ amenities: ["dogs", "patio"], has_kitchen: true } as Partial<MemberRow>) });
+    expect(out.amenityFeature).toEqual([
+      { "@type": "LocationFeatureSpecification", name: "Kitchen", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Dog-friendly", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Outdoor patio", value: true },
+    ]);
+    expect(build()).not.toHaveProperty("amenityFeature");
+  });
+
   it("upcoming shown events, with their status", () => {
     const out = build({
       events: [

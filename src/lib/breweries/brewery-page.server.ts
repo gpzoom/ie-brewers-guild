@@ -65,7 +65,7 @@ export const getBreweryPageData = createServerFn({ method: "GET" })
 
     const { fromIso: from, toIso: to, fromDate, toDate } = loadWindow(now);
     const [zones, hours, special, events] = await Promise.all([
-      supabase.from("members").select("id, timezone").in("id", ids),
+      supabase.from("members").select("id, timezone, amenities, has_kitchen").in("id", ids),
       supabase.from("hours").select("*").in("member_id", ids),
       supabase.from("special_hours").select("*").in("member_id", ids).gte("date", fromDate).lte("date", toDate),
       supabase
@@ -79,7 +79,11 @@ export const getBreweryPageData = createServerFn({ method: "GET" })
       throw new Error("Couldn't load this page — try again.");
     }
 
-    const zoneById = new Map(((zones.data ?? []) as Array<{ id: string; timezone: string }>).map((z) => [z.id, z.timezone]));
+    const zoneRows = (zones.data ?? []) as Array<{ id: string; timezone: string; amenities: string[] | null; has_kitchen: boolean | null }>;
+    const zoneById = new Map(zoneRows.map((z) => [z.id, z.timezone]));
+    const facts = new Map(
+      zoneRows.map((z) => [slugById.get(z.id) as string, { amenities: z.amenities ?? [], hasKitchen: z.has_kitchen === true }]),
+    );
     const hoursBySlug = new Map<string, BreweryHours>();
     for (const id of ids) {
       hoursBySlug.set(slugById.get(id) as string, {
@@ -98,7 +102,7 @@ export const getBreweryPageData = createServerFn({ method: "GET" })
       timezone: zoneById.get(e.member_id) ?? "America/Los_Angeles",
     }));
 
-    const { cards, events: eventItems } = assembleBreweryPage({ page, logos, hoursBySlug, events: pageEvents, now });
+    const { cards, events: eventItems } = assembleBreweryPage({ page, logos, hoursBySlug, events: pageEvents, now, facts });
 
     const regionPages = pages.filter((p) => p.kind === "region");
     const region = page.regionSlug ? (regionPages.find((p) => p.slug === page.regionSlug) ?? null) : null;
