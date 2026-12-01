@@ -26,6 +26,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JobsRouteImport } from './routes/jobs'
 import { Route as GuildRouteImport } from './routes/guild'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CardRouteImport } from './routes/card'
@@ -176,6 +177,11 @@ const JobsRoute = JobsRouteImport.update({
 const GuildRoute = GuildRouteImport.update({
   id: '/guild',
   path: '/guild',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EventsRoute = EventsRouteImport.update({
@@ -517,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
@@ -601,6 +608,7 @@ export interface FileRoutesByTo {
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -684,6 +692,7 @@ export interface FileRoutesById {
   '/card': typeof CardRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
+  '/faq': typeof FaqRoute
   '/guild': typeof GuildRouteWithChildren
   '/jobs': typeof JobsRoute
   '/join': typeof JoinRoute
@@ -771,6 +780,7 @@ export interface FileRouteTypes {
     | '/card'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/guild'
     | '/jobs'
     | '/join'
@@ -855,6 +865,7 @@ export interface FileRouteTypes {
     | '/card'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/jobs'
     | '/join'
     | '/llms.txt'
@@ -937,6 +948,7 @@ export interface FileRouteTypes {
     | '/card'
     | '/contact'
     | '/events'
+    | '/faq'
     | '/guild'
     | '/jobs'
     | '/join'
@@ -1023,6 +1035,7 @@ export interface RootRouteChildren {
   CardRoute: typeof CardRoute
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
+  FaqRoute: typeof FaqRoute
   GuildRoute: typeof GuildRouteWithChildren
   JobsRoute: typeof JobsRoute
   JoinRoute: typeof JoinRoute
@@ -1189,6 +1202,13 @@ declare module '@tanstack/react-router' {
       path: '/guild'
       fullPath: '/guild'
       preLoaderRoute: typeof GuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/events': {
@@ -1762,6 +1782,7 @@ const rootRouteChildren: RootRouteChildren = {
   CardRoute: CardRoute,
   ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
+  FaqRoute: FaqRoute,
   GuildRoute: GuildRouteWithChildren,
   JobsRoute: JobsRoute,
   JoinRoute: JoinRoute,

@@ -14,6 +14,7 @@ export type SeoMember = {
 export const PUBLIC_PAGES = [
   "/",
   "/about",
+  "/faq",
   "/members",
   "/events",
   // "/trail" joins this list when the Beer Trail launches (it isn't live yet).

@@ -21,7 +21,7 @@ describe("buildLlmsTxt", () => {
 
   it("links the main pages", () => {
     const txt = buildLlmsTxt(LIVE, []);
-    for (const path of ["/members", "/events", "/news", "/join"]) expect(txt).toContain(`](${LIVE}${path})`);
+    for (const path of ["/members", "/events", "/news", "/join", "/faq"]) expect(txt).toContain(`](${LIVE}${path})`);
   });
 
   it("groups members by city, sorted by city then name, with their type", () => {
