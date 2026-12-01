@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EventRow, HoursRow, SpecialHoursRow } from "@/lib/supabase/types";
-import { assembleBreweryPage, type PageEvent } from "./brewery-page";
+import { assembleBreweryPage, loadWindow, type PageEvent } from "./brewery-page";
 import type { BreweryPage } from "./regions";
 
 const TZ = "America/Los_Angeles";
@@ -77,6 +77,16 @@ const build = (o: Partial<Parameters<typeof assembleBreweryPage>[0]> = {}) =>
     ...o,
   });
 
+describe("loadWindow", () => {
+  it("on a Pacific evening (already tomorrow in UTC), the dates still include today", () => {
+    // 7 pm Pacific on Dec 1 = 03:00 UTC on Dec 2.
+    const w = loadWindow(new Date("2026-12-02T03:00:00Z"));
+    expect(w.fromDate <= "2026-12-01").toBe(true);
+    expect(w.toDate >= "2026-12-15").toBe(true);
+    expect(Date.parse(w.fromIso)).toBeLessThanOrEqual(Date.parse("2026-12-01T08:00:00Z"));
+  });
+});
+
 describe("assembleBreweryPage: cards", () => {
   it("one card per brewery, in the page's order, linking its profile", () => {
     const { cards } = build({ logos: new Map([["zed", { logo: "/z.png", logoBackground: "#000" }]]) });
@@ -110,6 +120,29 @@ describe("assembleBreweryPage: cards", () => {
     expect(cards[1].openLine).toBe("Open today 11:30 am–5 pm");
   });
 
+  it("split shifts: every shift today, in order", () => {
+    const { cards } = build({
+      hoursBySlug: new Map([
+        [
+          "ace",
+          {
+            timezone: TZ,
+            hours: [hour({ opens_at: "17:00:00", closes_at: "22:00:00" }), hour({ opens_at: "11:00:00", closes_at: "14:00:00" })],
+            specialHours: [],
+          },
+        ],
+      ]),
+    });
+    expect(cards[0].openLine).toBe("Open today 11 am–2 pm, 5–10 pm");
+  });
+
+  it("only holiday hours on file, none today: no line (not 'Closed today')", () => {
+    const { cards } = build({
+      hoursBySlug: new Map([["ace", { timezone: TZ, hours: [], specialHours: [special({ date: "2026-12-24" })] }]]),
+    });
+    expect(cards[0].openLine).toBeNull();
+  });
+
   it("each card shows its soonest event", () => {
     const { cards } = build({
       events: [ev({ id: "b", title: "Later", starts_at: atDays(5) }), ev({ id: "a", title: "Sooner", starts_at: atDays(2) })],
@@ -134,6 +167,22 @@ describe("assembleBreweryPage: events", () => {
     });
     expect(events.map((e) => e.id)).toEqual(["a", "b"]);
     expect(events[0]).toMatchObject({ memberSlug: "zed", memberName: "Zed Brewing", when: "Wed, Dec 2 · 6 pm" });
+  });
+
+  it("an event already underway, or all day today, still shows", () => {
+    const { events } = build({
+      events: [
+        // Started at 9 am Pacific today, ends at 1 pm.
+        ev({ id: "now", starts_at: "2026-12-01T17:00:00Z", ends_at: "2026-12-01T21:00:00Z" }),
+        // All day today (stored at local midnight).
+        ev({ id: "allday", starts_at: "2026-12-01T08:00:00Z", all_day: true }),
+        // Ended at 9 am Pacific today.
+        ev({ id: "over", starts_at: "2026-12-01T15:00:00Z", ends_at: "2026-12-01T17:00:00Z" }),
+        // All day yesterday.
+        ev({ id: "yesterday", starts_at: "2026-11-30T08:00:00Z", all_day: true }),
+      ],
+    });
+    expect(events.map((e) => e.id)).toEqual(["allday", "now"]);
   });
 
   it("a rescheduled event counts by its new date", () => {

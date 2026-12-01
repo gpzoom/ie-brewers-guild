@@ -65,13 +65,44 @@ function range(opens: string, closes: string): string {
   return a.period === b.period ? `${a.text}–${b.text} ${b.period}` : `${a.text} ${a.period}–${b.text} ${b.period}`;
 }
 
+/**
+ * Today's hours in the brewery's own time zone: today's special (holiday) row
+ * if there is one, else every weekly shift for today ("11 am–2 pm, 5–10 pm").
+ * No weekly hours and no special row for today: nothing is known, so no line.
+ */
 function openLine(h: BreweryHours | undefined, now: Date): string | null {
-  if (!h || (h.hours.length === 0 && h.specialHours.length === 0)) return null;
+  if (!h) return null;
   const today = getZonedNow(now, h.timezone);
   const special = h.specialHours.find((s) => s.date === today.date);
-  const row = special ?? h.hours.find((r) => r.weekday === today.weekday);
-  if (!row || row.is_closed || !row.opens_at || !row.closes_at) return "Closed today";
-  return `Open today ${range(row.opens_at, row.closes_at)}`;
+  if (!special && h.hours.length === 0) return null;
+  const rows = special ? [special] : h.hours.filter((r) => r.weekday === today.weekday);
+  const open = rows
+    .filter((r) => !r.is_closed && r.opens_at && r.closes_at)
+    .sort((a, b) => (a.opens_at as string).localeCompare(b.opens_at as string));
+  if (open.length === 0) return "Closed today";
+  return `Open today ${open.map((r) => range(r.opens_at as string, r.closes_at as string)).join(", ")}`;
+}
+
+/**
+ * What to load for a page at `now`: from a day back (an event underway, an
+ * all-day event today, and today's special hours on a Pacific evening, when
+ * the UTC date is already tomorrow) to 15 days ahead.
+ */
+export function loadWindow(now: Date): { fromIso: string; toIso: string; fromDate: string; toDate: string } {
+  const from = new Date(now.getTime() - 24 * 3600 * 1000);
+  const to = new Date(now.getTime() + 15 * 24 * 3600 * 1000);
+  return { fromIso: from.toISOString(), toIso: to.toISOString(), fromDate: from.toISOString().slice(0, 10), toDate: to.toISOString().slice(0, 10) };
+}
+
+/** Still worth listing at `now`: not over yet, or an all-day event on today's local date. */
+function stillOn(e: PageEvent, now: Date): boolean {
+  const start = Date.parse(shownStart(e));
+  const rescheduled = e.overlay_status === "rescheduled" && Boolean(e.overlay_starts_at);
+  if (e.all_day) {
+    return getZonedNow(new Date(start), e.timezone).date >= getZonedNow(now, e.timezone).date;
+  }
+  const end = !rescheduled && e.ends_at ? Date.parse(e.ends_at) : start;
+  return end >= now.getTime();
 }
 
 function shownStart(e: PageEvent): string {
@@ -99,10 +130,7 @@ export function assembleBreweryPage(args: {
   const start = args.now.getTime();
   const upcoming = args.events
     .filter((e) => !e.is_hidden && e.overlay_status !== "canceled" && e.overlay_status !== "postponed")
-    .filter((e) => {
-      const t = Date.parse(shownStart(e));
-      return t >= start && t < start + WINDOW_MS;
-    })
+    .filter((e) => stillOn(e, args.now) && Date.parse(shownStart(e)) < start + WINDOW_MS)
     .sort((a, b) => Date.parse(shownStart(a)) - Date.parse(shownStart(b)))
     .map((e) => ({
       id: e.id,

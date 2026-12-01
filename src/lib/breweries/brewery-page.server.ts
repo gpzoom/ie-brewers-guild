@@ -8,6 +8,7 @@ import type { HoursRow, SpecialHoursRow } from "@/lib/supabase/types";
 import { computeBreweryPages, REGIONS, type AreaMember, type BreweryPage } from "@/lib/breweries/regions";
 import {
   assembleBreweryPage,
+  loadWindow,
   type BreweryHours,
   type BreweryPageData,
   type PageEvent,
@@ -62,12 +63,11 @@ export const getBreweryPageData = createServerFn({ method: "GET" })
     const logos = new Map<string, { logo: string | null; logoBackground: string | null }>();
     for (const m of members) for (const l of m.locations) logos.set(l.slug, { logo: m.logo, logoBackground: m.logoBackground });
 
-    const from = now.toISOString();
-    const to = new Date(now.getTime() + 15 * 24 * 3600 * 1000).toISOString();
+    const { fromIso: from, toIso: to, fromDate, toDate } = loadWindow(now);
     const [zones, hours, special, events] = await Promise.all([
       supabase.from("members").select("id, timezone").in("id", ids),
       supabase.from("hours").select("*").in("member_id", ids),
-      supabase.from("special_hours").select("*").in("member_id", ids).gte("date", from.slice(0, 10)).lte("date", to.slice(0, 10)),
+      supabase.from("special_hours").select("*").in("member_id", ids).gte("date", fromDate).lte("date", toDate),
       supabase
         .from("events")
         .select(EVENT_COLUMNS)
