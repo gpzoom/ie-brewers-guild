@@ -14,6 +14,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SurveyResultsRouteImport } from './routes/survey-results'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as ScannerRouteImport } from './routes/scanner'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as Members2RouteImport } from './routes/members-2'
@@ -111,6 +112,11 @@ const SigninRoute = SigninRouteImport.update({
 const ScannerRoute = ScannerRouteImport.update({
   id: '/scanner',
   path: '/scanner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -495,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
@@ -573,6 +580,7 @@ export interface FileRoutesByTo {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
@@ -652,6 +660,7 @@ export interface FileRoutesById {
   '/members-2': typeof Members2Route
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
   '/survey-results': typeof SurveyResultsRoute
@@ -734,6 +743,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/scanner'
     | '/signin'
     | '/survey-results'
@@ -812,6 +822,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/scanner'
     | '/signin'
     | '/survey-results'
@@ -890,6 +901,7 @@ export interface FileRouteTypes {
     | '/members-2'
     | '/news'
     | '/privacy'
+    | '/robots.txt'
     | '/scanner'
     | '/signin'
     | '/survey-results'
@@ -971,6 +983,7 @@ export interface RootRouteChildren {
   Members2Route: typeof Members2Route
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   ScannerRoute: typeof ScannerRoute
   SigninRoute: typeof SigninRoute
   SurveyResultsRoute: typeof SurveyResultsRoute
@@ -1040,6 +1053,13 @@ declare module '@tanstack/react-router' {
       path: '/scanner'
       fullPath: '/scanner'
       preLoaderRoute: typeof ScannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1670,6 +1690,7 @@ const rootRouteChildren: RootRouteChildren = {
   Members2Route: Members2Route,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   ScannerRoute: ScannerRoute,
   SigninRoute: SigninRoute,
   SurveyResultsRoute: SurveyResultsRoute,
