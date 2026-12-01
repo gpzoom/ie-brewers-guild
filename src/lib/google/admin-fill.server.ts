@@ -5,6 +5,7 @@ import { normalizeSections, type DraftSection } from "@/lib/drafts/sections";
 import { validateDraftPatch } from "@/lib/drafts/validate-patch";
 import { computeFillPatch, type FillField } from "@/lib/google/fill-patch";
 import { mapPlaceToProfile } from "@/lib/google/place-profile";
+import { amenitiesFromGoogle } from "@/lib/members/amenities";
 import { getPlaceDetails, searchPlaces, type PlaceCandidate } from "@/lib/google/places-client.server";
 
 /**
@@ -53,7 +54,8 @@ export const adminFillFromGoogle = createServerFn({ method: "POST" })
     await requireGuildAdmin(supabase);
 
     const bundle = await loadMemberDraftBundle(supabase, data.memberId);
-    const profile = mapPlaceToProfile(await getPlaceDetails(data.placeId));
+    const place = await getPlaceDetails(data.placeId);
+    const profile = mapPlaceToProfile(place);
 
     // A permanently closed place writes nothing (not even the place id);
     // the panel says so.
@@ -84,6 +86,15 @@ export const adminFillFromGoogle = createServerFn({ method: "POST" })
       .update({ google_place_id: profile.placeId })
       .eq("id", data.memberId);
     if (placeError) throw new Error(placeError.message || "Couldn't remember the Google match.");
+
+    // Google's amenity hints become SUGGESTIONS (a Guild admin can only
+    // suggest; save_member_amenities checks). Only breweries have amenities,
+    // so the function refusing a mobile/Affiliate Member is expected; a
+    // failure here never undoes the fill.
+    const suggested = amenitiesFromGoogle(place);
+    if (suggested.length > 0) {
+      await supabase.rpc("save_member_amenities", { p_member_id: data.memberId, p_amenities: suggested });
+    }
 
     await touchImpersonation(data.memberId);
     return {
