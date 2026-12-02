@@ -4,7 +4,7 @@
 begin;
 \ir _fixtures.psql
 
-insert into _tap (line) select plan(17);
+insert into _tap (line) select plan(19);
 
 insert into public.marketplace_categories (id, name) values
   ('f5000000-0000-4000-8000-000000000011', 'pgTAP approval category');
@@ -80,6 +80,16 @@ insert into _tap (line) select is(
   'Close keeps it declined');
 update public.marketplace_listings set status = 'open' where id = 'f6000000-0000-4000-8000-000000000011';
 
+-- The owner saves without changing anything: that sends it back too.
+update public.marketplace_listings set review_status = 'pending' where id = 'f6000000-0000-4000-8000-000000000011';
+insert into _tap (line) select is(
+  (select review_status || '/' || coalesce(review_note, '-') from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000011'),
+  'pending/-', 'a Producer can send a declined listing back unchanged');
+set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000004","role":"authenticated"}';
+update public.marketplace_listings set review_status = 'declined', review_note = 'Fix the price', reviewed_at = now()
+  where id = 'f6000000-0000-4000-8000-000000000011';
+set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000001","role":"authenticated"}';
+
 -- The owner fixes it: back to waiting, note cleared.
 update public.marketplace_listings set description = 'A kettle, $500' where id = 'f6000000-0000-4000-8000-000000000011';
 insert into _tap (line) select is(
@@ -90,6 +100,10 @@ update public.marketplace_listings set photo_paths = array['f1000000-0000-4000-8
 insert into _tap (line) select is(
   (select review_status from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000012'), 'pending',
   'changing the photos sends it back too');
+update public.marketplace_listings set review_status = 'declined' where id = 'f6000000-0000-4000-8000-000000000012';
+insert into _tap (line) select is(
+  (select review_status from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000012'), 'pending',
+  'a Producer can''t decline a listing either');
 
 -- The admin approves, then edits: stays approved.
 set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000004","role":"authenticated"}';

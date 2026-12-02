@@ -89,6 +89,14 @@ export function savedMessage(l: Pick<MarketplaceListing, "reviewStatus">, isNew:
   return isNew ? "Posted. Other Producers see it once a Guild admin approves it." : "Saved. It's back with the Guild for approval.";
 }
 
+/**
+ * What a Save adds: a declined listing goes back to the Guild even when
+ * nothing changed (the database allows only that move for a Producer).
+ */
+export function reviewOnSave(before: ReviewStatus | undefined): { review_status?: "pending" } {
+  return before === "declined" ? { review_status: "pending" } : {};
+}
+
 /** A decline note: trimmed, blank is none, at most REVIEW_NOTE_MAX characters. */
 export function cleanReviewNote(note: unknown): string | null {
   const value = typeof note === "string" ? note.trim() : "";
