@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import {
   listingDate,
   listingState,
+  myListingPills,
   priceText,
   REVIEW_LABELS,
   savedMessage,
@@ -225,14 +226,17 @@ function MyListings({
                 )}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {l.reviewStatus !== "approved" && (
-                  <span className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", REVIEW_PILL[l.reviewStatus])}>
-                    {REVIEW_LABELS[l.reviewStatus]}
-                  </span>
+                {myListingPills(l, now).map((pill) =>
+                  pill === "pending" || pill === "declined" ? (
+                    <span key={pill} className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", REVIEW_PILL[pill])}>
+                      {REVIEW_LABELS[pill]}
+                    </span>
+                  ) : (
+                    <span key={pill} className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", STATE_PILL[pill].className)}>
+                      {STATE_PILL[pill].label}
+                    </span>
+                  ),
                 )}
-                <span className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", STATE_PILL[state].className)}>
-                  {STATE_PILL[state].label}
-                </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={smallButtonClass} disabled={busy} aria-label={`Edit ${l.title}`} onClick={() => onEdit(l)}>

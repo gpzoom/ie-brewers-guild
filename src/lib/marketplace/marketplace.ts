@@ -217,6 +217,20 @@ export function listingState(listing: Pick<MarketplaceListing, "status" | "expir
   return new Date(listing.expiresAt).getTime() > now.getTime() ? "open" : "expired";
 }
 
+/**
+ * The pills on a Producer's own listing: the approval state until approved
+ * (never next to a green "Open", which would read as live), then Closed or
+ * Expired when it applies.
+ */
+export function myListingPills(
+  l: Pick<MarketplaceListing, "reviewStatus" | "status" | "expiresAt">,
+  now: Date,
+): ("pending" | "declined" | ListingState)[] {
+  const state = listingState(l, now);
+  if (l.reviewStatus === "approved") return [state];
+  return state === "open" ? [l.reviewStatus] : [l.reviewStatus, state];
+}
+
 /** "$1,200", "$8.50 per keg", "Contact for price"; an In Search Of shows its budget. */
 export function priceText(l: Pick<MarketplaceListing, "kind" | "priceCents" | "priceUnit" | "negotiable">): string {
   if (l.priceCents === null) return l.kind === "wanted" ? "Budget open" : "Contact for price";
