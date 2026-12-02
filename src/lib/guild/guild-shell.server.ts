@@ -16,6 +16,8 @@ export type GuildShellSummary = {
   waitingHelpCount: number | null;
   /** Open member problems (all types) plus Scan Pass offers waiting for approval -- the "Member alerts" sidebar badge. */
   openMemberAlerts: number | null;
+  /** Marketplace listings waiting for a Guild admin's approval -- the Marketplace sidebar badge. */
+  marketplaceWaiting: number | null;
 };
 
 /**
@@ -42,6 +44,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
       memberCount: null,
       waitingHelpCount: null,
       openMemberAlerts: null,
+      marketplaceWaiting: null,
     };
     if (!user) return empty;
 
@@ -54,7 +57,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
     const isSuperAdmin = (profile as { is_super_admin?: boolean }).is_super_admin === true;
 
     const service = await getSupabaseServiceRoleClient();
-    const [inquiries, members, help, alerts, offers] = await Promise.all([
+    const [inquiries, members, help, alerts, offers, market] = await Promise.all([
       supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "open"),
       supabase.from("members").select("id", { count: "exact", head: true }),
       isSuperAdmin
@@ -71,8 +74,14 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
       // Server-only table (no RLS policies): counted with the service key,
       // only after the Guild admin check above.
       service.from("tap_card_member_offers").select("id", { count: "exact", head: true }).eq("draft_status", "pending"),
+      supabase
+        .from("marketplace_listings")
+        .select("id", { count: "exact", head: true })
+        .eq("review_status", "pending")
+        .eq("status", "open"),
     ]);
     if (offers.error) console.error("getGuildShellSummary: waiting offers count failed", offers.error);
+    if (market.error) console.error("getGuildShellSummary: marketplace waiting count failed", market.error);
     if (alerts.error) console.error("getGuildShellSummary: Member alerts count failed", alerts.error);
     if (inquiries.error) console.error("getGuildShellSummary: inquiry count failed", inquiries.error);
     if (members.error) console.error("getGuildShellSummary: member count failed", members.error);
@@ -84,6 +93,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
       memberCount: members.error ? null : (members.count ?? 0),
       waitingHelpCount: !help || help.error ? null : (help.count ?? 0),
       openMemberAlerts: alertBadgeCount(alerts.error ? null : (alerts.count ?? 0), offers.error ? null : (offers.count ?? 0)),
+      marketplaceWaiting: market.error ? null : (market.count ?? 0),
     };
   },
 );
