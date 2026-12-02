@@ -14,12 +14,26 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
-import { listingDate, listingState, priceText, type ListingState, type MarketplaceListing } from "@/lib/marketplace/marketplace";
+import {
+  listingDate,
+  listingState,
+  priceText,
+  REVIEW_LABELS,
+  savedMessage,
+  type ListingState,
+  type MarketplaceListing,
+  type ReviewStatus,
+} from "@/lib/marketplace/marketplace";
 
 const STATE_PILL: Record<ListingState, { label: string; className: string }> = {
   open: { label: "Open", className: "bg-[#E4F0E1] text-[#2F5E2C]" },
   closed: { label: "Closed", className: "bg-[#F2EEE7] text-ink-muted" },
   expired: { label: "Expired", className: "bg-[#F2EEE7] text-ink-muted" },
+};
+
+const REVIEW_PILL: Record<Exclude<ReviewStatus, "approved">, string> = {
+  pending: "bg-[#FBF0D9] text-[#7A5512]",
+  declined: "bg-[#FBE4E1] text-danger",
 };
 
 const byNewest = (a: MarketplaceListing, b: MarketplaceListing) => b.postedAt.localeCompare(a.postedAt);
@@ -43,7 +57,7 @@ export function MarketplaceSection({
   function replace(listing: MarketplaceListing) {
     const swap = (list: MarketplaceListing[]) => [listing, ...list.filter((l) => l.id !== listing.id)].sort(byNewest);
     setMine(swap);
-    const shows = isPublished && listingState(listing, new Date()) === "open";
+    const shows = isPublished && listingState(listing, new Date()) === "open" && listing.reviewStatus === "approved";
     setOpen((list) => (shows ? swap(list) : list.filter((l) => l.id !== listing.id)));
   }
 
@@ -64,7 +78,8 @@ export function MarketplaceSection({
           <h1 className="font-display text-[24px] font-bold leading-[1.15] text-ink md:text-[28px]">Marketplace</h1>
           <p className="text-pretty text-[13px] text-ink-muted">
             Used equipment, excess inventory, services and In Search Of posts, for Guild Producers only. The public
-            can't see it. Alcohol can't be listed.
+            can't see it. Alcohol can't be listed. A Guild admin approves each new or changed listing before other
+            Producers see it.
           </p>
         </div>
         {editing === null && (
@@ -98,7 +113,7 @@ export function MarketplaceSection({
           onCancel={() => setEditing(null)}
           onSaved={(listing) => {
             replace(listing);
-            setNote(editing === "new" ? "Posted." : "Saved.");
+            setNote(savedMessage(listing, editing === "new"));
             setEditing(null);
             setTab("mine");
           }}
@@ -198,10 +213,27 @@ function MyListings({
                   {priceText(l)} · Posted {listingDate(l.postedAt)}
                   {state !== "closed" && ` · ${state === "open" ? "Listed until" : "Expired"} ${listingDate(l.expiresAt)}`}
                 </span>
+                {l.reviewStatus === "declined" && (
+                  <span className="text-[12px] text-ink">
+                    {l.reviewNote && (
+                      <>
+                        <b>Guild note:</b> {l.reviewNote}{" "}
+                      </>
+                    )}
+                    Edit and save to send it back for approval.
+                  </span>
+                )}
               </div>
-              <span className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", STATE_PILL[state].className)}>
-                {STATE_PILL[state].label}
-              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {l.reviewStatus !== "approved" && (
+                  <span className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", REVIEW_PILL[l.reviewStatus])}>
+                    {REVIEW_LABELS[l.reviewStatus]}
+                  </span>
+                )}
+                <span className={cn("rounded-full px-[11px] py-1 text-[11px] font-semibold", STATE_PILL[state].className)}>
+                  {STATE_PILL[state].label}
+                </span>
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className={smallButtonClass} disabled={busy} aria-label={`Edit ${l.title}`} onClick={() => onEdit(l)}>
                   Edit
