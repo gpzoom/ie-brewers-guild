@@ -64,7 +64,37 @@ export type MarketplaceListing = {
   status: "open" | "closed";
   postedAt: string;
   expiresAt: string;
+  /** A Guild admin approves each new or changed listing (20261203100000_marketplace_approval.sql). */
+  reviewStatus: ReviewStatus;
+  /** The Guild's note on a decline. */
+  reviewNote: string | null;
 };
+
+export type ReviewStatus = "pending" | "approved" | "declined";
+export const REVIEW_LABELS: Record<ReviewStatus, string> = {
+  pending: "Waiting for approval",
+  approved: "Approved",
+  declined: "Declined",
+};
+export const REVIEW_NOTE_MAX = 300;
+
+/** On the Guild's "Waiting for approval" list: pending and not closed. */
+export function isWaiting(l: Pick<MarketplaceListing, "reviewStatus" | "status">): boolean {
+  return l.reviewStatus === "pending" && l.status === "open";
+}
+
+/** What the Producer sees after saving. */
+export function savedMessage(l: Pick<MarketplaceListing, "reviewStatus">, isNew: boolean): string {
+  if (l.reviewStatus !== "pending") return isNew ? "Posted." : "Saved.";
+  return isNew ? "Posted. Other Producers see it once a Guild admin approves it." : "Saved. It's back with the Guild for approval.";
+}
+
+/** A decline note: trimmed, blank is none, at most REVIEW_NOTE_MAX characters. */
+export function cleanReviewNote(note: unknown): string | null {
+  const value = typeof note === "string" ? note.trim() : "";
+  if (value.length > REVIEW_NOTE_MAX) throw new Error(`Keep the note under ${REVIEW_NOTE_MAX} characters.`);
+  return value || null;
+}
 
 export type ListingInput = {
   kind: ListingKind;
