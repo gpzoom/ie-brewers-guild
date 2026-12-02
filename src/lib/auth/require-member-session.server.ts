@@ -8,7 +8,7 @@ import { adminMemberIdFor, locationSwitcherFor, type LocationSwitcherData } from
 import { PORTAL_MEMBER_COOKIE } from "@/lib/portal/portal-member-cookie";
 import { readImpersonationState, touchImpersonationActivity } from "@/lib/guild/impersonation.server";
 import { loadSharedLook, type SharedLook } from "@/lib/portal/shared-look";
-import { isApplicationStatus } from "@/lib/portal/active-member";
+import { isLockedOutStatus } from "@/lib/portal/active-member";
 import type { MemberStatus } from "@/lib/supabase/types";
 
 export type MemberSession = {
@@ -105,13 +105,13 @@ export const requireMemberSession = createServerFn({ method: "GET" }).handler(
 
     // Join the Guild: an applicant or a declined applicant never gets the
     // editor; /portal sends them to /join/finish or the "isn't active"
-    // card. (A Guild admin's "Edit as them" above is exempt on purpose.)
+    // card. A suspended member gets /portal's "suspended" card. (A Guild admin's "Edit as them" above is exempt on purpose.)
     let status = memberships.find((m) => m.memberId === memberId)?.status;
     if (status === undefined) {
       const { data: row } = await service.from("members").select("status").eq("id", memberId).maybeSingle();
       status = (row?.status as MemberStatus | undefined) ?? undefined;
     }
-    if (isApplicationStatus(status)) {
+    if (isLockedOutStatus(status)) {
       throw redirect({ href: "/portal" });
     }
 

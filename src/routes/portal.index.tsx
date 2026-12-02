@@ -7,6 +7,7 @@ import {
 } from "@/lib/portal/portal-session.server";
 import { signOutEverything } from "@/lib/auth/sign-out.server";
 import { ChooseList } from "@/components/portal/ChooseList";
+import { SuspendedMemberCard } from "@/components/portal/SuspendedMemberCard";
 import { InactiveApplicationCard } from "@/components/join/InactiveApplicationCard";
 import { firstPortalSection } from "@/lib/portal/portal-sections";
 import {
@@ -56,6 +57,9 @@ export const Route = createFileRoute("/portal/")({
       if (state.destination.kind === "inactive") {
         return { kind: "inactive" as const, canSwitchBusiness: state.canSwitchBusiness };
       }
+      if (state.destination.kind === "suspended") {
+        return { kind: "suspended" as const, canSwitchBusiness: state.canSwitchBusiness };
+      }
       if (state.destination.kind === "wizard") {
         throw redirect({ to: "/portal/setup/$step", params: { step: state.destination.step } });
       }
@@ -82,6 +86,7 @@ function PortalPage() {
           {state.kind === "choose" && <ChooseCard entries={state.entries} />}
           {state.kind === "no-member" && <NoMemberCard email={state.email} />}
           {state.kind === "inactive" && <InactiveApplicationCard canSwitchBusiness={state.canSwitchBusiness} />}
+          {state.kind === "suspended" && <SuspendedMemberCard canSwitchBusiness={state.canSwitchBusiness} />}
         </div>
       </div>
     </div>

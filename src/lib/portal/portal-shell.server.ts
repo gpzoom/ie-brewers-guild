@@ -79,7 +79,11 @@ export const getPortalShell = createServerFn({ method: "GET" }).handler(
     }
     // An applicant (-> /join/finish) or a declined applicant (-> "isn't
     // active") never gets the portal; /portal sends each to the right place.
-    if (member.destination.kind === "join-finish" || member.destination.kind === "inactive") {
+    if (
+      member.destination.kind === "join-finish" ||
+      member.destination.kind === "inactive" ||
+      member.destination.kind === "suspended"
+    ) {
       throw redirect({ href: "/portal" });
     }
     const supabase = await getSupabaseServerClientForRequest();
@@ -129,7 +133,7 @@ export const getPortalPreviewData = createServerFn({ method: "GET" }).handler(as
   // An applicant previews here too (/join/finish's "Update preview"; its
   // "Back to editing" goes to /portal, which sends them back to
   // /join/finish). A declined applicant has nothing to preview.
-  if (member.destination.kind === "inactive") {
+  if (member.destination.kind === "inactive" || member.destination.kind === "suspended") {
     throw redirect({ href: "/portal" });
   }
   return loadMemberPreviewData(member.memberId);
