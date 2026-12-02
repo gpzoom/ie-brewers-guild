@@ -209,6 +209,14 @@ export function GuildShell({
             className={sidebarItemClass(marketplaceActive)}
           >
             Marketplace
+            {summary.marketplaceWaiting !== null && summary.marketplaceWaiting > 0 && (
+              <span
+                className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-semibold text-white"
+                aria-label={`${summary.marketplaceWaiting} waiting`}
+              >
+                {summary.marketplaceWaiting}
+              </span>
+            )}
           </Link>
 
           {isSuperAdmin && (
