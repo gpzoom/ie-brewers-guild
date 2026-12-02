@@ -64,7 +64,16 @@ describe("resolvePortalDestination: member status (Join the Guild)", () => {
     });
   });
 
-  it.each(["draft", "published", "suspended"] as const)("%s keeps the wizard-or-portal rule", (status) => {
+  it.each(roles)("%s on a suspended member → suspended", (role) => {
+    expect(resolvePortalDestination({ typeConfirmedAt: null, setupCompletedAt: null, role, status: "suspended" })).toEqual({
+      kind: "suspended",
+    });
+    expect(resolvePortalDestination({ typeConfirmedAt: T, setupCompletedAt: T, role, status: "suspended" })).toEqual({
+      kind: "suspended",
+    });
+  });
+
+  it.each(["draft", "published"] as const)("%s keeps the wizard-or-portal rule", (status) => {
     expect(resolvePortalDestination({ typeConfirmedAt: null, setupCompletedAt: null, role: "owner", status })).toEqual({
       kind: "wizard",
       step: "welcome",

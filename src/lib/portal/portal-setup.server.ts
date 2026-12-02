@@ -48,7 +48,11 @@ async function requireWizardMember(): Promise<PortalMember> {
   // An applicant or a declined applicant is never in the wizard (its SQL
   // refuses them anyway); /portal sends them to /join/finish or the
   // "isn't active" card.
-  if (member.destination.kind === "join-finish" || member.destination.kind === "inactive") {
+  if (
+    member.destination.kind === "join-finish" ||
+    member.destination.kind === "inactive" ||
+    member.destination.kind === "suspended"
+  ) {
     throw redirect({ href: "/portal" });
   }
   return member;

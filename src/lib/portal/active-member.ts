@@ -12,11 +12,19 @@ import type { MemberStatus } from "@/lib/supabase/types";
 export const APPLICATION_NOT_ACTIVE_MESSAGE =
   "This isn't available while your application is being reviewed.";
 
-/** Throws a friendly error for an applicant or a declined applicant. */
+export const SUSPENDED_MESSAGE = "This isn't available while your membership is suspended.";
+
+/** Throws a friendly error for an applicant, a declined applicant or a suspended member. */
 export function assertActiveMember(member: { destination: PortalDestination }): void {
   if (member.destination.kind === "join-finish" || member.destination.kind === "inactive") {
     throw new Error(APPLICATION_NOT_ACTIVE_MESSAGE);
   }
+  if (member.destination.kind === "suspended") throw new Error(SUSPENDED_MESSAGE);
+}
+
+/** Statuses /admin's member session sends to /portal (which shows the right card). */
+export function isLockedOutStatus(status: MemberStatus | null | undefined): boolean {
+  return isApplicationStatus(status) || status === "suspended";
 }
 
 /**

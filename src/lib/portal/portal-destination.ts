@@ -31,7 +31,8 @@ export type PortalDestination =
   | { kind: "wizard"; step: WizardStepName }
   | { kind: "portal" }
   | { kind: "join-finish" }
-  | { kind: "inactive" };
+  | { kind: "inactive" }
+  | { kind: "suspended" };
 
 export function resolvePortalDestination(input: {
   typeConfirmedAt: string | null;
@@ -41,6 +42,9 @@ export function resolvePortalDestination(input: {
 }): PortalDestination {
   if (input.status === "applied") return { kind: "join-finish" };
   if (input.status === "declined") return { kind: "inactive" };
+  // Suspended by the Guild (owner, 2026-12-01): a "suspended" card instead
+  // of the portal until the Guild reinstates them. Sign-in still works.
+  if (input.status === "suspended") return { kind: "suspended" };
   if (input.role === "media_events") return { kind: "portal" };
   if (!input.typeConfirmedAt) return { kind: "wizard", step: "welcome" };
   if (!input.setupCompletedAt) return { kind: "wizard", step: "basics" };
