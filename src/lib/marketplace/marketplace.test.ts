@@ -3,6 +3,7 @@ import {
   cleanReviewNote,
   contactMailto,
   isWaiting,
+  myListingPills,
   reviewOnSave,
   savedMessage,
   filterListings,
@@ -202,5 +203,19 @@ describe("reviewOnSave", () => {
     expect(reviewOnSave("approved")).toEqual({});
     expect(reviewOnSave("pending")).toEqual({});
     expect(reviewOnSave(undefined)).toEqual({});
+  });
+});
+
+describe("myListingPills", () => {
+  const now = new Date("2026-12-01T00:00:00Z");
+  it("shows the approval state instead of Open until approved", () => {
+    expect(myListingPills(listing({ reviewStatus: "pending" }), now)).toEqual(["pending"]);
+    expect(myListingPills(listing({ reviewStatus: "declined" }), now)).toEqual(["declined"]);
+    expect(myListingPills(listing({ reviewStatus: "approved" }), now)).toEqual(["open"]);
+  });
+  it("still says Closed or Expired", () => {
+    expect(myListingPills(listing({ reviewStatus: "declined", status: "closed" }), now)).toEqual(["declined", "closed"]);
+    expect(myListingPills(listing({ reviewStatus: "pending", expiresAt: "2026-11-01T00:00:00Z" }), now)).toEqual(["pending", "expired"]);
+    expect(myListingPills(listing({ reviewStatus: "approved", status: "closed" }), now)).toEqual(["closed"]);
   });
 });

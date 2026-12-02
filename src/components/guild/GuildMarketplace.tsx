@@ -90,7 +90,9 @@ export function GuildMarketplace({
       () => reviewListing({ data: { id: l.id, approve, note: approve ? "" : declineNote } }),
       approve ? `Approved "${l.title}"` : `Declined "${l.title}"`,
     );
-    if (done) {
+    // Only close the decline form this listing used: approving another
+    // listing mustn't throw away a note being typed.
+    if (done && declining === l.id) {
       setDeclining(null);
       setDeclineNote("");
     }
