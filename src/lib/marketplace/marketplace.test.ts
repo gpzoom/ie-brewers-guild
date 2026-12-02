@@ -3,6 +3,7 @@ import {
   cleanReviewNote,
   contactMailto,
   isWaiting,
+  reviewActions,
   myListingPills,
   reviewOnSave,
   savedMessage,
@@ -217,5 +218,13 @@ describe("myListingPills", () => {
     expect(myListingPills(listing({ reviewStatus: "declined", status: "closed" }), now)).toEqual(["declined", "closed"]);
     expect(myListingPills(listing({ reviewStatus: "pending", expiresAt: "2026-11-01T00:00:00Z" }), now)).toEqual(["pending", "expired"]);
     expect(myListingPills(listing({ reviewStatus: "approved", status: "closed" }), now)).toEqual(["closed"]);
+  });
+});
+
+describe("reviewActions", () => {
+  it("offers the decisions the listing doesn't already have", () => {
+    expect(reviewActions("pending")).toEqual(["approve", "decline"]);
+    expect(reviewActions("approved")).toEqual(["decline"]);
+    expect(reviewActions("declined")).toEqual(["approve"]);
   });
 });

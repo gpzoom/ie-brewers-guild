@@ -4,7 +4,7 @@
 begin;
 \ir _fixtures.psql
 
-insert into _tap (line) select plan(19);
+insert into _tap (line) select plan(21);
 
 insert into public.marketplace_categories (id, name) values
   ('f5000000-0000-4000-8000-000000000011', 'pgTAP approval category');
@@ -124,10 +124,29 @@ insert into _tap (line) select throws_ok(
   $q$ update public.marketplace_listings set review_note = repeat('x', 301) where id = 'f6000000-0000-4000-8000-000000000011' $q$,
   '23514', null, 'a note is at most 300 characters');
 
+-- A suspended member's approved listing: the Guild can still decline it,
+-- and approve it again later (20261203100100_marketplace_admin_review.sql).
+reset role;
+update public.members set status = 'suspended' where id = 'f1000000-0000-4000-8000-000000000002';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000004","role":"authenticated"}';
+update public.marketplace_listings set review_status = 'declined', review_note = 'Hidden until dues are paid', reviewed_at = now()
+  where id = 'f6000000-0000-4000-8000-000000000019';
+insert into _tap (line) select is(
+  (select review_status from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000019'), 'declined',
+  'a Guild admin declines a suspended member''s listing');
+update public.marketplace_listings set review_status = 'approved', review_note = null, reviewed_at = now()
+  where id = 'f6000000-0000-4000-8000-000000000019';
+insert into _tap (line) select is(
+  (select review_status from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000019'), 'approved',
+  'and approves it again');
+-- The suspended member's owner still can't change it.
+set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000005","role":"authenticated"}';
+update public.marketplace_listings set title = 'changed while suspended' where id = 'f6000000-0000-4000-8000-000000000019';
 reset role;
 insert into _tap (line) select is(
-  (select count(*)::int from public.marketplace_listings where review_status <> 'approved' and title not like 'pgTAP%'), 0,
-  'every listing posted before this change is approved');
+  (select title from public.marketplace_listings where id = 'f6000000-0000-4000-8000-000000000019'), 'pgTAP server row',
+  'a suspended member still can''t change its listing');
 
 insert into _tap (line) select * from finish();
 select line as tap from _tap order by n;

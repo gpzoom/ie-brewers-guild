@@ -83,6 +83,13 @@ export function isWaiting(l: Pick<MarketplaceListing, "reviewStatus" | "status">
   return l.reviewStatus === "pending" && l.status === "open";
 }
 
+/** The Guild's buttons for a listing: whichever decisions it doesn't already have. */
+export function reviewActions(status: ReviewStatus): ("approve" | "decline")[] {
+  if (status === "approved") return ["decline"];
+  if (status === "declined") return ["approve"];
+  return ["approve", "decline"];
+}
+
 /** What the Producer sees after saving. */
 export function savedMessage(l: Pick<MarketplaceListing, "reviewStatus">, isNew: boolean): string {
   if (l.reviewStatus !== "pending") return isNew ? "Posted." : "Saved.";
