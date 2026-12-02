@@ -20,6 +20,8 @@ insert into public.marketplace_listings (id, member_id, kind, category_id, title
   ('f6000000-0000-4000-8000-000000000002', 'f1000000-0000-4000-8000-000000000003', 'wanted', null, 'pgTAP draft listing', 'x', 'a@example.test');
 insert into public.marketplace_listings (id, member_id, kind, title, description, contact_email, status) values
   ('f6000000-0000-4000-8000-000000000003', 'f1000000-0000-4000-8000-000000000002', 'service', 'pgTAP closed', 'x', 'a@example.test', 'closed');
+-- m2's open listing has been approved (20261203100000_marketplace_approval.sql).
+update public.marketplace_listings set review_status = 'approved' where id = 'f6000000-0000-4000-8000-000000000001';
 
 set local role anon;
 insert into _tap (line) select is((select count(*)::int from public.marketplace_listings), 0, 'a visitor reads nothing');
