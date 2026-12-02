@@ -17,8 +17,11 @@ create index marketplace_listings_pending_idx on public.marketplace_listings (po
 -- As before (server's dates, member can't move, photos in the member's own
 -- folder), plus the review rules. A Guild admin sets review fields; a
 -- signed-in member never can, and any content change of theirs goes back to
--- pending. No signed-in user at all (the server's service key) is trusted
--- with what it writes.
+-- pending; the one exception is sending a declined listing back. No
+-- signed-in user at all (the server's service key) is trusted with what it
+-- writes -- visitors never reach this trigger, because every listing policy
+-- is for signed-in users only. Keep it that way: a function open to
+-- visitors that writes listings would get the trusted path.
 create or replace function public.marketplace_listings_guard()
 returns trigger
 language plpgsql
@@ -50,9 +53,16 @@ begin
       new.expires_at := now() + interval '60 days';
     end if;
     if v_member then
-      new.review_status := old.review_status;
-      new.review_note := old.review_note;
-      new.reviewed_at := old.reviewed_at;
+      -- The one move a member may make: send a declined listing back
+      -- (Save, even with nothing changed).
+      if old.review_status = 'declined' and new.review_status = 'pending' then
+        new.review_note := null;
+        new.reviewed_at := null;
+      else
+        new.review_status := old.review_status;
+        new.review_note := old.review_note;
+        new.reviewed_at := old.reviewed_at;
+      end if;
       if (new.kind, new.category_id, new.title, new.description, new.condition, new.price_cents, new.price_unit,
           new.negotiable, new.location_text, new.contact_name, new.contact_email, new.contact_phone, new.photo_paths)
          is distinct from

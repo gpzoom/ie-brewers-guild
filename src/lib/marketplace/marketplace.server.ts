@@ -7,6 +7,7 @@ import { stripImageMetadata } from "@/lib/media/strip-exif";
 import {
   LISTING_LIMITS,
   cleanReviewNote,
+  reviewOnSave,
   validateListing,
   type ListingCondition,
   type ListingInput,
@@ -187,10 +188,10 @@ export const saveListing = createServerFn({ method: "POST" })
     let removed: string[] = [];
     let id = data.id;
     if (id) {
-      const before = await supabase.from("marketplace_listings").select("photo_paths").eq("id", id).maybeSingle();
+      const before = await supabase.from("marketplace_listings").select("photo_paths, review_status").eq("id", id).maybeSingle();
       const { data: rows, error } = await supabase
         .from("marketplace_listings")
-        .update(value)
+        .update({ ...value, ...reviewOnSave(before.data?.review_status as ReviewStatus | undefined) })
         .eq("id", id)
         .eq("member_id", data.memberId)
         .select("id");

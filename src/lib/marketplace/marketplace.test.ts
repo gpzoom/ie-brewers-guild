@@ -3,6 +3,7 @@ import {
   cleanReviewNote,
   contactMailto,
   isWaiting,
+  reviewOnSave,
   savedMessage,
   filterListings,
   listingState,
@@ -192,5 +193,14 @@ describe("cleanReviewNote", () => {
     expect(cleanReviewNote(" Fix the price ")).toBe("Fix the price");
     expect(cleanReviewNote("x".repeat(300))).toHaveLength(300);
     expect(() => cleanReviewNote("x".repeat(301))).toThrow("Keep the note under 300 characters.");
+  });
+});
+
+describe("reviewOnSave", () => {
+  it("sends a declined listing back, and asks nothing otherwise", () => {
+    expect(reviewOnSave("declined")).toEqual({ review_status: "pending" });
+    expect(reviewOnSave("approved")).toEqual({});
+    expect(reviewOnSave("pending")).toEqual({});
+    expect(reviewOnSave(undefined)).toEqual({});
   });
 });
