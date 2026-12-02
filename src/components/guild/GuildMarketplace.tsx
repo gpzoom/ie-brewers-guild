@@ -6,6 +6,7 @@ import {
   deleteListing,
   deleteMarketplaceCategory,
   orderMarketplaceCategories,
+  reviewListing,
   saveMarketplaceCategory,
 } from "@/lib/marketplace/marketplace.server";
 import { DeleteListingDialog } from "@/components/marketplace/MarketplaceSection";
@@ -15,10 +16,13 @@ import { InfoBox, primaryButtonClass, secondaryButtonClass, sectionLabelClass, t
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
+  isWaiting,
   LISTING_LIMITS,
   listingDate,
   listingState,
   priceText,
+  REVIEW_LABELS,
+  REVIEW_NOTE_MAX,
   type MarketplaceCategory,
   type MarketplaceListing,
 } from "@/lib/marketplace/marketplace";
@@ -41,6 +45,10 @@ export function GuildMarketplace({
   const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
   const [viewId, setViewId] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<MarketplaceListing | null>(null);
+  const [declining, setDeclining] = useState<string | null>(null);
+  const [declineNote, setDeclineNote] = useState("");
+  // Oldest first: first come, first reviewed.
+  const waiting = listings.filter(isWaiting).sort((a, b) => a.postedAt.localeCompare(b.postedAt));
   const viewing = listings.find((l) => l.id === viewId);
   const now = new Date();
 
@@ -77,6 +85,17 @@ export function GuildMarketplace({
     void run(() => orderMarketplaceCategories({ data: { ids } }));
   }
 
+  async function review(l: MarketplaceListing, approve: boolean) {
+    const done = await run(
+      () => reviewListing({ data: { id: l.id, approve, note: approve ? "" : declineNote } }),
+      approve ? `Approved "${l.title}"` : `Declined "${l.title}"`,
+    );
+    if (done) {
+      setDeclining(null);
+      setDeclineNote("");
+    }
+  }
+
   if (viewing) {
     return (
       <ListingDetail
@@ -92,10 +111,92 @@ export function GuildMarketplace({
       <header className="flex max-w-[640px] flex-col gap-1.5">
         <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Marketplace</h1>
         <p className="text-[13px] text-ink-muted">
-          Producers' classified ads, seen only by Producers and Guild admins. Alcohol isn't allowed: remove any listing
-          for it.
+          Producers' classified ads, seen only by Producers and Guild admins. New and changed listings wait for your
+          approval before other Producers see them. Alcohol isn't allowed: decline or remove any listing for it.
         </p>
       </header>
+
+      <section className="flex max-w-[760px] flex-col gap-3" aria-labelledby="market-waiting">
+        <h2 id="market-waiting" className={sectionLabelClass}>
+          Waiting for approval ({waiting.length})
+        </h2>
+        <ul className="overflow-hidden rounded-[14px] border border-[#DED7CB] bg-white">
+          {waiting.map((l) => (
+            <li key={l.id} className="flex flex-col gap-3 border-b border-[#F0EBE3] px-5 py-4 last:border-b-0">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1.5">
+                  <KindPill kind={l.kind} />
+                  <span className="break-words text-[14px] font-semibold text-ink">{l.title}</span>
+                  <span className="text-[12px] text-ink-muted">
+                    {l.memberName} · {priceText(l)} · Posted {listingDate(l.postedAt)}
+                    {l.memberStatus !== "published" && " · Profile not published"}
+                  </span>
+                </div>
+                <button type="button" className={smallButtonClass} aria-label={`View ${l.title}`} onClick={() => setViewId(l.id)}>
+                  View
+                </button>
+                {declining !== l.id && (
+                  <>
+                    <button
+                      type="button"
+                      className={cn(primaryButtonClass, "px-[14px] text-[12px]")}
+                      aria-label={`Approve ${l.title}`}
+                      disabled={busy}
+                      onClick={() => void review(l, true)}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className={smallButtonClass}
+                      aria-label={`Decline ${l.title}`}
+                      disabled={busy}
+                      onClick={() => {
+                        setDeclining(l.id);
+                        setDeclineNote("");
+                      }}
+                    >
+                      Decline
+                    </button>
+                  </>
+                )}
+              </div>
+              {declining === l.id && (
+                <div className="flex flex-col gap-2">
+                  <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink">
+                    Note to the Producer (optional)
+                    <Input
+                      autoFocus
+                      value={declineNote}
+                      maxLength={REVIEW_NOTE_MAX}
+                      placeholder="What needs to change"
+                      onChange={(e) => setDeclineNote(e.target.value)}
+                      className={textInputClass}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="inline-flex h-11 items-center rounded-[9px] bg-danger px-5 text-[13px] font-semibold text-white disabled:opacity-50"
+                      disabled={busy}
+                      onClick={() => void review(l, false)}
+                    >
+                      Send decline
+                    </button>
+                    <button type="button" className={smallButtonClass} disabled={busy} onClick={() => setDeclining(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                  <p className="text-[12px] text-ink-muted">
+                    The Producer sees "Declined" and your note on their Marketplace screen. No email is sent.
+                  </p>
+                </div>
+              )}
+            </li>
+          ))}
+          {waiting.length === 0 && <li className="px-5 py-8 text-center text-[14px] text-ink-muted">Nothing waiting.</li>}
+        </ul>
+      </section>
 
       <section className="flex max-w-[760px] flex-col gap-3" aria-labelledby="market-categories">
         <h2 id="market-categories" className={sectionLabelClass}>
@@ -226,7 +327,7 @@ export function GuildMarketplace({
                 <KindPill kind={l.kind} />
                 <span className="break-words text-[14px] font-semibold text-ink">{l.title}</span>
                 <span className="text-[12px] text-ink-muted">
-                  {l.memberName} · {priceText(l)} · {STATE_LABEL[listingState(l, now)]} · Posted {listingDate(l.postedAt)}
+                  {l.memberName} · {priceText(l)} · {STATE_LABEL[listingState(l, now)]} · {REVIEW_LABELS[l.reviewStatus]} · Posted {listingDate(l.postedAt)}
                   {l.memberStatus !== "published" && " · Profile not published"}
                 </span>
               </div>
