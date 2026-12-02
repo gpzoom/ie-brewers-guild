@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanReviewNote,
   contactMailto,
+  isWaiting,
+  savedMessage,
   filterListings,
   listingState,
   NO_FILTERS,
@@ -53,6 +56,8 @@ const listing = (over: Partial<MarketplaceListing>): MarketplaceListing => ({
   status: "open",
   postedAt: "2026-11-01T00:00:00Z",
   expiresAt: "2026-12-31T00:00:00Z",
+  reviewStatus: "approved",
+  reviewNote: null,
   ...over,
 });
 
@@ -159,5 +164,33 @@ describe("the rest", () => {
   it("the email link can't carry extra headers", () => {
     expect(contactMailto("a@example.test", "Keg & tap")).toBe("mailto:a@example.test?subject=Guild%20marketplace%3A%20Keg%20%26%20tap");
     expect(contactMailto("a?bcc=x@example.test", "t")).not.toContain("?bcc");
+  });
+});
+
+describe("isWaiting", () => {
+  it("is a pending listing that is open", () => {
+    expect(isWaiting(listing({ reviewStatus: "pending" }))).toBe(true);
+    expect(isWaiting(listing({ reviewStatus: "pending", status: "closed" }))).toBe(false);
+    expect(isWaiting(listing({ reviewStatus: "approved" }))).toBe(false);
+    expect(isWaiting(listing({ reviewStatus: "declined" }))).toBe(false);
+  });
+});
+
+describe("savedMessage", () => {
+  it("says when the listing waits for the Guild", () => {
+    expect(savedMessage({ reviewStatus: "pending" }, true)).toBe("Posted. Other Producers see it once a Guild admin approves it.");
+    expect(savedMessage({ reviewStatus: "pending" }, false)).toBe("Saved. It's back with the Guild for approval.");
+    expect(savedMessage({ reviewStatus: "approved" }, true)).toBe("Posted.");
+    expect(savedMessage({ reviewStatus: "approved" }, false)).toBe("Saved.");
+  });
+});
+
+describe("cleanReviewNote", () => {
+  it("trims, treats blank as no note, and caps at 300", () => {
+    expect(cleanReviewNote("  ")).toBeNull();
+    expect(cleanReviewNote(undefined)).toBeNull();
+    expect(cleanReviewNote(" Fix the price ")).toBe("Fix the price");
+    expect(cleanReviewNote("x".repeat(300))).toHaveLength(300);
+    expect(() => cleanReviewNote("x".repeat(301))).toThrow("Keep the note under 300 characters.");
   });
 });
