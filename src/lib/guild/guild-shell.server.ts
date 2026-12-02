@@ -15,6 +15,8 @@ export type GuildShellSummary = {
   waitingHelpCount: number | null;
   /** Open member problems (all types) -- the "Member alerts" sidebar badge. */
   openMemberAlerts: number | null;
+  /** Marketplace listings waiting for a Guild admin's approval -- the Marketplace sidebar badge. */
+  marketplaceWaiting: number | null;
 };
 
 /**
@@ -41,6 +43,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
       memberCount: null,
       waitingHelpCount: null,
       openMemberAlerts: null,
+      marketplaceWaiting: null,
     };
     if (!user) return empty;
 
@@ -52,7 +55,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
     if (!profile?.is_guild_admin) return empty;
     const isSuperAdmin = (profile as { is_super_admin?: boolean }).is_super_admin === true;
 
-    const [inquiries, members, help, alerts] = await Promise.all([
+    const [inquiries, members, help, alerts, market] = await Promise.all([
       supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "open"),
       supabase.from("members").select("id", { count: "exact", head: true }),
       isSuperAdmin
@@ -66,7 +69,13 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
         .select("id", { count: "exact", head: true })
         .eq("kind", "problem")
         .eq("status", "open"),
+      supabase
+        .from("marketplace_listings")
+        .select("id", { count: "exact", head: true })
+        .eq("review_status", "pending")
+        .eq("status", "open"),
     ]);
+    if (market.error) console.error("getGuildShellSummary: marketplace waiting count failed", market.error);
     if (alerts.error) console.error("getGuildShellSummary: Member alerts count failed", alerts.error);
     if (inquiries.error) console.error("getGuildShellSummary: inquiry count failed", inquiries.error);
     if (members.error) console.error("getGuildShellSummary: member count failed", members.error);
@@ -78,6 +87,7 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
       memberCount: members.error ? null : (members.count ?? 0),
       waitingHelpCount: !help || help.error ? null : (help.count ?? 0),
       openMemberAlerts: alerts.error ? null : (alerts.count ?? 0),
+      marketplaceWaiting: market.error ? null : (market.count ?? 0),
     };
   },
 );

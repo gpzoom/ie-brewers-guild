@@ -6,12 +6,14 @@ import { validateUploadedImage } from "@/lib/media/validate-file";
 import { stripImageMetadata } from "@/lib/media/strip-exif";
 import {
   LISTING_LIMITS,
+  cleanReviewNote,
   validateListing,
   type ListingCondition,
   type ListingInput,
   type ListingKind,
   type MarketplaceCategory,
   type MarketplaceListing,
+  type ReviewStatus,
 } from "@/lib/marketplace/marketplace";
 
 /**
@@ -26,7 +28,7 @@ const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 const LIST_LIMIT = 500;
 
 const COLUMNS =
-  "id, member_id, kind, category_id, title, description, condition, price_cents, price_unit, negotiable, location_text, contact_name, contact_email, contact_phone, photo_paths, status, posted_at, expires_at, members!inner(business_name, slug, city, status, member_type)";
+  "id, member_id, kind, category_id, title, description, condition, price_cents, price_unit, negotiable, location_text, contact_name, contact_email, contact_phone, photo_paths, status, posted_at, expires_at, review_status, review_note, members!inner(business_name, slug, city, status, member_type)";
 
 type Row = {
   id: string;
@@ -47,6 +49,8 @@ type Row = {
   status: "open" | "closed";
   posted_at: string;
   expires_at: string;
+  review_status: ReviewStatus;
+  review_note: string | null;
   members: { business_name: string; slug: string; city: string | null; status: string };
 };
 
@@ -83,6 +87,8 @@ async function toListings(supabase: SupabaseClient, rows: Row[]): Promise<Market
     status: row.status,
     postedAt: row.posted_at,
     expiresAt: row.expires_at,
+    reviewStatus: row.review_status,
+    reviewNote: row.review_note,
   }));
 }
 
@@ -94,7 +100,7 @@ async function loadCategories(supabase: SupabaseClient): Promise<MarketplaceCate
 
 export type MarketplaceSection = {
   categories: MarketplaceCategory[];
-  /** Open listings from published Producers (this member's own included). */
+  /** Open, approved listings from published Producers (this member's own included). */
   open: MarketplaceListing[];
   /** This member's listings, every state. */
   mine: MarketplaceListing[];
@@ -110,6 +116,9 @@ export async function loadMarketplaceSection(supabase: SupabaseClient, memberId:
       .from("marketplace_listings")
       .select(COLUMNS)
       .eq("status", "open")
+      // RLS already hides unapproved listings from Producers; a Guild admin
+      // (Edit as them) reads every row, so filter here too.
+      .eq("review_status", "approved")
       .gt("expires_at", new Date().toISOString())
       .eq("members.status", "published")
       .eq("members.member_type", "producer")
@@ -165,7 +174,11 @@ function checked(input: ListingInput) {
   return result.value;
 }
 
-/** Add (no id) or change a listing; live at once. */
+/**
+ * Add (no id) or change a listing. A Producer's new or changed listing waits
+ * for a Guild admin's approval; a Guild admin's save keeps its state (the
+ * database decides, 20261203100000_marketplace_approval.sql).
+ */
 export const saveListing = createServerFn({ method: "POST" })
   .inputValidator((data: { memberId: string; id: string | null; input: ListingInput }) => data)
   .handler(async ({ data }): Promise<MarketplaceListing> => {
@@ -283,6 +296,22 @@ export const getGuildMarketplace = createServerFn({ method: "GET" }).handler(asy
   if (rows.error) throw new Error("Couldn't load the listings.");
   return { categories, listings: await toListings(supabase, (rows.data ?? []) as unknown as Row[]) };
 });
+
+/** Approve, or decline with an optional note to the Producer. */
+export const reviewListing = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string; approve: boolean; note: string }) => data)
+  .handler(async ({ data }) => {
+    const supabase = await getSupabaseServerClientForRequest();
+    await requireGuildAdmin(supabase);
+    const patch = {
+      review_status: data.approve ? "approved" : "declined",
+      review_note: data.approve ? null : cleanReviewNote(data.note),
+      reviewed_at: new Date().toISOString(),
+    };
+    const { data: rows, error } = await supabase.from("marketplace_listings").update(patch).eq("id", data.id).select("id");
+    if (error || !rows?.length) throw new Error("Couldn't save — the listing may have been deleted. Refresh the page.");
+    return { ok: true as const };
+  });
 
 function categoryName(name: unknown): string {
   const value = typeof name === "string" ? name.trim() : "";
