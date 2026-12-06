@@ -224,6 +224,19 @@ describe("buildEmailContent: Join application emails", () => {
     expect(content.text).not.toContain("already has a login");
   });
 
+  it("membership_application sends a reply straight to the applicant", () => {
+    const base = {
+      trigger: "membership_application" as const,
+      memberId: "m1",
+      businessName: "Hop House",
+      memberType: "allied" as const,
+      city: "Riverside",
+      existingLogin: false,
+    };
+    expect(buildEmailContent({ ...base, email: "sam@example.com" }, site).replyTo).toBe("sam@example.com");
+    expect(buildEmailContent({ ...base, email: "sam,x@example.com" }, site).replyTo).toBeUndefined();
+  });
+
   it("membership_application notes an email that already has a login", () => {
     const content = buildEmailContent(
       {

@@ -247,6 +247,16 @@ export function guildInboxFor(siteUrl: string | null): string {
  */
 export const MEMBER_INVITE_REPLY_TO = "webmaster@iscbrewersguild.org";
 
+/**
+ * Reply on a Guild notice goes to the person it's about (owner, 2026-12-06):
+ * the sending address has no inbox. Skipped for an address that could be read
+ * as several (comma, semicolon, quotes, angle brackets), so an odd address can
+ * never make the Guild's own notice fail to send.
+ */
+function replyToPerson(email: string): { replyTo?: string } {
+  return /^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(email) ? { replyTo: email } : {};
+}
+
 /** The Guild's real domain, confirmed against the spec and this session's own research. */
 export const SITE_URL = "https://iscbrewersguild.org";
 
@@ -467,11 +477,7 @@ export function buildEmailContent(payload: TransactionalEmailPayload, siteUrl: s
       ];
       return {
         subject: `${isMembershipLead ? "[Membership Lead] " : ""}New contact form submission`,
-        // Reply in Gmail goes to the person who wrote in (owner, 2026-12-06);
-        // the sending address has no inbox. Skipped for an address that could
-        // be read as several (comma, semicolon, quotes, angle brackets), so an
-        // odd address can never make the Guild's own notice fail to send.
-        ...(/^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(payload.email) ? { replyTo: payload.email } : {}),
+        ...replyToPerson(payload.email),
         text: lines.join("\n"),
         html: wrapHtml(lines.map(escapeHtml)),
       };
@@ -590,6 +596,7 @@ ${signInUrl}`,
       }
       return {
         subject: `[Membership Application] ${payload.businessName}`,
+        ...replyToPerson(payload.email),
         text: `${lines.join("\n")}\n\nReview it: ${rosterUrl}`,
         html: wrapHtml([...lines.map(escapeHtml), `<a href="${rosterUrl}">Review it</a>`]),
       };
