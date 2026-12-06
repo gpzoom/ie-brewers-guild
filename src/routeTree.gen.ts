@@ -18,6 +18,7 @@ import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as MembershipfaqRouteImport } from './routes/membershipfaq'
 import { Route as Members2RouteImport } from './routes/members-2'
 import { Route as Members1RouteImport } from './routes/members-1'
 import { Route as MembersRouteImport } from './routes/members'
@@ -137,6 +138,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembershipfaqRoute = MembershipfaqRouteImport.update({
+  id: '/membershipfaq',
+  path: '/membershipfaq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Members2Route = Members2RouteImport.update({
@@ -532,6 +538,7 @@ export interface FileRoutesByFullPath {
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
   '/members-2': typeof Members2Route
+  '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -616,6 +623,7 @@ export interface FileRoutesByTo {
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
   '/members-2': typeof Members2Route
+  '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -701,6 +709,7 @@ export interface FileRoutesById {
   '/members': typeof MembersRoute
   '/members-1': typeof Members1Route
   '/members-2': typeof Members2Route
+  '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -789,6 +798,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/members-1'
     | '/members-2'
+    | '/membershipfaq'
     | '/news'
     | '/privacy'
     | '/robots.txt'
@@ -873,6 +883,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/members-1'
     | '/members-2'
+    | '/membershipfaq'
     | '/news'
     | '/privacy'
     | '/robots.txt'
@@ -957,6 +968,7 @@ export interface FileRouteTypes {
     | '/members'
     | '/members-1'
     | '/members-2'
+    | '/membershipfaq'
     | '/news'
     | '/privacy'
     | '/robots.txt'
@@ -1044,6 +1056,7 @@ export interface RootRouteChildren {
   MembersRoute: typeof MembersRoute
   Members1Route: typeof Members1Route
   Members2Route: typeof Members2Route
+  MembershipfaqRoute: typeof MembershipfaqRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -1146,6 +1159,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/membershipfaq': {
+      id: '/membershipfaq'
+      path: '/membershipfaq'
+      fullPath: '/membershipfaq'
+      preLoaderRoute: typeof MembershipfaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/members-2': {
@@ -1791,6 +1811,7 @@ const rootRouteChildren: RootRouteChildren = {
   MembersRoute: MembersRoute,
   Members1Route: Members1Route,
   Members2Route: Members2Route,
+  MembershipfaqRoute: MembershipfaqRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
