@@ -396,6 +396,34 @@ describe("buildEmailContent: contact_form_submitted", () => {
     expect(content.text).toContain("Tell me more.");
   });
 
+  it("sends a reply straight to the person who wrote in", () => {
+    const content = buildEmailContent({
+      trigger: "contact_form_submitted",
+      inquiryId: "i1",
+      name: "Jo Rivera",
+      email: "jo@example.com",
+      phone: null,
+      message: null,
+      wantsMembershipInfo: true,
+    });
+    expect(content.replyTo).toBe("jo@example.com");
+  });
+
+  it("leaves Reply alone for an address that could be read as several", () => {
+    for (const email of ["jo,x@example.com", "jo;x@example.com", "<jo>@example.com", '"jo"@example.com']) {
+      const content = buildEmailContent({
+        trigger: "contact_form_submitted",
+        inquiryId: "i1",
+        name: "Jo",
+        email,
+        phone: null,
+        message: null,
+        wantsMembershipInfo: false,
+      });
+      expect(content.replyTo).toBeUndefined();
+    }
+  });
+
   it("flags the subject and body when it is a membership lead", () => {
     const content = buildEmailContent({
       trigger: "contact_form_submitted",
