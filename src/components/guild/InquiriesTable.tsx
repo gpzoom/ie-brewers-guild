@@ -310,10 +310,9 @@ export function InquiriesTable({
       <div className="flex items-start gap-3 rounded-[11px] bg-canvas-2 px-[18px] py-4">
         <InfoIcon />
         <p className="text-pretty text-[13px] leading-[1.55] text-[#3A332C]">
-          <strong className="font-semibold">Applications are not switched on yet.</strong> Joining
-          is arranged off the site for now — you set a member up from here and they get a sign-in
-          link. When the Guild is ready to take applications online, that queue turns on beside this
-          one and members apply for themselves.
+          <strong className="font-semibold">Applications:</strong> When online applications are
+          switched on, new applicants appear at the top of Guild → Roster under "Applicants waiting
+          for review." You can still set someone up yourself from an inquiry here.
         </p>
       </div>
 
