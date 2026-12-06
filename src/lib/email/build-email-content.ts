@@ -431,6 +431,11 @@ export function buildEmailContent(payload: TransactionalEmailPayload, siteUrl: s
       ];
       return {
         subject: `${isMembershipLead ? "[Membership Lead] " : ""}New contact form submission`,
+        // Reply in Gmail goes to the person who wrote in (owner, 2026-12-06);
+        // the sending address has no inbox. Skipped for an address that could
+        // be read as several (comma, semicolon, quotes, angle brackets), so an
+        // odd address can never make the Guild's own notice fail to send.
+        ...(/^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(payload.email) ? { replyTo: payload.email } : {}),
         text: lines.join("\n"),
         html: wrapHtml(lines.map(escapeHtml)),
       };
