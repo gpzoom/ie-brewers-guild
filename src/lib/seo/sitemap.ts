@@ -21,6 +21,7 @@ export const PUBLIC_PAGES = [
   "/news",
   "/jobs",
   "/join",
+  "/membershipfaq",
   "/contact",
   "/privacy",
   "/terms",

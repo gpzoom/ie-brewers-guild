@@ -6,11 +6,10 @@ import {
   type ContactFormFieldErrors,
 } from "@/lib/contact/contact-form-validation";
 import { GUILD_NOTIFICATION_EMAIL } from "@/lib/email/build-email-content";
+import { parseContactSearch } from "@/lib/contact/contact-search";
 import {
   CanvasCard,
   CanvasHeading,
-  CheckCard,
-  cardLinkClass,
   IconTile,
   InstagramIcon,
   MailIcon,
@@ -34,6 +33,7 @@ export const Route = createFileRoute("/contact")({
       { property: "og:description", content: "Membership, press, and general inquiries." },
     ],
   }),
+  validateSearch: parseContactSearch,
   component: ContactPage,
 });
 
@@ -48,7 +48,11 @@ const EMPTY_FORM = { name: "", email: "", phone: "", message: "", wantsMembershi
  * the form sits on a light card on the dark site ground.
  */
 function ContactPage() {
-  const [form, setForm] = useState(EMPTY_FORM);
+  // Arriving from the Membership questions page's "Ask us" link tags the
+  // message as a membership lead (it replaced the old checkbox).
+  const { about } = Route.useSearch();
+  const startingForm = { ...EMPTY_FORM, wantsMembershipInfo: about === "membership" };
+  const [form, setForm] = useState(startingForm);
   const [fieldErrors, setFieldErrors] = useState<ContactFormFieldErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [formError, setFormError] = useState<string | null>(null);
@@ -90,7 +94,7 @@ function ContactPage() {
 
       setSentWithMembership(form.wantsMembershipInfo);
       setStatus("sent");
-      setForm(EMPTY_FORM);
+      setForm(startingForm);
     } catch {
       setStatus("error");
       setFormError("Something went wrong sending your message. Try again in a moment.");
@@ -128,14 +132,9 @@ function ContactPage() {
                 Questions about the Guild, our members, or joining us? Send a note and someone will come
                 back to you.
               </p>
-              <p className={leadClass}>
-                Ready to apply?{" "}
-                <Link to="/join" className={cardLinkClass}>
-                  Join the Guild
-                </Link>
-                .
-              </p>
             </div>
+
+            <JoiningChoices />
 
             <form onSubmit={onSubmit} className="relative flex flex-col gap-[22px]" noValidate>
               {/* Honeypot: a hidden field a real visitor never sees or fills, that a
@@ -257,14 +256,12 @@ function ContactPage() {
                 )}
               </div>
 
-              <CheckCard
-                id="membership-interest"
-                tone="accent"
-                checked={form.wantsMembershipInfo}
-                onChange={(checked) => setForm({ ...form, wantsMembershipInfo: checked })}
-                title="I want to learn more about becoming a member"
-                description="A Guild representative will get in touch to talk through membership."
-              />
+              {form.wantsMembershipInfo && (
+                <p className={hintClass}>
+                  Your message will go to the Guild as a membership question, and a Guild representative
+                  will get in touch.
+                </p>
+              )}
 
               {status === "error" && formError && <NoticeBox tone="danger">{formError}</NoticeBox>}
 
@@ -304,5 +301,43 @@ function ContactPage() {
         )}
       </div>
     </section>
+  );
+}
+
+const choiceClass =
+  "flex min-h-11 items-center justify-between gap-3 rounded-[13px] border border-canvas-border bg-white px-[15px] py-3.5 text-ink no-underline transition-colors hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
+
+/**
+ * "Thinking about joining?" (owner, 2026-12-06): two choices above the form.
+ * Links, not radio buttons, because each one goes to another page; anyone
+ * else just fills in the form below.
+ */
+function JoiningChoices() {
+  return (
+    <div className="flex flex-col gap-3 rounded-[13px] border-2 border-brand bg-[color-mix(in_srgb,var(--brand)_7%,white)] p-4">
+      <h2 className="font-sans text-[15px] font-semibold normal-case text-ink">Thinking about joining the Guild?</h2>
+      <Link to="/join" className={choiceClass}>
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[15px] font-semibold">I'm ready to join the Guild</span>
+          <span className="text-[13px] text-ink-muted">Start your application.</span>
+        </span>
+        <ArrowIcon />
+      </Link>
+      <Link to="/membershipfaq" className={choiceClass}>
+        <span className="flex flex-col gap-0.5">
+          <span className="text-[15px] font-semibold">I have some questions before joining</span>
+          <span className="text-[13px] text-ink-muted">See answers to common membership questions.</span>
+        </span>
+        <ArrowIcon />
+      </Link>
+    </div>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-brand">
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
