@@ -318,9 +318,11 @@ describe("buildEmailContent: Join application emails", () => {
     );
     expect(content.subject).toBe("You're approved — finish and publish your Guild page");
     expect(content.text).toContain("approved Hop House");
-    expect(content.text).toContain("Your page isn't public yet.");
+    expect(content.text).toContain("approved Hop House. However, your page isn't public yet; it's still in Draft mode.");
     expect(content.text).toContain(`Sign in at ${site}/signin with sam@example.com`);
-    expect(content.text).toContain("press Publish");
+    expect(content.text).toContain(
+      "then be sure to press the Publish button for it to go live to the public.",
+    );
     expect(content.html).toContain(`href="${site}/signin"`);
   });
 
