@@ -319,27 +319,24 @@ describe("buildEmailContent: Join application emails", () => {
     expect(buildEmailContent({ ...payload, city: null, published: false }, site).text).toContain("isn't published yet");
   });
 
-  it("join_draft_link carries the one-time link and the sign-in fallback", () => {
+  it("join_draft_link thanks the applicant and asks for the dues first, with no profile link", () => {
     const content = buildEmailContent(
-      { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House", link: "https://x.test/join/abc" },
+      { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House" },
       site,
     );
-    expect(content.subject).toBe("Your Guild profile draft is ready");
-    expect(content.text).toContain(
-      "Add your logo, a cover photo and your links, then preview your page: https://x.test/join/abc",
-    );
-    expect(content.text).toContain(`This link works once. To come back later, sign in at ${site}/signin with this email.`);
-    expect(content.html).toContain('href="https://x.test/join/abc"');
+    expect(content.subject).toBe("We got your application — next, pay your dues");
+    expect(content.text).toContain("Thanks for applying to the ISC Brewers Guild, Hop House!");
+    expect(content.text).toContain(`Next, pay your $200 membership dues: ${MEMBERSHIP_DUES_URL}`);
+    expect(content.text).toContain("If your application isn't approved, we'll refund your dues in full.");
+    expect(content.text).toContain(`After you pay, sign in at ${site}/signin with sam@example.com to finish your profile.`);
+    expect(content.text).not.toContain("/auth/confirm");
+    expect(content.html).toContain(`href="${MEMBERSHIP_DUES_URL}"`);
+    expect(content.html).toContain(`href="${site}/signin"`);
   });
 
-  it("join_draft_link asks for the dues on Zeffy and promises a refund if declined", () => {
-    const content = buildEmailContent(
-      { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House", link: "https://x.test/join/abc" },
-      site,
-    );
-    expect(content.text).toContain(`pay your $200 membership dues: ${MEMBERSHIP_DUES_URL}`);
-    expect(content.text).toContain("If your application isn't approved, we'll refund your dues in full.");
-    expect(content.html).toContain(`href="${MEMBERSHIP_DUES_URL}"`);
+  it("join_draft_link escapes the business name in the HTML", () => {
+    const content = buildEmailContent({ trigger: "join_draft_link", email: "sam@example.com", businessName: "<b>Hop</b>" }, site);
+    expect(content.html).not.toContain("<b>Hop</b>");
   });
 
   it("tap_card_welcome links the holder's card page", () => {

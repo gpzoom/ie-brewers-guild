@@ -161,11 +161,14 @@ export type TransactionalEmailPayload =
       businessName: string;
     }
   | {
-      /** Join the Guild: the one-time link back to the applicant's draft; to the applicant. */
+      /**
+       * Join the Guild: "we got your application — next, pay your dues"; to the
+       * applicant. (Named for its old job: it once carried a one-time draft link.
+       * Since 2026-12-07 dues come first, and the profile is reached by signing in.)
+       */
       trigger: "join_draft_link";
       email: string;
       businessName: string;
-      link: string;
     }
   | {
       /** Join the Guild: the Guild pressed Approve; the page is a Draft for the applicant to finish and publish. */
@@ -654,16 +657,15 @@ ${signInUrl}`,
 
     case "join_draft_link": {
       const signInUrl = `${siteUrl}/signin`;
-      const body = "Add your logo, a cover photo and your links, then preview your page:";
-      const note = `This link works once. To come back later, sign in at ${signInUrl} with this email.`;
-      const dues = `If you haven't yet, pay your ${DUES_AMOUNT} membership dues:`;
+      const thanks = `Thanks for applying to the ${ORG_SHORT_NAME}, ${payload.businessName}!`;
+      const dues = `Next, pay your ${DUES_AMOUNT} membership dues:`;
       return {
-        subject: "Your Guild profile draft is ready",
-        text: `${body} ${payload.link}\n\n${note}\n\n${dues} ${MEMBERSHIP_DUES_URL}\n${DUES_REFUND_NOTE}`,
+        subject: "We got your application — next, pay your dues",
+        text: `${thanks}\n\n${dues} ${MEMBERSHIP_DUES_URL}\n${DUES_REFUND_NOTE}\n\nAfter you pay, sign in at ${signInUrl} with ${payload.email} to finish your profile.`,
         html: wrapHtml([
-          `${escapeHtml(body)} <a href="${escapeHtml(payload.link)}">${escapeHtml(payload.link)}</a>`,
-          escapeHtml(note),
+          escapeHtml(thanks),
           `${escapeHtml(dues)} <a href="${escapeHtml(MEMBERSHIP_DUES_URL)}">Pay on Zeffy</a><br>${escapeHtml(DUES_REFUND_NOTE)}`,
+          `After you pay, sign in at <a href="${signInUrl}">${escapeHtml(signInUrl)}</a> with ${escapeHtml(payload.email)} to finish your profile.`,
         ]),
       };
     }

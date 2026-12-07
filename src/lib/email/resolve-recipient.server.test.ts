@@ -252,7 +252,7 @@ describe("resolveRecipient: Join application emails", () => {
   it("the draft link and approval go to the applicant's own address", async () => {
     const supabase = fakeSupabase({ memberUser: null, userEmail: null });
     await expect(
-      resolveRecipient({ trigger: "join_draft_link", email: "a@x.com", businessName: "B", link: "https://x/y" }, supabase),
+      resolveRecipient({ trigger: "join_draft_link", email: "a@x.com", businessName: "B" }, supabase),
     ).resolves.toEqual(["a@x.com"]);
     await expect(
       resolveRecipient(
