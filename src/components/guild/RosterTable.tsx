@@ -33,6 +33,7 @@ import { inviteMember, resendInvite } from "@/lib/guild/invite-member.server";
 import { editAsThem } from "@/components/guild/edit-as-them";
 import { coOwnerLine, hasStaleHours, resolveDetailLine } from "@/lib/guild/roster-detail";
 import { isUnwelcomedJoinApplicant, rosterShowsApprove } from "@/lib/join/approval";
+import { CHECK_DUES_BEFORE_APPROVING } from "@/lib/join/dues";
 import {
   approveMember,
   declineMember,
@@ -614,6 +615,9 @@ export function RosterTable({
             </h2>
             <p className="mt-0.5 text-[13px] text-ink-muted">
               New applications from the Join page. Open one with Edit as them to look it over, then Approve or Decline.
+            </p>
+            <p className="mt-1 text-[13px] font-medium text-[#3A332C]">
+              {CHECK_DUES_BEFORE_APPROVING} If you decline someone who paid, refund them in Zeffy.
             </p>
           </div>
           <ul className="bg-white">{applicantGroups.map(renderGroup)}</ul>

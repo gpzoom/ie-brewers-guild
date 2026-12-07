@@ -14,7 +14,7 @@ describe("Privacy Policy", () => {
     expect(t).toContain("Inland Southern California Brewers Guild");
     expect(t).toContain("501(c)(6)");
     expect(html).toContain("mailto:legal@iscbrewersguild.org");
-    expect(t).toContain("Effective November 24, 2026");
+    expect(t).toContain("Effective December 7, 2026");
   });
 
   it("covers what California's CalOPPA asks for", () => {
@@ -49,6 +49,12 @@ describe("Privacy Policy", () => {
     expect(t).not.toContain("bar device");
     expect(t).toContain("keeps you signed in to it for about 400 days, renewed each time you use it");
     expect(t).not.toContain("up to 90 days");
+  });
+
+  it("says Zeffy takes membership dues", () => {
+    expect(t).toContain("When you pay your membership dues, Zeffy handles the payment, and we never see your card number.");
+    expect(t).toContain("Zeffy takes payments for membership dues");
+    expect(t).toContain("To review applications to join, collect membership dues, and set up and support member profiles.");
   });
 
   it("covers the Beer Trail Pass and Zeffy", () => {
@@ -100,7 +106,7 @@ describe("Terms of Use", () => {
     expect(t).toContain("21");
     expect(html).toContain("mailto:legal@iscbrewersguild.org");
     expect(t).toContain("San Bernardino County");
-    expect(t).toContain("Effective November 24, 2026");
+    expect(t).toContain("Effective December 7, 2026");
   });
 
   it("member content: ownership, reuse beyond the website with credit, and the opt-out (decision B)", () => {
@@ -132,6 +138,11 @@ describe("Terms of Use", () => {
     expect(t).toContain("approved by the Guild");
     expect(t).toContain("21 or older");
     expect(t).toContain("can change or end the program");
+  });
+
+  it("says dues are paid through Zeffy when applying and refunded in full if not accepted", () => {
+    expect(t).toContain("You pay your membership dues through Zeffy when you apply.");
+    expect(t).toContain("If the Guild doesn't accept your application, it refunds your dues in full.");
   });
 
   it("sets the Beer Trail Pass rules: one trail year, sold through Zeffy, non-refundable", () => {
