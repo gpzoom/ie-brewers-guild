@@ -11,6 +11,16 @@ describe("MEMBERSHIP_FAQ", () => {
       expect(q.question.trim()).not.toBe("");
     }
   });
+
+  it("answers every question (no placeholders left, owner 2026-12-07)", () => {
+    for (const q of MEMBERSHIP_FAQ) expect(q.answer, q.id).not.toBeNull();
+  });
+
+  it("states the dues and drops the license question", () => {
+    const dues = MEMBERSHIP_FAQ.find((q) => q.id === "dues");
+    expect(JSON.stringify(dues?.answer)).toContain("$200 per calendar year");
+    expect(MEMBERSHIP_FAQ.some((q) => q.id === "license")).toBe(false);
+  });
 });
 
 describe("nextOpen (one answer open at a time)", () => {

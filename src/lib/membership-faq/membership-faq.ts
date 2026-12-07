@@ -6,7 +6,7 @@ import { faqText, type FaqPart } from "@/lib/seo/faq";
  * Claude to change a question or answer.
  *
  * An answer of null is a placeholder: the page shows "Answer coming soon"
- * with a Contact link. Fill these in before the page goes live.
+ * with a Contact link. All answered by the owner 2026-12-07.
  */
 export type MembershipFaqItem = { id: string; question: string; answer: FaqPart[] | null };
 
@@ -18,14 +18,18 @@ export const MEMBERSHIP_FAQ: MembershipFaqItem[] = [
       "Three kinds of businesses can join: producers (breweries, wineries, cideries, meaderies and distilleries in Inland Southern California), mobile businesses such as food trucks, and affiliate businesses that support the industry, such as suppliers.",
     ],
   },
-  { id: "dues", question: "How much are dues, and how do I pay?", answer: null },
+  {
+    id: "dues",
+    question: "How much are dues, and how do I pay?",
+    answer: ["Dues are $200 per calendar year, payable by credit card."],
+  },
   {
     id: "benefits",
     question: "What do members get?",
     answer: [
-      "Every member gets its own page in the Guild's ",
+      "Every member gets its own profile page in the ",
       { text: "member directory", to: "/members" },
-      " and on the member map, with your hours, links and upcoming events. Producers can also post listings in the members-only Producer Marketplace.",
+      " and on the member map, with hours, images, links to the member's social media and upcoming events. Producers can also post in the members-only Producer Marketplace. Members are also invited to take part in the Inland Beer Trail and the Guild's Beerfest.",
     ],
   },
   {
@@ -37,11 +41,36 @@ export const MEMBERSHIP_FAQ: MembershipFaqItem[] = [
       ".",
     ],
   },
-  { id: "license", question: "Do I need a license, or to be open already?", answer: null },
-  { id: "approval", question: "How long does approval take?", answer: null },
-  { id: "locations", question: "I have more than one location. Do I join once?", answer: null },
-  { id: "commitment", question: "Is there a time commitment, such as meetings?", answer: null },
-  { id: "cancel", question: "Can I cancel, or change my membership type later?", answer: null },
+  {
+    id: "approval",
+    question: "How long does approval take?",
+    answer: [
+      "Your ",
+      { text: "application", to: "/join" },
+      " is submitted right away, and approval usually happens within 1 business day.",
+    ],
+  },
+  {
+    id: "locations",
+    question: "I have more than one location. Do I join once?",
+    answer: ["Yes. You join once, and you can create a profile for each of your locations."],
+  },
+  {
+    id: "commitment",
+    question: "Is there a time commitment, such as meetings?",
+    answer: [
+      "We meet once per quarter, so the overall time commitment is small. Taking part in meetings is highly encouraged. We rotate locations throughout the year, and we also share a link for anyone who'd like to join a meeting online.",
+    ],
+  },
+  {
+    id: "cancel",
+    question: "Can I cancel, or change my membership type later?",
+    answer: [
+      "You can cancel any time, but there are no prorated refunds. To change your membership type, ",
+      { text: "contact the Guild", to: "/contact" },
+      ".",
+    ],
+  },
   {
     id: "update-page",
     question: "How do I update my page after I join?",
