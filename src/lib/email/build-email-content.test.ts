@@ -311,6 +311,28 @@ describe("buildEmailContent: Join application emails", () => {
     expect(content.html).toContain('href="https://iscbrewersguild.org/members/hop-house"');
   });
 
+  it("join_application_approved says the page isn't public yet and how to finish and publish it", () => {
+    const content = buildEmailContent(
+      { trigger: "join_application_approved", memberId: "m1", businessName: "Hop House", email: "sam@example.com" },
+      site,
+    );
+    expect(content.subject).toBe("You're approved — finish and publish your Guild page");
+    expect(content.text).toContain("approved Hop House");
+    expect(content.text).toContain("Your page isn't public yet.");
+    expect(content.text).toContain(`Sign in at ${site}/signin with sam@example.com`);
+    expect(content.text).toContain("press Publish");
+    expect(content.html).toContain(`href="${site}/signin"`);
+  });
+
+  it("join_application_approved escapes the business name in the HTML", () => {
+    const content = buildEmailContent(
+      { trigger: "join_application_approved", memberId: "m1", businessName: "<b>Hop</b>", email: "sam@example.com" },
+      site,
+    );
+    expect(content.html).not.toContain("<b>Hop</b>");
+    expect(content.html).toContain("&lt;b&gt;Hop&lt;/b&gt;");
+  });
+
   it("application_approved tells the new member about the Terms and Privacy Policy", () => {
     const content = buildEmailContent(
       {

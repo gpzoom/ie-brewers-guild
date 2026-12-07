@@ -245,6 +245,9 @@ describe("resolveRecipient: Join application emails", () => {
         supabase,
       ),
     ).resolves.toEqual(["a@x.com"]);
+    await expect(
+      resolveRecipient({ trigger: "join_application_approved", memberId: "m", businessName: "B", email: "a@x.com" }, supabase),
+    ).resolves.toEqual(["a@x.com"]);
   });
 });
 

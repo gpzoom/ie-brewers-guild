@@ -146,6 +146,13 @@ export type TransactionalEmailPayload =
       link: string;
     }
   | {
+      /** Join the Guild: the Guild pressed Approve; the page is a Draft for the applicant to finish and publish. */
+      trigger: "join_application_approved";
+      memberId: string;
+      businessName: string;
+      email: string;
+    }
+  | {
       /** Join the Guild: the application was approved and the page is live; to the applicant. */
       trigger: "application_approved";
       memberId: string;
@@ -584,6 +591,22 @@ ${signInUrl}`,
         subject: "Your Guild profile draft is ready",
         text: `${body} ${payload.link}\n\n${note}`,
         html: wrapHtml([`${escapeHtml(body)} <a href="${escapeHtml(payload.link)}">${escapeHtml(payload.link)}</a>`, escapeHtml(note)]),
+      };
+    }
+
+    case "join_application_approved": {
+      const signInUrl = `${siteUrl}/signin`;
+      const intro = `Good news: the ${ORG_SHORT_NAME} approved ${payload.businessName}. Your page isn't public yet.`;
+      const steps = "add your logo and photos, check your details, then press Publish.";
+      const after = "When your page is live, we'll email you the link.";
+      return {
+        subject: "You're approved — finish and publish your Guild page",
+        text: `${intro}\n\nSign in at ${signInUrl} with ${payload.email}, ${steps}\n\n${after}`,
+        html: wrapHtml([
+          escapeHtml(intro),
+          `Sign in at <a href="${signInUrl}">${escapeHtml(signInUrl)}</a> with ${escapeHtml(payload.email)}, ${escapeHtml(steps)}`,
+          escapeHtml(after),
+        ]),
       };
     }
 
