@@ -2,14 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseServiceRoleClient } from "@/lib/supabase/server";
 import { sendTransactionalEmail } from "@/lib/email/send";
-import { resolveEmailSiteUrl } from "@/lib/email/build-email-content";
 import { createAuthUser } from "@/lib/guild/auth-accounts.server";
 import { generateUniqueMemberSlug } from "@/lib/guild/unique-member-slug.server";
 import { isHoneypotTripped } from "@/lib/contact/contact-form-validation";
 import { slugify } from "@/lib/slug";
 import { mapPlaceToProfile, type PlaceProfile } from "@/lib/google/place-profile";
 import { getPlaceDetails, searchPlaces, type PlaceCandidate } from "@/lib/google/places-client.server";
-import { currentRequestUrl } from "@/lib/request-url.server";
 import { JOIN_CLOSED, SOMETHING_WRONG, collapse, isJoinOpen, rateLimitMessage } from "@/lib/join/join-guards.server";
 import { ENTER_BUSINESS_NAME } from "@/lib/join/join-messages";
 import { citiesToCheck, findDuplicate } from "@/lib/join/duplicate-check";
@@ -182,9 +180,6 @@ export const submitJoin = createServerFn({ method: "POST" })
     if (!validation.ok) return { kind: "invalid", errors: validation.errors };
     const input = validation.value;
 
-    // Same site the request came from, so a staging submit links to staging.
-    const siteUrl = resolveEmailSiteUrl(currentRequestUrl());
-
     try {
       const service = await getSupabaseServiceRoleClient();
       return await submitJoinCore(
@@ -254,13 +249,11 @@ export const submitJoin = createServerFn({ method: "POST" })
             });
           },
           async sendDraftLink(email, businessName) {
-            // generateLink sends no email of its own; ours goes through
-            // Resend with Guild wording and lands on /join/finish.
-            const { data: linkData, error } = await service.auth.admin.generateLink({ type: "magiclink", email });
-            const hashed = linkData?.properties?.hashed_token;
-            if (error || !hashed) throw new Error(error?.message ?? "Could not make a sign-in link.");
-            const link = `${siteUrl}/auth/confirm?token_hash=${encodeURIComponent(hashed)}&type=magiclink&next=/join/finish`;
-            await sendTransactionalEmail({ trigger: "join_draft_link", email, businessName, link });
+            // Since 2026-12-07 this is "we got your application — next, pay
+            // your dues", with no sign-in link: dues come first, then the
+            // applicant signs in (Zeffy returns them to /signin) and lands on
+            // /join/finish.
+            await sendTransactionalEmail({ trigger: "join_draft_link", email, businessName });
           },
         },
         input,

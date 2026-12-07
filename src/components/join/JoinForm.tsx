@@ -183,27 +183,18 @@ export function JoinForm() {
                   Application received
                 </span>
               </CanvasHeading>
-              <p className={leadClass}>Two more steps:</p>
+              <p className={leadClass}>
+                Next, pay your {DUES_AMOUNT} membership dues. We approve your application once your dues are paid.{" "}
+                {DUES_REFUND_NOTE}
+              </p>
             </div>
-            <ol className="flex list-none flex-col gap-[18px] p-0">
-              <li className="flex flex-col gap-2.5">
-                <p className="text-[15px] font-semibold text-ink">1. Pay your {DUES_AMOUNT} membership dues</p>
-                <p className={leadClass}>
-                  We approve your application once your dues are paid. When you're done, Zeffy brings you back to our
-                  sign-in page. {DUES_REFUND_NOTE}
-                </p>
-                <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>
-                  Pay {DUES_AMOUNT} dues on Zeffy
-                </a>
-              </li>
-              <li className="flex flex-col gap-2.5">
-                <p className="text-[15px] font-semibold text-ink">2. Check your email</p>
-                <p className={leadClass}>
-                  We sent a link to <strong>{form.email.trim().toLowerCase()}</strong>. Open it to finish setting up your
-                  profile.
-                </p>
-              </li>
-            </ol>
+            <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>
+              Pay {DUES_AMOUNT} dues on Zeffy
+            </a>
+            <p className={leadClass}>
+              When you're done, Zeffy brings you to our sign-in page. Sign in with{" "}
+              <strong>{form.email.trim().toLowerCase()}</strong> to finish your profile. We also emailed you these steps.
+            </p>
           </CanvasCard>
         )}
 
@@ -349,7 +340,7 @@ export function JoinForm() {
                   className={inputClass}
                 />
                 <p id="join-email-hint" className={hintClass}>
-                  We will email you a link to finish your profile. This will be your sign-in email.
+                  This will be your sign-in email.
                 </p>
                 {fieldErrors.email && (
                   <p id="join-email-error" role="alert" className={fieldErrorClass}>
