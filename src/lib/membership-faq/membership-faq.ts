@@ -53,7 +53,11 @@ export const MEMBERSHIP_FAQ: MembershipFaqItem[] = [
   {
     id: "locations",
     question: "I have more than one location. Do I join once?",
-    answer: ["Yes. You join once, and you can create a profile for each of your locations."],
+    answer: [
+      "Yes, you join once. After you're approved, ",
+      { text: "contact the Guild", to: "/contact" },
+      " to add your other locations, and each one gets its own profile.",
+    ],
   },
   {
     id: "commitment",
