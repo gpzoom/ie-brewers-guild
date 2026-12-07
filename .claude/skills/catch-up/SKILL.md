@@ -19,4 +19,4 @@ The owner works on two computers (a desktop and a laptop) that share work only t
    - whether the key files and build are OK
    - anything the owner needs to do
 
-Reminder to include at the end: before leaving this computer, ask Claude to commit and push your work, so the other computer can catch up.
+Reminder to include at the end: before leaving this computer, type `/wrap-up` to save and push your work, so the other computer can catch up.
