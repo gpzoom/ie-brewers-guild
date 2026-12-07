@@ -5,6 +5,28 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { currentRequestUrl } from "@/lib/request-url.server";
 
 /**
+ * "You're approved, finish and publish" (owner, 2026-12-07), to the
+ * applicant's owner login, when the Guild presses Approve. NEVER throws: the
+ * approval already succeeded and must not turn into a failure.
+ */
+export async function sendJoinApprovedEmail(memberId: string, businessName: string): Promise<void> {
+  try {
+    const supabase = await getSupabaseServiceRoleClient();
+    const [email] = await resolveMemberOwnerEmails(supabase, memberId);
+    if (!email) {
+      console.warn(`sendJoinApprovedEmail: no owner email for member ${memberId} -- nothing sent.`);
+      return;
+    }
+    await sendTransactionalEmail({ trigger: "join_application_approved", memberId, businessName, email });
+  } catch (err) {
+    console.error(
+      `sendJoinApprovedEmail failed for member ${memberId}:`,
+      err instanceof Error ? err.message : "unknown error",
+    );
+  }
+}
+
+/**
  * Welcome email for a member who applied through Join, sent once, the first
  * time their profile is published. NEVER throws: it runs after a successful
  * publish and must not turn that into a failure.

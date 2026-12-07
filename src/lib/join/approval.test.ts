@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approvalPatch, isUnwelcomedJoinApplicant, rosterShowsApprove, shouldSendWelcome } from "./approval";
+import { approvalPatch, isUnwelcomedJoinApplicant, rosterShowsApprove, shouldSendApprovedEmail, shouldSendWelcome } from "./approval";
 
 const now = new Date("2026-11-15T12:00:00.000Z");
 
@@ -78,5 +78,18 @@ describe("shouldSendWelcome", () => {
   });
   it("is false once welcomed", () => {
     expect(shouldSendWelcome({ ...base, join_welcomed_at: "2026-11-02T00:00:00Z" })).toBe(false);
+  });
+});
+
+describe("shouldSendApprovedEmail (the 'you're approved' email on Approve)", () => {
+  const joined = "2026-12-07T05:55:33Z";
+  it("sends for a Join applicant being approved", () => {
+    expect(shouldSendApprovedEmail({ status: "applied", applied_via_join_at: joined })).toBe(true);
+  });
+  it("doesn't send for a member who didn't come through Join", () => {
+    expect(shouldSendApprovedEmail({ status: "applied", applied_via_join_at: null })).toBe(false);
+  });
+  it.each(["draft", "published", "declined", "suspended"] as const)("doesn't send again when approving from %s", (status) => {
+    expect(shouldSendApprovedEmail({ status, applied_via_join_at: joined })).toBe(false);
   });
 });
