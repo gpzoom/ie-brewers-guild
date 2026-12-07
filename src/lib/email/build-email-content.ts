@@ -709,8 +709,9 @@ ${note}`,
 
     case "join_application_approved": {
       const signInUrl = `${siteUrl}/signin`;
-      const intro = `Good news: the ${ORG_SHORT_NAME} approved ${payload.businessName}. Your page isn't public yet.`;
-      const steps = "add your logo and photos, check your details, then press Publish.";
+      const intro = `Good news: the ${ORG_SHORT_NAME} approved ${payload.businessName}. However, your page isn't public yet; it's still in Draft mode.`;
+      const steps =
+        "add your logo and photos, check your details, then be sure to press the Publish button for it to go live to the public.";
       const after = "When your page is live, we'll email you the link.";
       return {
         subject: "You're approved — finish and publish your Guild page",
