@@ -12,6 +12,7 @@
  * from server-only code.
  */
 import type { MemberType } from "@/lib/supabase/types";
+import { DUES_AMOUNT, DUES_REFUND_NOTE, MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
 
 export type TransactionalEmailPayload =
   | { trigger: "creator_upload_pending"; memberId: string; assetId: string; creatorName: string | null }
@@ -587,10 +588,15 @@ ${signInUrl}`,
       const signInUrl = `${siteUrl}/signin`;
       const body = "Add your logo, a cover photo and your links, then preview your page:";
       const note = `This link works once. To come back later, sign in at ${signInUrl} with this email.`;
+      const dues = `If you haven't yet, pay your ${DUES_AMOUNT} membership dues:`;
       return {
         subject: "Your Guild profile draft is ready",
-        text: `${body} ${payload.link}\n\n${note}`,
-        html: wrapHtml([`${escapeHtml(body)} <a href="${escapeHtml(payload.link)}">${escapeHtml(payload.link)}</a>`, escapeHtml(note)]),
+        text: `${body} ${payload.link}\n\n${note}\n\n${dues} ${MEMBERSHIP_DUES_URL}\n${DUES_REFUND_NOTE}`,
+        html: wrapHtml([
+          `${escapeHtml(body)} <a href="${escapeHtml(payload.link)}">${escapeHtml(payload.link)}</a>`,
+          escapeHtml(note),
+          `${escapeHtml(dues)} <a href="${escapeHtml(MEMBERSHIP_DUES_URL)}">Pay on Zeffy</a><br>${escapeHtml(DUES_REFUND_NOTE)}`,
+        ]),
       };
     }
 

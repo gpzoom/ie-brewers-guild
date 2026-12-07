@@ -14,7 +14,7 @@ describe("Privacy Policy", () => {
     expect(t).toContain("Inland Southern California Brewers Guild");
     expect(t).toContain("501(c)(6)");
     expect(html).toContain("mailto:legal@iscbrewersguild.org");
-    expect(t).toContain("Effective November 24, 2026");
+    expect(t).toContain("Effective December 7, 2026");
   });
 
   it("covers what California's CalOPPA asks for", () => {
@@ -40,6 +40,14 @@ describe("Privacy Policy", () => {
     expect(t).toContain("We never add you to an email list without your OK");
   });
 
+  it("says Zeffy takes membership dues (and not yet the Beer Trail Pass)", () => {
+    expect(t).toContain("When you pay your membership dues, Zeffy handles the payment, and we never see your card number.");
+    expect(t).toContain("Zeffy takes payments for membership dues.");
+    expect(t).toContain("To review applications to join, collect membership dues, and set up and support member profiles.");
+    expect(html).toContain('href="https://support.zeffy.com/privacy-policy-6d7zh"');
+    expect(t).not.toContain("Beer Trail Pass");
+  });
+
   it("marketplace listings aren't public", () => {
     expect(t).toContain("marketplace listings, including the contact name, email address and phone number");
     expect(t).toContain("Marketplace listings aren't public.");
@@ -60,7 +68,7 @@ describe("Terms of Use", () => {
     expect(t).toContain("21");
     expect(html).toContain("mailto:legal@iscbrewersguild.org");
     expect(t).toContain("San Bernardino County");
-    expect(t).toContain("Effective November 24, 2026");
+    expect(t).toContain("Effective December 7, 2026");
   });
 
   it("member content: ownership, reuse beyond the website with credit, and the opt-out (decision B)", () => {
@@ -84,6 +92,11 @@ describe("Terms of Use", () => {
 
   it("photos sent through a sharing link stay on the website only", () => {
     expect(t).toContain("Photos sent to you through a sharing link are shown only on your profile");
+  });
+
+  it("says dues are paid through Zeffy when applying and refunded in full if not accepted", () => {
+    expect(t).toContain("You pay your membership dues through Zeffy when you apply.");
+    expect(t).toContain("If the Guild doesn't accept your application, it refunds your dues in full.");
   });
 
   it("covers the jobs board, as-is information and limits of liability", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { faqText } from "@/lib/seo/faq";
 import { MEMBERSHIP_FAQ, membershipFaqJsonLd, nextOpen } from "./membership-faq";
 
 describe("MEMBERSHIP_FAQ", () => {
@@ -20,6 +21,12 @@ describe("MEMBERSHIP_FAQ", () => {
     const dues = MEMBERSHIP_FAQ.find((q) => q.id === "dues");
     expect(JSON.stringify(dues?.answer)).toContain("$200 per calendar year");
     expect(MEMBERSHIP_FAQ.some((q) => q.id === "license")).toBe(false);
+  });
+
+  it("says dues are paid on Zeffy after applying, refunded in full if declined", () => {
+    const dues = faqText(MEMBERSHIP_FAQ.find((q) => q.id === "dues")?.answer ?? []);
+    expect(dues).toContain("paid by credit card through Zeffy right after you submit your application");
+    expect(dues).toContain("If your application isn't approved, we'll refund your dues in full.");
   });
 });
 

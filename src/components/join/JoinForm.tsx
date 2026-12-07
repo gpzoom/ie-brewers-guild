@@ -16,6 +16,7 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/public-forms/PublicFormParts";
+import { DUES_AMOUNT, DUES_REFUND_NOTE, MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
 import { getJoinPreview } from "@/lib/join/join-preview.server";
 import { joinSearchPlaces, submitJoin } from "@/lib/join/join.server";
 import { safeJoinMessage } from "@/lib/join/join-messages";
@@ -179,13 +180,30 @@ export function JoinForm() {
             <div className="flex flex-col gap-[9px]" role="status">
               <CanvasHeading>
                 <span ref={headingRef} tabIndex={-1} className="focus:outline-none">
-                  Check your email
+                  Application received
                 </span>
               </CanvasHeading>
-              <p className={leadClass}>
-                We sent a link to <strong>{form.email.trim().toLowerCase()}</strong>. Open it to finish setting up your profile.
-              </p>
+              <p className={leadClass}>Two more steps:</p>
             </div>
+            <ol className="flex list-none flex-col gap-[18px] p-0">
+              <li className="flex flex-col gap-2.5">
+                <p className="text-[15px] font-semibold text-ink">1. Pay your {DUES_AMOUNT} membership dues</p>
+                <p className={leadClass}>
+                  We approve your application once your dues are paid. When you're done, Zeffy brings you back to our
+                  sign-in page. {DUES_REFUND_NOTE}
+                </p>
+                <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>
+                  Pay {DUES_AMOUNT} dues on Zeffy
+                </a>
+              </li>
+              <li className="flex flex-col gap-2.5">
+                <p className="text-[15px] font-semibold text-ink">2. Check your email</p>
+                <p className={leadClass}>
+                  We sent a link to <strong>{form.email.trim().toLowerCase()}</strong>. Open it to finish setting up your
+                  profile.
+                </p>
+              </li>
+            </ol>
           </CanvasCard>
         )}
 
@@ -291,6 +309,9 @@ export function JoinForm() {
               <p className={leadClass}>
                 Tell us a little about your business and see your Guild profile in seconds. Nothing goes public until
                 you submit and we approve it.
+              </p>
+              <p className={leadClass}>
+                Membership dues are {DUES_AMOUNT} per calendar year, paid on Zeffy right after you apply. {DUES_REFUND_NOTE}
               </p>
             </div>
 

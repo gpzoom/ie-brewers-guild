@@ -36,7 +36,8 @@ export function PrivacyPolicy() {
             <>
               <strong>When you apply to join:</strong> your email address, business name, city and
               member type, and the business details from the Google listing you pick (address, phone,
-              hours, website and a short description).
+              hours, website and a short description). When you pay your membership dues, Zeffy handles
+              the payment, and we never see your card number.
             </>,
             <>
               <strong>Members and the people who edit a profile:</strong> your sign-in email address;
@@ -81,7 +82,7 @@ export function PrivacyPolicy() {
         <LegalList
           items={[
             "To run the member directory, events, jobs board and maps.",
-            "To review applications to join and to set up and support member profiles.",
+            "To review applications to join, collect membership dues, and set up and support member profiles.",
             "To answer your messages and help with sign-in problems.",
             "To send sign-in links, notices about your profile, and Guild emails to members.",
             "To keep the site secure and prevent abuse.",
@@ -112,6 +113,12 @@ export function PrivacyPolicy() {
             <><strong>Cloudflare</strong> hosts the website, protects it from attacks, and routes our email.</>,
             <><strong>Supabase</strong> stores our database and uploaded photos.</>,
             <><strong>Resend</strong> sends the site's emails.</>,
+            <>
+              <strong>Zeffy</strong> takes payments for membership dues. You give your name, email and payment
+              details to Zeffy on its page, and Zeffy tells us your name, email and what you paid for, so we can
+              confirm your dues. Zeffy's use is covered by the{" "}
+              <ExternalLink href="https://support.zeffy.com/privacy-policy-6d7zh">Zeffy Privacy Policy</ExternalLink>.
+            </>,
             <><strong>Google Fonts</strong> supplies the site's fonts.</>,
             <><strong>Livid</strong> hosts the help videos in the Member Portal.</>,
             <>

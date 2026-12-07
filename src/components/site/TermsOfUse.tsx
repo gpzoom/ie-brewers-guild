@@ -109,8 +109,9 @@ export function TermsOfUse() {
       <LegalSection title="Joining the Guild">
         <p>
           Applying through the Join page doesn't make you a member. The Guild reviews each application
-          and decides who is accepted. Membership, dues and voting are governed by the Guild's own rules,
-          not by these terms.
+          and decides who is accepted. You pay your membership dues through Zeffy when you apply. If the Guild
+          doesn't accept your application, it refunds your dues in full. Otherwise, membership, dues and voting
+          are governed by the Guild's own rules, not by these terms.
         </p>
       </LegalSection>
 

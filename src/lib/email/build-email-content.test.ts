@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
 import {
   buildEmailContent,
   GUILD_NOTIFICATION_EMAIL,
@@ -292,6 +293,16 @@ describe("buildEmailContent: Join application emails", () => {
     );
     expect(content.text).toContain(`This link works once. To come back later, sign in at ${site}/signin with this email.`);
     expect(content.html).toContain('href="https://x.test/join/abc"');
+  });
+
+  it("join_draft_link asks for the dues on Zeffy and promises a refund if declined", () => {
+    const content = buildEmailContent(
+      { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House", link: "https://x.test/join/abc" },
+      site,
+    );
+    expect(content.text).toContain(`pay your $200 membership dues: ${MEMBERSHIP_DUES_URL}`);
+    expect(content.text).toContain("If your application isn't approved, we'll refund your dues in full.");
+    expect(content.html).toContain(`href="${MEMBERSHIP_DUES_URL}"`);
   });
 
   it("application_approved links the live page and the sign-in page", () => {

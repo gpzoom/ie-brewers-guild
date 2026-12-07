@@ -21,7 +21,11 @@ export const MEMBERSHIP_FAQ: MembershipFaqItem[] = [
   {
     id: "dues",
     question: "How much are dues, and how do I pay?",
-    answer: ["Dues are $200 per calendar year, payable by credit card."],
+    answer: [
+      "Dues are $200 per calendar year, paid by credit card through Zeffy right after you submit your ",
+      { text: "application", to: "/join" },
+      ". If your application isn't approved, we'll refund your dues in full.",
+    ],
   },
   {
     id: "benefits",
