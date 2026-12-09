@@ -134,7 +134,7 @@ function PushTestPage() {
   }
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-10 space-y-5">
+    <div className="mx-auto max-w-xl px-4 py-10 space-y-5">
       <h1 className="text-2xl font-semibold">Push notification test</h1>
       <p className="text-sm text-muted-foreground">
         Staging only. This sends a test notification to this device and nobody else.
@@ -190,6 +190,6 @@ function PushTestPage() {
       )}
 
       {message && <p role="status">{message}</p>}
-    </main>
+    </div>
   );
 }
