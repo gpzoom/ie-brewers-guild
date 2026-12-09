@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PhoneNotificationsCard } from "@/components/portal/PhoneNotificationsCard";
 import { Link, useRouter } from "@tanstack/react-router";
 import { markNotificationRead } from "@/lib/notifications/portal.server";
 import {
@@ -184,6 +185,8 @@ export function NotificationsView({
           stay here for 30 days.
         </p>
       </header>
+
+      <PhoneNotificationsCard surface={surface} />
 
       {error && (
         <p role="alert" className="text-[13px] text-[#B42318]">

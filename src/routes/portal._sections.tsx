@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from "react";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { PORTAL_APP_LINKS, PORTAL_APP_META } from "@/lib/push/portal-app-head";
+import { PhoneNotificationsBanner } from "@/components/portal/PhoneNotificationsBanner";
 import { getPortalShell } from "@/lib/portal/portal-shell.server";
 import { PORTAL_SECTION_LABELS, portalSectionsFor } from "@/lib/portal/portal-sections";
 import { AdminShell, type ShellNavItem } from "@/components/admin/AdminShell";
@@ -101,10 +102,13 @@ function PortalLayoutInner() {
       topBarLabel="ISC Brewers Guild · Member Portal"
       locationSwitcher={shell.switcher}
       banner={
-        <NotificationsBanner
-          text={shell.notifications.bannerText}
-          href="/portal/notifications"
-        />
+        <>
+          <NotificationsBanner
+            text={shell.notifications.bannerText}
+            href="/portal/notifications"
+          />
+          <PhoneNotificationsBanner readOnly={shell.isImpersonating} />
+        </>
       }
       sidebarExtra={
         shell.canSwitchBusiness ? (
