@@ -167,3 +167,28 @@ describe("Terms of Use", () => {
     expect(html).toContain('href="/privacy"');
   });
 });
+
+describe("Privacy Policy: phone notifications", () => {
+  const t = text(renderToStaticMarkup(createElement(PrivacyPolicy))).replace(/&quot;/g, '"');
+  it("says what a phone notification setup collects", () => {
+    expect(t).toContain(
+      'If you turn on phone notifications in the Member Portal, your phone\'s browser gives us a push address so we can send you Guild notifications, and we note the device type (for example, "iPhone · Chrome") so you can tell your devices apart.',
+    );
+  });
+  it("names who delivers them", () => {
+    expect(t).toContain(
+      "Apple, Google or Mozilla , depending on your phone and browser, deliver phone notifications. They receive each notification's text so they can show it on your device.",
+    );
+  });
+  it("separates email and notification choices", () => {
+    expect(t).toContain("Your email and notification choices");
+    expect(t).toContain(
+      "Unsubscribing stops Guild announcement emails only. Phone notifications have their own switch: turn them off in the Member Portal under Notifications, or in your phone's settings.",
+    );
+  });
+  it("says how long a push address is kept", () => {
+    expect(t).toContain(
+      "We delete a device's push address when you turn its notifications off, or when the delivery service tells us it no longer works.",
+    );
+  });
+});

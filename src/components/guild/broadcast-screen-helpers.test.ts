@@ -15,6 +15,10 @@ import {
   searchMembers,
   sendButtonLabel,
   successTitle,
+  pushCountsText,
+  reachLine,
+  sendCount,
+  pacificToIso,
 } from "./broadcast-screen-helpers";
 
 describe("broadcast screen helpers", () => {
@@ -186,5 +190,50 @@ describe("isSendRefusal", () => {
     expect(isSendRefusal("Failed to fetch")).toBe(false);
     expect(isSendRefusal("NetworkError when attempting to fetch resource.")).toBe(false);
     expect(isSendRefusal("")).toBe(false);
+  });
+});
+
+describe("phone notification labels", () => {
+  it("a scheduled broadcast says when, in Pacific time", () => {
+    expect(
+      recentAudienceLine({
+        audienceLabel: "Members with a Draft profile",
+        recipient_count: 0,
+        status: "scheduled",
+        failedCount: 0,
+        scheduledFor: "2026-12-11T16:00:00Z",
+      }),
+    ).toBe("Members with a Draft profile · Scheduled for Fri, Dec 11, 8:00 AM");
+  });
+  it("a canceled one says so", () => {
+    expect(
+      recentAudienceLine({ audienceLabel: "All members", recipient_count: 0, status: "canceled", failedCount: 0 }),
+    ).toBe("All members · Canceled");
+  });
+  it("a push-only send doesn't count email people", () => {
+    expect(
+      recentAudienceLine({ audienceLabel: "All members", recipient_count: 0, status: "sent", failedCount: 0, sendAs: "push" }),
+    ).toBe("All members");
+  });
+  it("push counts", () => {
+    expect(pushCountsText(6, 1)).toBe("Push: 6 sent · 1 failed");
+    expect(pushCountsText(6, 0)).toBe("Push: 6 sent");
+  });
+  it("the audience line names both channels, or just the one being sent", () => {
+    const p = { memberCount: 12, peopleCount: 20, unsubscribedCount: 0, pushPeopleCount: 6, pushMemberCount: 4 };
+    expect(reachLine(p, "both")).toBe("Email: 20 people at 12 businesses · Push: 6 people at 4 businesses (of 12)");
+    expect(reachLine(p, "email")).toBe("Email: 20 people at 12 businesses");
+    expect(reachLine(p, "push")).toBe("Push: 6 people at 4 businesses (of 12)");
+  });
+  it("the Send button counts what's being sent", () => {
+    const p = { memberCount: 12, peopleCount: 20, unsubscribedCount: 0, pushPeopleCount: 6, pushMemberCount: 4 };
+    expect(sendCount(p, "email")).toBe(20);
+    expect(sendCount(p, "push")).toBe(6);
+    expect(sendCount(p, "both")).toBe(20);
+  });
+  it("a scheduled time from the date and time boxes (Pacific)", () => {
+    expect(pacificToIso("2026-12-11", "08:00")).toBe("2026-12-11T16:00:00.000Z");
+    expect(pacificToIso("2026-07-01", "08:00")).toBe("2026-07-01T15:00:00.000Z");
+    expect(pacificToIso("", "08:00")).toBeNull();
   });
 });

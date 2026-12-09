@@ -149,6 +149,7 @@ export function AdminShell({
   sidebarExtra,
   locationSwitcher = null,
   banner,
+  topBarExtra,
   children,
 }: {
   memberId: string;
@@ -171,6 +172,8 @@ export function AdminShell({
   locationSwitcher?: LocationSwitcherData | null;
   /** Shown above the screen's content on every screen (the Notifications banner). */
   banner?: ReactNode;
+  /** Extra top bar controls, before Preview (the portal's bell). */
+  topBarExtra?: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -210,6 +213,7 @@ export function AdminShell({
             {memberName}
           </span>
         )}
+        {topBarExtra}
         {previewHref && (
           <a
             href={previewHref}

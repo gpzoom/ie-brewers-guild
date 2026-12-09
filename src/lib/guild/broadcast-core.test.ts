@@ -5,10 +5,20 @@ import {
   BROADCAST_SENDING_STALE_MS,
   collectUserEmails,
   continueBroadcastCore,
+  COULDNT_START,
+  STILL_SENDING,
   LOST_CONTACT,
   stopBroadcastCore,
   loadBroadcastPage,
   previewBroadcastAudienceCore,
+  pushOnlyAnnouncement,
+  validatePush,
+  cancelScheduledBroadcastCore,
+  type BroadcastJobRow,
+  audienceToColumns,
+  columnsToAudience,
+  parseAudience,
+  DEFAULT_PUSH_TITLE,
   removeBroadcastAttachmentCore,
   saveBroadcastDraftCore,
   sendBroadcastTestCore,
@@ -68,7 +78,7 @@ const ATTACHMENT: BroadcastAttachment = {
 };
 
 type StoredBroadcast = Omit<BroadcastInsertRow, "status"> & {
-  status: "sending" | "sent" | "failed";
+  status: "scheduled" | "sending" | "sent" | "failed" | "canceled";
   sent_at: string;
   created_at: string;
   updated_at: string;
@@ -84,6 +94,8 @@ function memoryStore(
     failRemove?: boolean;
     failInUse?: boolean;
     broadcasts?: StoredBroadcast[];
+    /** user id -> devices with phone notifications on (any site in these tests). */
+    devices?: Record<string, number>;
   } = {},
 ) {
   const calls: string[] = [];
@@ -192,6 +204,45 @@ function memoryStore(
     audit: track("audit", async (entry: BroadcastAuditEntry) => {
       state.audits.push(entry);
     }),
+    pushReach: track("pushReach", async (userIds: string[]) => ({
+      userIds: new Set(userIds.filter((id) => (seed.devices?.[id] ?? 0) > 0)),
+    })),
+    claimScheduled: track("claimScheduled", async (site: string, nowIso: string) => {
+      const due = state.broadcasts.filter(
+        (b) => b.status === "scheduled" && b.site === site && (b.scheduled_for ?? "") <= nowIso,
+      );
+      for (const b of due) b.status = "sending";
+      return structuredClone(due) as unknown as BroadcastJobRow[];
+    }),
+    cronSending: track("cronSending", async (site: string) =>
+      structuredClone(
+        state.broadcasts.filter((b) => b.status === "sending" && b.sent_by_cron && b.site === site),
+      ) as unknown as BroadcastJobRow[],
+    ),
+    setResolved: track(
+      "setResolved",
+      async (
+        id: string,
+        patch: { pending_recipients: unknown; total_recipients: number; audience_member_ids: string[]; sent_at: string },
+      ) => {
+        const row = state.broadcasts.find((b) => b.id === id)!;
+        Object.assign(row, structuredClone(patch));
+      },
+    ),
+    setPushCounts: track("setPushCounts", async (id: string, sent: number, failed: number) => {
+      const row = state.broadcasts.find((b) => b.id === id)!;
+      row.push_sent = sent;
+      row.push_failed = failed;
+    }),
+    unclaimScheduled: track("unclaimScheduled", async (_id: string) => {}),
+    unsubscribeDates: track("unsubscribeDates", async () => new Map<string, string>()),
+    pushDeviceCounts: track("pushDeviceCounts", async () => new Map<string, number>()),
+    cancelScheduled: track("cancelScheduled", async (id: string) => {
+      const row = state.broadcasts.find((b) => b.id === id);
+      if (!row || row.status !== "scheduled") return false;
+      row.status = "canceled";
+      return true;
+    }),
   };
   return { store, state, calls };
 }
@@ -277,6 +328,7 @@ describe("super admin gate", () => {
     ["start", (g) => startBroadcastCore(g, SEND, fakeMailer().openMailer)],
     ["continue", (g) => continueBroadcastCore(g, { id: SENDING_ROW_ID }, fakeMailer().openMailer)],
     ["stop", (g) => stopBroadcastCore(g, { id: SENDING_ROW_ID })],
+    ["cancel", (g) => cancelScheduledBroadcastCore(g, { id: SENDING_ROW_ID })],
   ];
   for (const [name, run] of actions) {
     it(`refuses a non-super-admin before any store call (${name})`, async () => {
@@ -299,6 +351,9 @@ describe("loadBroadcastPage", () => {
       bodyHtml: "<p>Hi</p>",
       attachments: [ATTACHMENT],
       updatedAt: "2026-11-11T00:00:00Z",
+      sendAs: "email",
+      pushTitle: "",
+      pushBody: "",
     });
     expect(page.recent).toEqual([
       {
@@ -312,6 +367,10 @@ describe("loadBroadcastPage", () => {
         processedCount: 1,
         totalCount: 1,
         canResume: false,
+        sendAs: "email",
+        pushSent: 0,
+        pushFailed: 0,
+        scheduledFor: null,
       },
       {
         id: "b-old",
@@ -324,6 +383,10 @@ describe("loadBroadcastPage", () => {
         processedCount: 4,
         totalCount: 4,
         canResume: false,
+        sendAs: "email",
+        pushSent: 0,
+        pushFailed: 0,
+        scheduledFor: null,
       },
     ]);
     expect(page.members).toEqual([
@@ -405,12 +468,12 @@ describe("previewBroadcastAudienceCore", () => {
       new Map(Object.entries(EMAILS)),
       new Set(["u2"]),
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       memberCount: expected.memberCount,
       peopleCount: expected.recipients.length,
       unsubscribedCount: expected.unsubscribedCount,
     });
-    expect(result).toEqual({ memberCount: 3, peopleCount: 2, unsubscribedCount: 1 });
+    expect(result).toEqual({ memberCount: 3, peopleCount: 2, unsubscribedCount: 1, pushPeopleCount: 0, pushMemberCount: 0 });
   });
 
   it("refuses a malformed audience", async () => {
@@ -1164,5 +1227,284 @@ describe("sendBroadcastTestCore", () => {
     await expect(sendBroadcastTestCore(gateFor(store).gate, SEND, openMailer)).rejects.toThrow(
       "Couldn't send the test email. Try again.",
     );
+  });
+});
+
+describe("validatePush", () => {
+  it("email ignores the push fields", () => {
+    expect(validatePush({ sendAs: "email", pushTitle: "x".repeat(99), pushBody: "" })).toEqual({
+      sendAs: "email",
+      pushTitle: "",
+      pushBody: "",
+    });
+  });
+  it("push needs a message", () => {
+    expect(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: "  " })).toThrow("Write the push message.");
+  });
+  it("a blank title becomes the Guild's name", () => {
+    expect(validatePush({ sendAs: "both", pushTitle: " ", pushBody: "Hi" }).pushTitle).toBe(DEFAULT_PUSH_TITLE);
+  });
+  it("counts characters, not bytes", () => {
+    expect(validatePush({ sendAs: "push", pushTitle: "", pushBody: "🍺".repeat(150) }).pushBody).toBe("🍺".repeat(150));
+    expect(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: "🍺".repeat(151) })).toThrow(
+      "Keep the push message to 150 characters.",
+    );
+    expect(validatePush({ sendAs: "push", pushTitle: "é".repeat(50), pushBody: "x" }).pushTitle).toBe("é".repeat(50));
+    expect(() => validatePush({ sendAs: "push", pushTitle: "a".repeat(51), pushBody: "x" })).toThrow(
+      "Keep the push title to 50 characters.",
+    );
+  });
+  it("refuses anything but email, push or both", () => {
+    expect(() => validatePush({ sendAs: "sms", pushTitle: "", pushBody: "x" })).toThrow("Choose how to send it.");
+  });
+});
+
+describe("pushOnlyAnnouncement", () => {
+  it("the push text becomes the announcement's subject and escaped body", () => {
+    expect(pushOnlyAnnouncement("Meeting", "Thursday 6pm <b>")).toEqual({
+      subject: "Meeting",
+      bodyHtml: "<p>Thursday 6pm &lt;b&gt;</p>",
+    });
+  });
+});
+
+describe("draft audience columns", () => {
+  it("parses and round-trips", () => {
+    expect(parseAudience({ type: "draft" })).toEqual({ type: "draft" });
+    expect(columnsToAudience(audienceToColumns({ type: "draft" }))).toEqual({ type: "draft" });
+  });
+});
+
+describe("previewBroadcastAudienceCore: push reach", () => {
+  it("counts the team people with a device, and email unsubscribes don't reduce it", async () => {
+    // M1 team: u1 owner, u2 co_owner (unsubscribed from email), u9 editor. Only u2 has a device.
+    const { store } = memoryStore({ unsubscribed: ["u2"], devices: { u2: 1 } });
+    const result = await previewBroadcastAudienceCore(
+      gateFor(store).gate,
+      { audience: { type: "members", memberIds: [M1, M3] } },
+      "live",
+    );
+    expect(result.pushPeopleCount).toBe(1);
+    expect(result.pushMemberCount).toBe(1);
+  });
+});
+
+describe("saveBroadcastDraftCore: push fields", () => {
+  it("stores send-as and the push text", async () => {
+    const { store, state } = memoryStore();
+    const { gate } = gateFor(store);
+    await saveBroadcastDraftCore(gate, {
+      audience: { type: "draft" },
+      subject: "",
+      bodyHtml: "",
+      attachments: [],
+      sendAs: "push",
+      pushTitle: "Finish your profile",
+      pushBody: "Two minutes",
+    });
+    expect(state.draft).toMatchObject({ audience_type: "draft", send_as: "push", push_title: "Finish your profile", push_body: "Two minutes" });
+    const page = await loadBroadcastPage(gate);
+    expect(page.draft).toMatchObject({ sendAs: "push", pushTitle: "Finish your profile", pushBody: "Two minutes" });
+  });
+});
+
+// ------------------------------------------------------------- push sending (Task 7)
+
+function fakePush(devicesByUser: Record<string, number>) {
+  const subs = Object.entries(devicesByUser).flatMap(([userId, n]) =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `${userId}-d${i}`,
+      userId,
+      endpoint: `https://fcm.googleapis.com/fcm/send/${userId}-${i}`,
+      p256dh: "k",
+      auth: "a",
+    })),
+  );
+  const delivered: { userId: string; title: string; body: string; url: string }[] = [];
+  const pushStore = {
+    subscriptionsFor: vi.fn(async (userIds: string[], _site: string) => subs.filter((s) => userIds.includes(s.userId))),
+    deleteSubscriptions: vi.fn(async (_ids: string[]) => {}),
+    touchSubscriptions: vi.fn(async (_ids: string[]) => {}),
+  };
+  const deliver = vi.fn(async (sub: { userId: string }, m: { title: string; body: string; url: string }) => {
+    delivered.push({ userId: sub.userId, ...m });
+    return { status: 201 };
+  });
+  return { pushStore, deliver, delivered, openPush: vi.fn(async () => deliver) };
+}
+
+const PUSH_SEND = {
+  ...SEND,
+  sendAs: "both" as const,
+  pushTitle: "Guild meeting",
+  pushBody: "Thursday 6pm at the taproom",
+};
+
+describe("startBroadcastCore: push", () => {
+  it("both: one push per device to the whole team (editors and email-unsubscribed people too); emails as before", async () => {
+    const { store, state } = memoryStore({ unsubscribed: ["u2"] });
+    const push = fakePush({ u2: 1, u9: 1 });
+    const { openMailer } = fakeMailer();
+    const result = await startBroadcastCore(gateFor(store).gate, PUSH_SEND, openMailer, {
+      openPush: push.openPush,
+      pushStore: push.pushStore,
+      site: "live",
+    });
+    expect(push.delivered.map((d) => d.userId).sort()).toEqual(["u2", "u9"]);
+    expect(push.delivered[0]).toMatchObject({ title: "Guild meeting", body: "Thursday 6pm at the taproom", url: "/portal/notifications" });
+    expect(push.pushStore.subscriptionsFor).toHaveBeenCalledWith(expect.any(Array), "live");
+    expect(result.push).toMatchObject({ sent: 2, failed: 0 });
+    const row = state.broadcasts[0];
+    expect(row.site).toBe("live");
+    expect(row.send_as).toBe("both");
+    expect([...(row.audience_member_ids ?? [])].sort()).toEqual([M1, M2, M3].sort());
+    expect(row.push_sent).toBe(2);
+    expect(row.status).toBe("sending");
+    expect(row.pending_recipients.map((p) => p.userId).sort()).toEqual(["u1", "u3"]);
+  });
+
+  it("push only: no mailer, the row is sent straight away with the push text as its record", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 2 });
+    const { openMailer } = fakeMailer();
+    await startBroadcastCore(
+      gateFor(store).gate,
+      { ...PUSH_SEND, sendAs: "push", subject: "", bodyHtml: "" },
+      openMailer,
+      { openPush: push.openPush, pushStore: push.pushStore, site: "staging" },
+    );
+    expect(openMailer).not.toHaveBeenCalled();
+    const row = state.broadcasts[0];
+    expect(row).toMatchObject({
+      status: "sent",
+      recipient_count: 0,
+      subject: "Guild meeting",
+      body_html: "<p>Thursday 6pm at the taproom</p>",
+      push_sent: 2,
+      site: "staging",
+    });
+    expect(state.audits.map((a) => a.action)).toEqual(["insert", "update"]);
+  });
+
+  it("push only: while the push is going out, a second send is refused", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    const deps = { openPush: push.openPush, pushStore: push.pushStore, site: "staging" as const };
+    const input = { ...PUSH_SEND, sendAs: "push" as const, subject: "", bodyHtml: "" };
+    let second: Promise<unknown> | null = null;
+    push.deliver.mockImplementationOnce(async () => {
+      second = startBroadcastCore(gateFor(store).gate, input, fakeMailer().openMailer, deps);
+      await (second as Promise<unknown>).catch(() => {});
+      return { status: 201 };
+    });
+    await startBroadcastCore(gateFor(store).gate, input, fakeMailer().openMailer, deps);
+    await expect(second).rejects.toThrow(STILL_SENDING);
+    expect(state.broadcasts).toHaveLength(1);
+    expect(state.broadcasts[0].status).toBe("sent");
+  });
+
+  it("push only: if the device lookup fails, nothing went out and the row says failed", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    push.pushStore.subscriptionsFor.mockRejectedValueOnce(new Error("db blip"));
+    await expect(
+      startBroadcastCore(
+        gateFor(store).gate,
+        { ...PUSH_SEND, sendAs: "push", subject: "", bodyHtml: "" },
+        fakeMailer().openMailer,
+        { openPush: push.openPush, pushStore: push.pushStore, site: "staging" },
+      ),
+    ).rejects.toThrow(COULDNT_START);
+    expect(push.deliver).not.toHaveBeenCalled();
+    expect(state.broadcasts[0].status).toBe("failed");
+  });
+
+  it("both: a failed device lookup doesn't stop the emails", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    push.pushStore.subscriptionsFor.mockRejectedValueOnce(new Error("db blip"));
+    const result = await startBroadcastCore(gateFor(store).gate, PUSH_SEND, fakeMailer().openMailer, {
+      openPush: push.openPush,
+      pushStore: push.pushStore,
+      site: "live",
+    });
+    expect(result.total).toBeGreaterThan(0);
+    expect(state.broadcasts[0].status).toBe("sending");
+  });
+
+  it("refuses before writing anything when push keys are missing", async () => {
+    const { store, state } = memoryStore();
+    await expect(
+      startBroadcastCore(gateFor(store).gate, PUSH_SEND, fakeMailer().openMailer, {
+        openPush: async () => null,
+        pushStore: fakePush({}).pushStore,
+        site: "live",
+      }),
+    ).rejects.toThrow("Phone notifications aren't set up on this site.");
+    expect(state.broadcasts).toHaveLength(0);
+  });
+
+  it("refuses a push send when the site is unknown", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({});
+    await expect(
+      startBroadcastCore(gateFor(store).gate, PUSH_SEND, fakeMailer().openMailer, { ...push, site: null }),
+    ).rejects.toThrow("Sending isn't set up on this site.");
+    expect(state.broadcasts).toHaveLength(0);
+  });
+
+  it("scheduled: one 'scheduled' row, nothing sent, no push, draft cleared", async () => {
+    const { store, state } = memoryStore({ draft: { ...DRAFT_WITH_ATTACHMENT, updated_at: "2026-01-01T00:00:00Z" } });
+    const push = fakePush({ u1: 1 });
+    const { openMailer, sends } = fakeMailer();
+    const when = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const result = await startBroadcastCore(gateFor(store).gate, { ...PUSH_SEND, scheduledFor: when }, openMailer, {
+      ...push,
+      site: "live",
+    });
+    expect(result.scheduled).toBe(true);
+    expect(sends).toHaveLength(0);
+    expect(push.deliver).not.toHaveBeenCalled();
+    expect(state.broadcasts).toHaveLength(1);
+    expect(state.broadcasts[0]).toMatchObject({ status: "scheduled", sent_by_cron: true, scheduled_for: when, site: "live" });
+    expect(state.broadcasts[0].pending_recipients).toEqual([]);
+    expect(state.draft).toBeNull();
+  });
+});
+
+describe("cancelScheduledBroadcastCore", () => {
+  const scheduledRow = (status: StoredBroadcast["status"]): StoredBroadcast => ({
+    ...SENDING_ROW,
+    status,
+    site: "live",
+    scheduled_for: "2030-01-01T00:00:00Z",
+    sent_by_cron: true,
+  });
+  it("cancels a scheduled broadcast", async () => {
+    const { store, state } = memoryStore({ broadcasts: [scheduledRow("scheduled")] });
+    await cancelScheduledBroadcastCore(gateFor(store).gate, { id: SENDING_ROW_ID });
+    expect(state.broadcasts[0].status).toBe("canceled");
+    expect(state.audits[0]).toMatchObject({ action: "update", details: { canceled: true, subject: "Earlier" } });
+  });
+  it("refuses once it has started sending", async () => {
+    const { store } = memoryStore({ broadcasts: [scheduledRow("sending")] });
+    await expect(cancelScheduledBroadcastCore(gateFor(store).gate, { id: SENDING_ROW_ID })).rejects.toThrow(
+      "It has already started sending.",
+    );
+  });
+});
+
+describe("sendBroadcastTestCore: push", () => {
+  it("pushes only to the super admin's own devices", async () => {
+    const { store } = memoryStore();
+    const push = fakePush({ "u-super": 1, u1: 3 });
+    const result = await sendBroadcastTestCore(
+      gateFor(store).gate,
+      { ...PUSH_SEND, sendAs: "push" },
+      fakeMailer().openMailer,
+      { ...push, site: "live" },
+    );
+    expect(push.delivered.map((d) => d.userId)).toEqual(["u-super"]);
+    expect(result.push).toMatchObject({ sent: 1 });
   });
 });

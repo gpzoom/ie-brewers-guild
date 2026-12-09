@@ -41,6 +41,8 @@ export type NotificationGroups = {
 export type NotificationSummary = {
   openProblems: number;
   unreadMessages: number;
+  /** Guild announcements not opened yet (filled in by the portal shell; 0 here). */
+  unreadAnnouncements: number;
   /** The banner's sentence, or null for no banner (open problems only). */
   bannerText: string | null;
 };
@@ -120,7 +122,7 @@ export function summarizeNotifications(
       utcCalendars += 1;
     }
   }
-  if (openProblems === 0) return { openProblems, unreadMessages, bannerText: null };
+  if (openProblems === 0) return { openProblems, unreadMessages, unreadAnnouncements: 0, bannerText: null };
 
   const parts: string[] = [];
   if (ownConflicts > 0) parts.push(eventsSentence(ownConflicts, "you've"));
@@ -131,14 +133,14 @@ export function summarizeNotifications(
       openProblems === 1 ? "You have 1 open alert." : `You have ${openProblems} open alerts.`,
     );
   }
-  return { openProblems, unreadMessages, bannerText: parts.join(" ") };
+  return { openProblems, unreadMessages, unreadAnnouncements: 0, bannerText: parts.join(" ") };
 }
 
 /** The menu count: open problems plus unread messages. */
 export function notificationCount(
-  summary: Pick<NotificationSummary, "openProblems" | "unreadMessages">,
+  summary: Pick<NotificationSummary, "openProblems" | "unreadMessages"> & { unreadAnnouncements?: number },
 ): number {
-  return summary.openProblems + summary.unreadMessages;
+  return summary.openProblems + summary.unreadMessages + (summary.unreadAnnouncements ?? 0);
 }
 
 // The portal sections that have an /admin screen of their own.

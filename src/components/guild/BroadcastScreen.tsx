@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
+  cancelScheduledBroadcast,
   continueBroadcast,
   previewBroadcastAudience,
   removeBroadcastAttachment,
@@ -26,6 +27,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { BroadcastEditor } from "@/components/guild/BroadcastEditor";
+import { ReachabilityPanel } from "@/components/guild/ReachabilityPanel";
+import { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX } from "@/lib/guild/broadcast-push-limits";
 import { formatWhen } from "@/components/guild/format-when";
 import {
   audienceFromForm,
@@ -48,8 +51,14 @@ import {
   successTitle,
   isSendRefusal,
   LOST_CONTACT_MESSAGE,
+  formatPacific,
+  pacificToIso,
+  pushCountsText,
+  reachLine,
+  sendCount,
   type AudienceMemberType,
   type AudienceTab,
+  type SendAsChoice,
 } from "@/components/guild/broadcast-screen-helpers";
 
 const sectionLabelClass = "text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6B6156]";
@@ -67,18 +76,36 @@ const chipClass =
 const chipRemoveClass =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] text-ink-subtle hover:text-ink disabled:opacity-50 md:h-7 md:w-7";
 
-type Busy = "save" | "test" | "send" | "upload" | "remove" | "stop";
+type Busy = "save" | "test" | "send" | "upload" | "remove" | "stop" | "cancel";
 /** memberCount is null after Finish sending (the screen didn't start that send). */
-type SendResult = { sent: number; failed: string[]; memberCount: number | null };
+type SendResult = {
+  sent: number;
+  failed: string[];
+  memberCount: number | null;
+  push?: { sent: number; failed: number } | null;
+  emailed?: boolean;
+};
 /** A started broadcast to pick up where it stopped (Finish sending). */
 type FinishTarget = { id: string; subject: string; processed: number; total: number };
 type Progress = { done: number; total: number };
 
 const TABS: { value: AudienceTab; label: string }[] = [
   { value: "all", label: "All members" },
+  { value: "draft", label: "Members with a Draft profile" },
   { value: "type_or_category", label: "By type or category" },
   { value: "members", label: "Pick specific members" },
 ];
+
+const SEND_AS_CHOICES: { value: SendAsChoice; label: string }[] = [
+  { value: "email", label: "Email" },
+  { value: "push", label: "Push" },
+  { value: "both", label: "Email and push" },
+];
+
+/** Characters as people count them (an emoji is one). */
+function charCount(text: string): number {
+  return [...text].length;
+}
 
 function errorText(err: unknown): string {
   return err instanceof Error && err.message ? err.message : "Something went wrong. Try again.";
@@ -122,6 +149,14 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
     page.draft?.attachments ?? [],
   );
   const [uploadingName, setUploadingName] = useState<string | null>(null);
+  const [sendAs, setSendAs] = useState<SendAsChoice>(page.draft?.sendAs ?? "email");
+  const [pushTitle, setPushTitle] = useState(page.draft?.pushTitle ?? "");
+  const [pushBody, setPushBody] = useState(page.draft?.pushBody ?? "");
+  // With "Email and push", the push message follows the subject until it's edited.
+  const [pushBodyEdited, setPushBodyEdited] = useState((page.draft?.pushBody ?? "") !== "");
+  const [whenLater, setWhenLater] = useState(false);
+  const [whenDate, setWhenDate] = useState("");
+  const [whenTime, setWhenTime] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const [busy, setBusyState] = useState<Busy | null>(null);
@@ -137,6 +172,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
   // How many people this send (or the rest of a finished one) goes to: the time estimate.
   const [sendingCount, setSendingCount] = useState(0);
   const progressRef = useRef<Progress | null>(null);
+  const pushResultRef = useRef<{ sent: number; failed: number } | null>(null);
   const successHeadingRef = useRef<HTMLParagraphElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -173,7 +209,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
   useEffect(() => {
     const id = ++previewRequest.current;
     if (nothingChosen) {
-      setPreview({ memberCount: 0, peopleCount: 0, unsubscribedCount: 0 });
+      setPreview({ memberCount: 0, peopleCount: 0, unsubscribedCount: 0, pushPeopleCount: 0, pushMemberCount: 0 });
       setPreviewError(null);
       setCounting(false);
       return;
@@ -215,13 +251,25 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
   }
 
   const locked = result !== null;
-  const messageMissing = subject.trim() === "" || bodyHtml.trim() === "";
-  const peopleCount = preview?.peopleCount ?? 0;
+  const withEmail = sendAs !== "push";
+  const withPush = sendAs !== "email";
+  const effectivePushBody = sendAs === "both" && !pushBodyEdited ? subject : pushBody;
+  const emailMissing = withEmail && (subject.trim() === "" || bodyHtml.trim() === "");
+  const pushMissing = withPush && effectivePushBody.trim() === "";
+  const pushTooLong =
+    withPush && (charCount(pushTitle.trim()) > PUSH_TITLE_MAX || charCount(effectivePushBody.trim()) > PUSH_BODY_MAX);
+  const messageMissing = emailMissing || pushMissing;
+  const scheduledFor = whenLater ? pacificToIso(whenDate, whenTime) : null;
+  const whenMissing = whenLater && !scheduledFor;
+  const peopleCount = preview ? sendCount(preview, sendAs) : 0;
   const message = {
     audience,
     subject,
     bodyHtml,
     attachments: attachments.map((a) => ({ path: a.path })),
+    sendAs,
+    pushTitle,
+    pushBody: effectivePushBody,
   };
 
   function onSaveDraft() {
@@ -233,10 +281,30 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
 
   function onSendTest() {
     void run("test", async () => {
-      const { sentTo } = await sendBroadcastTest({
-        data: { subject, bodyHtml, attachments: message.attachments },
+      const { sentTo, push } = await sendBroadcastTest({
+        data: {
+          subject,
+          bodyHtml,
+          attachments: message.attachments,
+          sendAs,
+          pushTitle,
+          pushBody: effectivePushBody,
+        },
       });
-      toast.success(`Test sent to ${sentTo}.`);
+      const parts: string[] = [];
+      if (withEmail) parts.push(`Test email sent to ${sentTo}.`);
+      if (push) parts.push(`Test push sent to ${push.sent} of your ${push.devices === 1 ? "device" : "devices"}.`);
+      toast.success(parts.join(" "));
+    });
+  }
+
+  function onCancelScheduled(id: string) {
+    if (busyRef.current) return;
+    if (!window.confirm("Cancel this scheduled broadcast? Nothing will be sent.")) return;
+    void run("cancel", async () => {
+      await cancelScheduledBroadcast({ data: { id } });
+      toast.success("Canceled. Nothing was sent.");
+      await router.invalidate().catch(() => {});
     });
   }
 
@@ -285,7 +353,23 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
         target = resuming;
       } else {
         try {
-          const started = await startBroadcast({ data: message });
+          const started = await startBroadcast({ data: { ...message, scheduledFor } });
+          if (started.scheduled) {
+            setConfirmOpen(false);
+            toast.success(`Scheduled for ${scheduledFor ? formatPacific(scheduledFor) : "later"} (Pacific time).`);
+            onSendAnother();
+            await router.invalidate().catch(() => {});
+            return;
+          }
+          const pushDone = started.push ? { sent: started.push.sent, failed: started.push.failed } : null;
+          if (started.total === 0) {
+            // Nothing to email (push only): it's already done.
+            setConfirmOpen(false);
+            setResult({ sent: 0, failed: [], memberCount: started.memberCount, push: pushDone, emailed: false });
+            await router.invalidate().catch(() => {});
+            return;
+          }
+          pushResultRef.current = pushDone;
           target = { id: started.id, subject: subject.trim(), processed: 0, total: started.total };
           memberCount = started.memberCount;
           setSendingCount(started.total);
@@ -320,8 +404,15 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
           "Nothing was sent: no address accepted the email. Your message is still here, so you can try again.",
         );
       } else if (last) {
-        setResult({ sent: last.sentSoFar, failed: last.failed, memberCount });
+        setResult({
+          sent: last.sentSoFar,
+          failed: last.failed,
+          memberCount,
+          push: pushResultRef.current,
+          emailed: true,
+        });
       }
+      pushResultRef.current = null;
       // Recent broadcasts gets the row's new state; on success the draft is cleared too.
       await router.invalidate().catch(() => {});
     } finally {
@@ -365,6 +456,13 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
     setInitialBody("");
     setAttachments([]);
     setEditorKey((k) => k + 1);
+    setSendAs("email");
+    setPushTitle("");
+    setPushBody("");
+    setPushBodyEdited(false);
+    setWhenLater(false);
+    setWhenDate("");
+    setWhenTime("");
   }
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
@@ -578,16 +676,11 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
                 "Counting…"
               ) : (
                 <span className={counting ? "opacity-60" : undefined}>
-                  <strong className="font-semibold text-ink">
-                    {membersText(preview.memberCount)}
-                  </strong>{" "}
-                  ·{" "}
-                  <strong className="font-semibold text-ink">
-                    {peopleText(preview.peopleCount)}
-                  </strong>{" "}
-                  (every owner and co-owner with an email on file — business-manager editor rows
-                  aren't included)
-                  {preview.unsubscribedCount > 0 && ` · ${preview.unsubscribedCount} unsubscribed`}
+                  <strong className="font-semibold text-ink">{reachLine(preview, sendAs)}</strong>
+                  {withEmail &&
+                    " (email goes to every owner and co-owner with an email on file; business-manager editor rows aren't included)"}
+                  {withPush && " (push goes to everyone on the team who turned phone notifications on)"}
+                  {withEmail && preview.unsubscribedCount > 0 && ` · ${preview.unsubscribedCount} unsubscribed from email`}
                 </span>
               )}
             </div>
@@ -601,6 +694,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
               a search-and-add list, like addressing an email by name.
             </p>
           )}
+          <ReachabilityPanel />
           {nothingChosen && (
             <p className="text-[12px] leading-[1.5] text-ink-subtle">
               {tab === "members"
@@ -610,6 +704,81 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
           )}
         </section>
 
+        {/* Send as */}
+        <section aria-labelledby="broadcast-send-as" className={cardClass}>
+          <h2 id="broadcast-send-as" className={sectionLabelClass}>
+            Send as
+          </h2>
+          <div role="radiogroup" aria-labelledby="broadcast-send-as" className="flex flex-wrap gap-2">
+            {SEND_AS_CHOICES.map((c) => (
+              <label
+                key={c.value}
+                className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-[9px] border px-[15px] text-[13px] md:h-10 ${
+                  sendAs === c.value
+                    ? "border-ink bg-ink font-semibold text-canvas"
+                    : "border-canvas-border bg-white text-ink hover:bg-canvas-2"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="broadcast-send-as"
+                  value={c.value}
+                  checked={sendAs === c.value}
+                  onChange={() => setSendAs(c.value)}
+                  className="sr-only"
+                />
+                {c.label}
+              </label>
+            ))}
+          </div>
+          {withPush && (
+            <div className="flex flex-col gap-3">
+              <label className="flex flex-col gap-1.5">
+                <span className={fieldLabelClass}>
+                  Push title{" "}
+                  <span className="font-normal text-ink-subtle">
+                    ({charCount(pushTitle)}/{PUSH_TITLE_MAX})
+                  </span>
+                </span>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  placeholder={DEFAULT_PUSH_TITLE}
+                  value={pushTitle}
+                  onChange={(e) => setPushTitle(e.target.value)}
+                  aria-invalid={charCount(pushTitle.trim()) > PUSH_TITLE_MAX || undefined}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className={fieldLabelClass}>
+                  Push message{" "}
+                  <span className="font-normal text-ink-subtle">
+                    ({charCount(effectivePushBody)}/{PUSH_BODY_MAX})
+                  </span>
+                </span>
+                <textarea
+                  rows={3}
+                  value={effectivePushBody}
+                  onChange={(e) => {
+                    setPushBodyEdited(true);
+                    setPushBody(e.target.value);
+                  }}
+                  aria-invalid={charCount(effectivePushBody.trim()) > PUSH_BODY_MAX || undefined}
+                  className="w-full min-w-0 rounded-[9px] border border-canvas-border bg-white px-3 py-2.5 font-sans text-[13px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                />
+              </label>
+              <p className="text-[12px] leading-[1.5] text-ink-subtle">
+                Tapping the notification opens the member's Notifications in the portal, where the full
+                announcement is listed.
+                {pushTooLong && <span className="block text-danger">Shorten the push title or message.</span>}
+              </p>
+            </div>
+          )}
+        </section>
+
+        {withEmail && (
+        <>
         {/* Subject */}
         <div className="flex max-w-[820px] flex-col gap-2">
           <label htmlFor="broadcast-subject" className={fieldLabelClass}>
@@ -686,6 +855,41 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
           <strong className="break-all font-semibold text-[#6B6156]">{page.superAdminEmail}</strong>{" "}
           · an unsubscribe link is added automatically, as required for bulk email.
         </p>
+        </>
+        )}
+
+        {/* When */}
+        <section aria-labelledby="broadcast-when" className={cardClass}>
+          <h2 id="broadcast-when" className={sectionLabelClass}>
+            When
+          </h2>
+          <div role="radiogroup" aria-labelledby="broadcast-when" className="flex flex-col gap-2 text-[13px]">
+            <label className="inline-flex min-h-11 items-center gap-2">
+              <input type="radio" name="broadcast-when" checked={!whenLater} onChange={() => setWhenLater(false)} />
+              Send now
+            </label>
+            <label className="inline-flex min-h-11 items-center gap-2">
+              <input type="radio" name="broadcast-when" checked={whenLater} onChange={() => setWhenLater(true)} />
+              Send at a later time
+            </label>
+          </div>
+          {whenLater && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5">
+                <span className={fieldLabelClass}>Date</span>
+                <input type="date" value={whenDate} onChange={(e) => setWhenDate(e.target.value)} className={fieldClass} />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className={fieldLabelClass}>Time (Pacific time)</span>
+                <input type="time" value={whenTime} onChange={(e) => setWhenTime(e.target.value)} className={fieldClass} />
+              </label>
+              <p className="text-[12px] text-ink-subtle sm:col-span-2">
+                Sent within 15 minutes after this time. Who gets it is worked out then, so a member who publishes
+                before it goes isn't sent a Draft reminder.
+              </p>
+            </div>
+          )}
+        </section>
 
         <div className="flex max-w-[820px] flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
           <button
@@ -710,15 +914,17 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
             disabled={
               busy !== null ||
               counting ||
-              peopleCount === 0 ||
+              (!whenLater && peopleCount === 0) ||
               previewError !== null ||
-              messageMissing
+              messageMissing ||
+              pushTooLong ||
+              whenMissing
             }
             aria-describedby={messageMissing ? "broadcast-send-hint" : undefined}
             onClick={() => setConfirmOpen(true)}
             className={accentButtonClass}
           >
-            {sendButtonLabel(peopleCount, busy === "send")}
+            {whenLater ? (busy === "send" ? "Scheduling…" : "Schedule") : sendButtonLabel(peopleCount, busy === "send")}
           </button>
         </div>
         {messageMissing && !locked && (
@@ -726,7 +932,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
             id="broadcast-send-hint"
             className="-mt-3 max-w-[820px] text-[12px] text-ink-subtle sm:text-right"
           >
-            Add a subject and a message first.
+            {emailMissing ? "Add a subject and a message first." : "Write the push message first."}
           </p>
         )}
       </fieldset>
@@ -789,10 +995,15 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
                 tabIndex={-1}
                 className="text-[15px] font-semibold text-ink outline-none"
               >
-                {result.memberCount === null
-                  ? finishedTitle(result.sent)
-                  : successTitle(result.sent, result.memberCount)}
+                {result.emailed === false
+                  ? `Phone notifications sent to ${result.push?.sent ?? 0} ${(result.push?.sent ?? 0) === 1 ? "device" : "devices"}, just now.`
+                  : result.memberCount === null
+                    ? finishedTitle(result.sent)
+                    : successTitle(result.sent, result.memberCount)}
               </p>
+              {result.push && result.emailed !== false && (
+                <p className="text-[13px] text-[#3A332C]">{pushCountsText(result.push.sent, result.push.failed)}</p>
+              )}
               <p className="text-[13px] text-[#3A332C]">
                 Recorded in the{" "}
                 <Link to="/guild/audit" className="font-medium text-[#2F5E2B] underline">
@@ -841,7 +1052,21 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
                     className={`text-[12px] md:w-[220px] md:shrink-0 ${row.status === "failed" || row.status === "interrupted" ? "text-danger" : "text-[#6B6156]"}`}
                   >
                     {recentAudienceLine(row)}
+                    {row.sendAs !== "email" && row.status !== "scheduled" && row.status !== "canceled" && (
+                      <span className="block">{pushCountsText(row.pushSent, row.pushFailed)}</span>
+                    )}
                   </span>
+                  {row.status === "scheduled" && (
+                    <button
+                      type="button"
+                      disabled={busy !== null}
+                      aria-label={`Cancel ${row.subject}`}
+                      onClick={() => onCancelScheduled(row.id)}
+                      className="inline-flex h-11 shrink-0 items-center justify-center self-start rounded-[9px] border border-canvas-border bg-white px-[15px] text-[13px] font-medium text-ink hover:bg-canvas-2 disabled:opacity-50 md:h-10 md:self-auto"
+                    >
+                      {busy === "cancel" ? "Canceling…" : "Cancel"}
+                    </button>
+                  )}
                   {row.canResume && (
                     <div className="flex shrink-0 flex-wrap gap-2">
                       <button
@@ -892,7 +1117,9 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
             <AlertDialogTitle className="font-display text-[22px] font-bold leading-tight tracking-[-0.01em] text-ink">
               {finishTarget
                 ? finishConfirmTitle(Math.max(finishTarget.total - finishTarget.processed, 0))
-                : confirmTitle(peopleCount)}
+                : whenLater && scheduledFor
+                  ? `Schedule for ${formatPacific(scheduledFor)}?`
+                  : confirmTitle(peopleCount)}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-[13px] leading-[1.55] text-[#564E45]">
               {finishTarget
@@ -952,7 +1179,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
               onClick={() => void onSendNow()}
               className="inline-flex h-11 items-center justify-center rounded-[9px] bg-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
             >
-              {busy === "send" ? "Sending…" : finishTarget ? "Finish sending" : "Send now"}
+              {busy === "send" ? "Sending…" : finishTarget ? "Finish sending" : whenLater ? "Schedule" : "Send now"}
             </button>
           </AlertDialogFooter>
         </AlertDialogContent>

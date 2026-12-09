@@ -3,6 +3,7 @@ import {
   audienceLabel,
   buildRecipients,
   matchMembers,
+  teamUserIds,
   type AudienceMember,
   type AudienceUserRow,
 } from "./broadcast-audience";
@@ -141,5 +142,39 @@ describe("audienceLabel", () => {
     expect(audienceLabel({ type: "type_or_category", memberType: null, categoryId: "c1" }, names, cats)).toBe("Brewery");
     expect(audienceLabel({ type: "type_or_category", memberType: "producer", categoryId: "c1" }, names, cats)).toBe("Producers · Brewery");
     expect(audienceLabel({ type: "members", memberIds: ["a", "b", "c"] }, names, cats)).toBe("3 picked members");
+  });
+});
+
+describe("draft audience", () => {
+  const members = [m("1", "producer", "published"), m("2", "producer", "draft"), m("3", "allied", "applied")];
+  it("matches only members with a Draft profile", () => {
+    expect(matchMembers(members, { type: "draft" }).map((x) => x.id)).toEqual(["2"]);
+  });
+  it("is labeled for people", () => {
+    expect(audienceLabel({ type: "draft" }, new Map(), new Map())).toBe("Members with a Draft profile");
+  });
+});
+
+describe("teamUserIds", () => {
+  const row = (member_id: string, user_id: string, role: string): AudienceUserRow => ({
+    member_id,
+    user_id,
+    role,
+    created_at: "2026-01-01",
+  });
+  it("includes every role on the matched teams, each person once", () => {
+    const matched = [m("1", "producer", "published"), m("2", "producer", "draft")];
+    const rows = [
+      row("1", "a", "owner"),
+      row("1", "b", "co_owner"),
+      row("1", "c", "editor"),
+      row("1", "d", "media_events"),
+      row("2", "a", "owner"),
+      row("9", "z", "owner"),
+    ];
+    expect(teamUserIds(matched, rows).sort()).toEqual(["a", "b", "c", "d"]);
+  });
+  it("members not matched contribute nobody", () => {
+    expect(teamUserIds([m("1", "producer", "published")], [row("2", "x", "owner")])).toEqual([]);
   });
 });

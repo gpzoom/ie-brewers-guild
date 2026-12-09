@@ -537,6 +537,14 @@ export default defineConfig(async ({ command, mode }) => {
             // conflictEventIds), called from the layouts, routes and
             // NotificationsView. Session client only; RLS decides who reads.
             "src/lib/notifications/portal.server.ts",
+            // push/push-subscribe.server.ts: the Notifications card's phone
+            // notification switch (getPushSetup, savePushSubscription,
+            // removePushSubscription). Portal session checked on every call.
+            "src/lib/push/push-subscribe.server.ts",
+            // notifications/announcements.server.ts: Guild announcements in
+            // Notifications (listAnnouncements, markAnnouncementRead). Session
+            // checked first, then the service role reads broadcast rows.
+            "src/lib/notifications/announcements.server.ts",
             // guild/member-alerts.server.ts: the Guild's Member alerts list
             // (getMemberAlerts), called from guild.alerts.tsx. Session client only;
             // a Guild admin check first, then RLS.
@@ -570,8 +578,6 @@ export default defineConfig(async ({ command, mode }) => {
             "src/lib/tap-card/member-offers.server.ts",
             "src/lib/tap-card/plate.server.ts",
             "src/lib/tap-card/trail-join.server.ts",
-            // THROWAWAY push trial (2026-12-09): staging-only, fixed message, no DB.
-            "src/lib/push-test/push-test.server.ts",
             "src/lib/tap-card/trail-opt-in.server.ts",
             "src/lib/tap-card/trail-pass-admin.server.ts",
             "src/lib/tap-card/free-card.server.ts",

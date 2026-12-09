@@ -2,6 +2,7 @@ import {
   audienceLabel,
   buildRecipients,
   matchMembers,
+  teamUserIds,
   type AudienceMember,
   type AudienceUserRow,
   type BroadcastAudience,
@@ -15,6 +16,15 @@ import {
 } from "@/lib/guild/broadcast-html";
 import type { BroadcastRecipient, OutgoingAttachment } from "@/lib/guild/broadcast-send";
 import { signUnsubscribeToken } from "@/lib/email/unsubscribe-token";
+import {
+  PUSH_TAP_URL,
+  sendPushToUsers,
+  type PushDeliver,
+  type PushResult,
+  type PushSite,
+  type PushStore,
+} from "@/lib/push/push-core";
+import { parseScheduledFor } from "@/lib/guild/broadcast-when";
 
 /**
  * The Broadcast email screen's rules (docs/member-profiles.md, "Super
@@ -73,12 +83,20 @@ export type BroadcastAttachment = {
   content_type: string;
 };
 
+/** How a broadcast goes out (owner, 2026-12-09). */
+export type SendAs = "email" | "push" | "both";
+import { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX } from "@/lib/guild/broadcast-push-limits";
+export { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX };
+
 export type BroadcastDraft = {
   audience: BroadcastAudience;
   subject: string;
   bodyHtml: string;
   attachments: BroadcastAttachment[];
   updatedAt: string | null;
+  sendAs: SendAs;
+  pushTitle: string;
+  pushBody: string;
 };
 
 type AudienceColumns = {
@@ -93,6 +111,9 @@ export type BroadcastDraftRow = AudienceColumns & {
   body_html: string;
   attachments: BroadcastAttachment[];
   updated_at?: string | null;
+  send_as?: SendAs;
+  push_title?: string;
+  push_body?: string;
 };
 
 /** One person a broadcast goes to, resolved when the send starts. */
@@ -106,17 +127,39 @@ export type BroadcastInsertRow = AudienceColumns & {
   attachments: BroadcastAttachment[];
   recipient_count: number;
   failed_emails: string[];
-  status: "sending";
+  /** 'sent' straight away for push only; 'scheduled' for the cron. */
+  status: "sending" | "sent" | "scheduled";
   /** Everyone it goes to, in order; batches walk it from next_index. */
   pending_recipients: BroadcastPendingRecipient[];
   next_index: number;
   /** pending_recipients' length, so Recent broadcasts can say "N of M" without loading the list. */
   total_recipients: number;
+  site?: PushSite | null;
+  send_as?: SendAs;
+  push_title?: string | null;
+  push_body?: string | null;
+  scheduled_for?: string | null;
+  sent_by_cron?: boolean;
+  push_sent?: number;
+  push_failed?: number;
+  audience_member_ids?: string[] | null;
+  /** Scheduled rows: when they'll go (the history sorts on it). */
+  sent_at?: string;
 };
 
 /** What a batch needs from the broadcast_emails row. */
 export type BroadcastJobRow = AudienceColumns & {
   id: string;
+  sent_by_user_id?: string;
+  site?: PushSite | null;
+  send_as?: SendAs;
+  push_title?: string | null;
+  push_body?: string | null;
+  sent_by_cron?: boolean;
+  scheduled_for?: string | null;
+  push_sent?: number;
+  push_failed?: number;
+  audience_member_ids?: string[] | null;
   created_at: string;
   updated_at: string;
   total_recipients: number;
@@ -153,6 +196,10 @@ export type BroadcastRecentRow = {
   updated_at: string;
   next_index: number;
   total_recipients: number;
+  send_as?: string | null;
+  push_sent?: number | null;
+  push_failed?: number | null;
+  scheduled_for?: string | null;
 };
 
 export type BroadcastAuditEntry = {
@@ -161,9 +208,21 @@ export type BroadcastAuditEntry = {
   rowId: string;
 } & (
   | {
-      /** Written before the first email: the send has started. */
+      /** Written before the first email: the send has started (or was scheduled). */
       action: "insert";
-      details: { subject: string; audience: string; planned_count: number; status: "sending" };
+      details: {
+        subject: string;
+        audience: string;
+        planned_count: number;
+        status: "sending" | "sent" | "scheduled";
+        send_as?: SendAs;
+        scheduled_for?: string;
+      };
+    }
+  | {
+      /** A scheduled broadcast the super admin canceled. */
+      action: "update";
+      details: { canceled: true; subject: string };
     }
   | {
       /** Written once the send finished: what Resend accepted and refused. */
@@ -174,6 +233,8 @@ export type BroadcastAuditEntry = {
         failed_count: number;
         failed_emails: string[];
         audience: string;
+        push_sent?: number;
+        push_failed?: number;
       };
     }
   | {
@@ -227,7 +288,47 @@ export interface BroadcastStore {
   advanceBroadcast(id: string, fromIndex: number, patch: BroadcastProgressPatch): Promise<boolean>;
   /** Never throws: a logging failure is reported, not undone. */
   audit(entry: BroadcastAuditEntry): Promise<void>;
+  /** Which of these users have at least one device with phone notifications on, on this site. */
+  pushReach(userIds: string[], site: PushSite): Promise<{ userIds: Set<string> }>;
+  /**
+   * Scheduled rows of this site that are due: status scheduled -> sending in
+   * one conditional update; returns only the rows THIS call changed, so two
+   * cron runs never both get one.
+   */
+  claimScheduled(site: PushSite, nowIso: string): Promise<BroadcastJobRow[]>;
+  /**
+   * sending -> scheduled again, only while its audience is still unresolved
+   * (a claimed row that hit an error before anything went out).
+   */
+  unclaimScheduled(id: string): Promise<void>;
+  /** This site's cron rows still sending (email batches left over from a previous run). */
+  cronSending(site: PushSite): Promise<BroadcastJobRow[]>;
+  /** A claimed scheduled row's resolved audience. */
+  setResolved(
+    id: string,
+    patch: {
+      pending_recipients: BroadcastPendingRecipient[];
+      total_recipients: number;
+      audience_member_ids: string[];
+      sent_at: string;
+    },
+  ): Promise<void>;
+  setPushCounts(id: string, sent: number, failed: number): Promise<void>;
+  /** scheduled -> canceled; false when it's no longer scheduled. */
+  cancelScheduled(id: string): Promise<boolean>;
+  /** user id -> when they unsubscribed from Guild emails. */
+  unsubscribeDates(): Promise<Map<string, string>>;
+  /** user id -> devices with phone notifications on, on this site. */
+  pushDeviceCounts(site: PushSite): Promise<Map<string, number>>;
 }
+
+/** Phone notification sending for a request (absent: email only, as before phone notifications). */
+export type BroadcastPushDeps = {
+  openPush: () => Promise<PushDeliver | null>;
+  pushStore: PushStore;
+  /** This Worker's site (SITE_ORIGIN); null = unknown, nothing is pushed or scheduled. */
+  site: PushSite | null;
+};
 
 export type BroadcastActor = { userId: string; email: string | null };
 
@@ -254,6 +355,10 @@ export type BroadcastSendRequest = {
   subject: string;
   bodyHtml: string;
   attachments: BroadcastAttachmentRef[];
+  /** Missing means email (older screens). */
+  sendAs?: SendAs;
+  pushTitle?: string;
+  pushBody?: string;
 };
 
 export type BroadcastRecentView = {
@@ -270,9 +375,22 @@ export type BroadcastRecentView = {
   totalCount: number;
   /** Interrupted: Finish sending can pick it up where it stopped. */
   canResume: boolean;
+  sendAs: SendAs;
+  pushSent: number;
+  pushFailed: number;
+  /** Scheduled rows: when they'll go. */
+  scheduledFor: string | null;
 };
 
-export type BroadcastStartResult = { id: string; total: number; memberCount: number };
+export type BroadcastStartResult = {
+  id: string;
+  total: number;
+  memberCount: number;
+  /** True when it was scheduled for later (nothing sent now). */
+  scheduled?: boolean;
+  /** The push sent at the start, when push was included. */
+  push?: PushResult | null;
+};
 export type BroadcastContinueResult = {
   done: boolean;
   /** People tried or skipped so far (next_index): the progress bar. */
@@ -296,6 +414,10 @@ export type BroadcastAudiencePreview = {
   memberCount: number;
   peopleCount: number;
   unsubscribedCount: number;
+  /** People on the matched teams (any role) with phone notifications on, on this site. */
+  pushPeopleCount: number;
+  /** Matched businesses with at least one such person. */
+  pushMemberCount: number;
 };
 
 // ---------------------------------------------------------------- validation
@@ -303,6 +425,7 @@ export type BroadcastAudiencePreview = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEMBER_TYPES = new Set(["producer", "mobile", "allied"]);
 const AUDIENCE_ERROR = "Choose who gets this email.";
+const SEND_AS = new Set<SendAs>(["email", "push", "both"]);
 const NOT_IN_DRAFT = "That attachment isn't in the draft anymore.";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -314,6 +437,8 @@ export function parseAudience(value: unknown): BroadcastAudience {
   switch (value.type) {
     case "all":
       return { type: "all" };
+    case "draft":
+      return { type: "draft" };
     case "type_or_category": {
       const memberType = value.memberType ?? null;
       const categoryId = value.categoryId ?? null;
@@ -384,6 +509,8 @@ export function audienceToColumns(audience: BroadcastAudience): AudienceColumns 
   switch (audience.type) {
     case "all":
       return { audience_type: "all", audience_filter: null, member_ids: null };
+    case "draft":
+      return { audience_type: "draft", audience_filter: null, member_ids: null };
     case "type_or_category":
       return {
         audience_type: "type_or_category",
@@ -413,6 +540,8 @@ export function columnsToAudience(row: {
       }
       case "members":
         return parseAudience({ type: "members", memberIds: row.member_ids ?? [] });
+      case "draft":
+        return { type: "draft" };
       default:
         return { type: "all" };
     }
@@ -428,6 +557,9 @@ function draftView(row: BroadcastDraftRow): BroadcastDraft {
     bodyHtml: row.body_html,
     attachments: Array.isArray(row.attachments) ? row.attachments : [],
     updatedAt: row.updated_at ?? null,
+    sendAs: row.send_as && SEND_AS.has(row.send_as) ? row.send_as : "email",
+    pushTitle: row.push_title ?? "",
+    pushBody: row.push_body ?? "",
   };
 }
 
@@ -438,6 +570,9 @@ const EMPTY_DRAFT: BroadcastDraftRow = {
   subject: "",
   body_html: "",
   attachments: [],
+  send_as: "email",
+  push_title: "",
+  push_body: "",
 };
 
 // ------------------------------------------------------------------ helpers
@@ -447,7 +582,7 @@ async function gated(gate: BroadcastGate, action: string) {
   return { actor, store: await gate.openStore() };
 }
 
-async function resolveAudience(store: BroadcastStore, audience: BroadcastAudience) {
+export async function resolveAudience(store: BroadcastStore, audience: BroadcastAudience) {
   const matched = matchMembers(await store.listMembers(), audience);
   const userRows = matched.length > 0 ? await store.listMemberUsers(matched.map((m) => m.id)) : [];
   const unsubscribed = await store.unsubscribedUserIds();
@@ -463,7 +598,54 @@ async function resolveAudience(store: BroadcastStore, audience: BroadcastAudienc
   ];
   const emails =
     ownerLevel.length > 0 ? await store.emailsFor(ownerLevel) : new Map<string, string | null>();
-  return buildRecipients(matched, userRows, emails, unsubscribed);
+  return { ...buildRecipients(matched, userRows, emails, unsubscribed), matched, userRows };
+}
+
+/** Who a push would reach: team people (any role, email unsubscribes don't matter) with a device on this site. */
+async function pushReachFor(
+  store: BroadcastStore,
+  site: PushSite | null,
+  matched: AudienceMember[],
+  userRows: AudienceUserRow[],
+): Promise<{ people: number; members: number }> {
+  const team = teamUserIds(matched, userRows);
+  if (!site || team.length === 0) return { people: 0, members: 0 };
+  const { userIds } = await store.pushReach(team, site);
+  const matchedIds = new Set(matched.map((m) => m.id));
+  const members = new Set(
+    userRows.filter((r) => matchedIds.has(r.member_id) && userIds.has(r.user_id)).map((r) => r.member_id),
+  );
+  return { people: userIds.size, members: members.size };
+}
+
+/**
+ * Send-as and the push text, from the browser. Email ignores the push
+ * fields; push and both need a message; a blank title is the Guild's name.
+ * Limits count characters (an emoji is one), not bytes.
+ */
+export function validatePush(input: { sendAs: unknown; pushTitle: unknown; pushBody: unknown }): {
+  sendAs: SendAs;
+  pushTitle: string;
+  pushBody: string;
+} {
+  const sendAs = input.sendAs === undefined || input.sendAs === null ? "email" : input.sendAs;
+  if (typeof sendAs !== "string" || !SEND_AS.has(sendAs as SendAs)) throw new Error("Choose how to send it.");
+  if (sendAs === "email") return { sendAs: "email", pushTitle: "", pushBody: "" };
+  const title = typeof input.pushTitle === "string" ? input.pushTitle.trim() : "";
+  const body = typeof input.pushBody === "string" ? input.pushBody.trim() : "";
+  if (!body) throw new Error("Write the push message.");
+  if ([...title].length > PUSH_TITLE_MAX) throw new Error(`Keep the push title to ${PUSH_TITLE_MAX} characters.`);
+  if ([...body].length > PUSH_BODY_MAX) throw new Error(`Keep the push message to ${PUSH_BODY_MAX} characters.`);
+  return { sendAs: sendAs as SendAs, pushTitle: title || DEFAULT_PUSH_TITLE, pushBody: body };
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** A push-only broadcast's record (and portal announcement): its title and text. */
+export function pushOnlyAnnouncement(pushTitle: string, pushBody: string): { subject: string; bodyHtml: string } {
+  return { subject: pushTitle, bodyHtml: `<p>${escapeHtml(pushBody)}</p>` };
 }
 
 /**
@@ -564,6 +746,10 @@ export async function loadBroadcastPage(gate: BroadcastGate): Promise<BroadcastP
           processedCount: row.next_index ?? 0,
           totalCount: row.total_recipients ?? 0,
           canResume: interrupted,
+          sendAs: (row.send_as && SEND_AS.has(row.send_as as SendAs) ? row.send_as : "email") as SendAs,
+          pushSent: row.push_sent ?? 0,
+          pushFailed: row.push_failed ?? 0,
+          scheduledFor: row.scheduled_for ?? null,
         };
       }),
     members: active
@@ -577,20 +763,32 @@ export async function loadBroadcastPage(gate: BroadcastGate): Promise<BroadcastP
 export async function previewBroadcastAudienceCore(
   gate: BroadcastGate,
   input: { audience: unknown },
+  site: PushSite | null = null,
 ): Promise<BroadcastAudiencePreview> {
   const { store } = await gated(gate, "send broadcast emails");
   const audience = parseAudience(input?.audience);
   const result = await resolveAudience(store, audience);
+  const push = await pushReachFor(store, site, result.matched, result.userRows);
   return {
     memberCount: result.memberCount,
     peopleCount: result.recipients.length,
     unsubscribedCount: result.unsubscribedCount,
+    pushPeopleCount: push.people,
+    pushMemberCount: push.members,
   };
 }
 
 export async function saveBroadcastDraftCore(
   gate: BroadcastGate,
-  input: { audience: unknown; subject: unknown; bodyHtml: unknown; attachments: unknown },
+  input: {
+    audience: unknown;
+    subject: unknown;
+    bodyHtml: unknown;
+    attachments: unknown;
+    sendAs?: unknown;
+    pushTitle?: unknown;
+    pushBody?: unknown;
+  },
 ): Promise<{ ok: true }> {
   const { actor, store } = await gated(gate, "save a broadcast draft");
   const audience = parseAudience(input?.audience);
@@ -598,8 +796,21 @@ export async function saveBroadcastDraftCore(
   const bodyHtml = parseBody(input?.bodyHtml);
   const current = await store.getDraft();
   const attachments = pickDraftAttachments(input?.attachments, current);
+  // A draft may be half-written: keep the push text as typed (trimmed and
+  // capped), and only the send-as choice must be one of the three.
+  const sendAs =
+    typeof input?.sendAs === "string" && SEND_AS.has(input.sendAs as SendAs) ? (input.sendAs as SendAs) : "email";
+  const cap = (v: unknown, max: number) => [...(typeof v === "string" ? v : "")].slice(0, max).join("");
   await store.saveDraft(
-    { ...audienceToColumns(audience), subject, body_html: bodyHtml, attachments },
+    {
+      ...audienceToColumns(audience),
+      subject,
+      body_html: bodyHtml,
+      attachments,
+      send_as: sendAs,
+      push_title: cap(input?.pushTitle, PUSH_TITLE_MAX),
+      push_body: cap(input?.pushBody, PUSH_BODY_MAX),
+    },
     actor.userId,
   );
   return { ok: true };
@@ -675,11 +886,35 @@ export async function removeBroadcastAttachmentCore(
 
 export async function sendBroadcastTestCore(
   gate: BroadcastGate,
-  input: { subject: unknown; bodyHtml: unknown; attachments: unknown },
+  input: {
+    subject: unknown;
+    bodyHtml: unknown;
+    attachments: unknown;
+    sendAs?: unknown;
+    pushTitle?: unknown;
+    pushBody?: unknown;
+  },
   openMailer: () => Promise<BroadcastMailer>,
-): Promise<{ sentTo: string }> {
+  pushDeps?: BroadcastPushDeps,
+): Promise<{ sentTo: string; push?: PushResult | null }> {
   const { actor, store } = await gated(gate, "send a broadcast test");
   const to = requireActorEmail(actor);
+  const push = validatePush({ sendAs: input?.sendAs, pushTitle: input?.pushTitle, pushBody: input?.pushBody });
+  let pushResult: PushResult | null = null;
+  if (push.sendAs !== "email") {
+    const { site, deliver } = await openPushFor(pushDeps);
+    // Only the super admin's own devices: a test never reaches a member.
+    pushResult = await sendPushToUsers(pushDeps!.pushStore, deliver, site, [actor.userId], {
+      title: push.pushTitle,
+      body: push.pushBody,
+      url: PUSH_TAP_URL,
+    });
+    if (push.sendAs === "push") {
+      if (pushResult.devices === 0)
+        throw new Error("Turn on phone notifications on your own phone first (Member Portal → Notifications).");
+      return { sentTo: to, push: pushResult };
+    }
+  }
   const { subject, bodyHtml } = validateMessage(input ?? {});
   const attachments = pickDraftAttachments(input?.attachments, await store.getDraft());
   const outgoing = await signAttachments(store, attachments);
@@ -692,7 +927,17 @@ export async function sendBroadcastTestCore(
     attachments: outgoing,
   });
   if (result.sent.length === 0) throw new Error("Couldn't send the test email. Try again.");
-  return { sentTo: to };
+  return pushResult ? { sentTo: to, push: pushResult } : { sentTo: to };
+}
+
+export const SENDING_NOT_SET_UP = "Sending isn't set up on this site.";
+export const PUSH_NOT_SET_UP = "Phone notifications aren't set up on this site.";
+
+async function openPushFor(deps: BroadcastPushDeps | undefined): Promise<{ site: PushSite; deliver: PushDeliver }> {
+  if (!deps?.site) throw new Error(SENDING_NOT_SET_UP);
+  const deliver = await deps.openPush();
+  if (!deliver) throw new Error(PUSH_NOT_SET_UP);
+  return { site: deps.site, deliver };
 }
 
 /**
@@ -740,23 +985,99 @@ async function labelFor(store: BroadcastStore, audience: BroadcastAudience): Pro
  */
 export async function startBroadcastCore(
   gate: BroadcastGate,
-  input: { audience: unknown; subject: unknown; bodyHtml: unknown; attachments: unknown },
+  input: {
+    audience: unknown;
+    subject: unknown;
+    bodyHtml: unknown;
+    attachments: unknown;
+    sendAs?: unknown;
+    pushTitle?: unknown;
+    pushBody?: unknown;
+    scheduledFor?: unknown;
+  },
   openMailer: () => Promise<BroadcastMailer>,
+  pushDeps?: BroadcastPushDeps,
 ): Promise<BroadcastStartResult> {
   const { actor, store } = await gated(gate, "send a broadcast email");
   requireActorEmail(actor);
   const audience = parseAudience(input?.audience);
-  const { subject, bodyHtml } = validateMessage(input ?? {});
-  const attachments = pickDraftAttachments(input?.attachments, await store.getDraft());
+  const push = validatePush({ sendAs: input?.sendAs, pushTitle: input?.pushTitle, pushBody: input?.pushBody });
+  const scheduledFor = parseScheduledFor(input?.scheduledFor, new Date());
+  const withEmail = push.sendAs !== "push";
+  const withPush = push.sendAs !== "email";
 
-  const { recipients, memberCount } = await resolveAudience(store, audience);
-  if (recipients.length === 0) throw new Error("No one to send to.");
+  let subject: string;
+  let bodyHtml: string;
+  let attachments: BroadcastAttachment[] = [];
+  if (withEmail) {
+    ({ subject, bodyHtml } = validateMessage(input ?? {}));
+    attachments = pickDraftAttachments(input?.attachments, await store.getDraft());
+  } else {
+    ({ subject, bodyHtml } = pushOnlyAnnouncement(push.pushTitle, push.pushBody));
+  }
 
-  // Everything that can refuse does so before the row is written: an
-  // unreadable attachment, or email not set up on this site.
-  await signAttachments(store, attachments);
-  await openMailer();
+  // Everything that can refuse does so before the row is written: the site
+  // unknown, push keys missing, an unreadable attachment, or email not set up.
+  const site = pushDeps?.site ?? null;
+  if ((withPush || scheduledFor) && !site) throw new Error(SENDING_NOT_SET_UP);
+  const deliver = withPush ? (await openPushFor(pushDeps)).deliver : null;
+  if (withEmail) {
+    await signAttachments(store, attachments);
+    await openMailer();
+  }
   const label = await labelFor(store, audience);
+  const pushColumns = {
+    site,
+    send_as: push.sendAs,
+    push_title: withPush ? push.pushTitle : null,
+    push_body: withPush ? push.pushBody : null,
+  };
+
+  if (scheduledFor) {
+    const rowId = crypto.randomUUID();
+    try {
+      await store.insertBroadcast({
+        id: rowId,
+        sent_by_user_id: actor.userId,
+        subject,
+        body_html: bodyHtml,
+        attachments,
+        ...audienceToColumns(audience),
+        recipient_count: 0,
+        failed_emails: [],
+        status: "scheduled",
+        pending_recipients: [],
+        next_index: 0,
+        total_recipients: 0,
+        ...pushColumns,
+        scheduled_for: scheduledFor,
+        sent_by_cron: true,
+        sent_at: scheduledFor,
+      });
+    } catch (err) {
+      console.error("Broadcast: couldn't save the scheduled broadcast", err);
+      throw new Error(COULDNT_START);
+    }
+    await store.audit({
+      actorUserId: actor.userId,
+      tableName: "broadcast_emails",
+      rowId,
+      action: "insert",
+      details: { subject, audience: label, planned_count: 0, status: "scheduled", send_as: push.sendAs, scheduled_for: scheduledFor },
+    });
+    // The message now lives in the scheduled row; the composer starts fresh.
+    try {
+      await store.clearDraftIfSavedBy(new Date().toISOString());
+    } catch (err) {
+      console.error("Broadcast: couldn't clear the draft", err);
+    }
+    return { id: rowId, total: 0, memberCount: 0, scheduled: true, push: null };
+  }
+
+  const { recipients, memberCount, matched, userRows } = await resolveAudience(store, audience);
+  const team = teamUserIds(matched, userRows);
+  const pending = withEmail ? recipients.map((r) => ({ userId: r.userId, email: r.email })) : [];
+  if (pending.length === 0 && (!withPush || team.length === 0)) throw new Error("No one to send to.");
 
   // Server-side double-submit guard: a second tab, a double click, or a
   // retry after a dropped connection while another send is still going.
@@ -773,7 +1094,10 @@ export async function startBroadcastCore(
   if (busy) throw new Error(STILL_SENDING);
 
   const rowId = crypto.randomUUID();
-  const pending = recipients.map((r) => ({ userId: r.userId, email: r.email }));
+  // Nothing to email (push only, or nobody with an email): the row is
+  // 'sending' while the push goes out (so the guard above refuses a second
+  // send meanwhile), then 'sent'.
+  const emailing = pending.length > 0;
   try {
     await store.insertBroadcast({
       id: rowId,
@@ -788,6 +1112,8 @@ export async function startBroadcastCore(
       pending_recipients: pending,
       next_index: 0,
       total_recipients: pending.length,
+      ...pushColumns,
+      audience_member_ids: matched.map((m) => m.id),
     });
   } catch (err) {
     console.error("Broadcast: couldn't save the broadcast_emails row", err);
@@ -798,9 +1124,90 @@ export async function startBroadcastCore(
     tableName: "broadcast_emails",
     rowId,
     action: "insert",
-    details: { subject, audience: label, planned_count: pending.length, status: "sending" },
+    details: {
+      subject,
+      audience: label,
+      planned_count: pending.length,
+      status: "sending",
+      ...(withPush ? { send_as: push.sendAs } : {}),
+    },
   });
-  return { id: rowId, total: pending.length, memberCount };
+
+  let pushResult: PushResult | null = null;
+  if (withPush && deliver && site) {
+    try {
+      pushResult = await sendPushToUsers(pushDeps!.pushStore, deliver, site, team, {
+        title: push.pushTitle,
+        body: push.pushBody,
+        url: PUSH_TAP_URL,
+      });
+    } catch (err) {
+      // Only the device lookup can throw, before any push went out.
+      console.error("Broadcast: couldn't look up devices for the push", err);
+      if (!emailing) {
+        await finishPushOnlyRow(store, rowId, "failed");
+        throw new Error(COULDNT_START);
+      }
+    }
+  }
+  if (pushResult) {
+    try {
+      await store.setPushCounts(rowId, pushResult.sent, pushResult.failed);
+    } catch (err) {
+      console.error("Broadcast: couldn't record the push counts", err);
+    }
+  }
+
+  if (!emailing) {
+    await finishPushOnlyRow(store, rowId, "sent");
+    await store.audit({
+      actorUserId: actor.userId,
+      tableName: "broadcast_emails",
+      rowId,
+      action: "update",
+      details: {
+        subject,
+        recipient_count: 0,
+        failed_count: 0,
+        failed_emails: [],
+        audience: label,
+        push_sent: pushResult?.sent ?? 0,
+        push_failed: pushResult?.failed ?? 0,
+      },
+    });
+    try {
+      await store.clearDraftIfSavedBy(new Date().toISOString());
+    } catch (err) {
+      console.error("Broadcast: couldn't clear the draft", err);
+    }
+  }
+  return pushResult
+    ? { id: rowId, total: pending.length, memberCount, push: pushResult }
+    : { id: rowId, total: pending.length, memberCount };
+}
+
+/** Cancel a scheduled broadcast before the cron picks it up. */
+export async function cancelScheduledBroadcastCore(
+  gate: BroadcastGate,
+  input: { id: unknown },
+): Promise<{ ok: true }> {
+  const { actor, store } = await gated(gate, "cancel a broadcast");
+  const id = typeof input?.id === "string" && UUID.test(input.id) ? input.id : null;
+  if (!id) throw new Error(BROADCAST_NOT_FOUND);
+  const row = await store.getBroadcast(id);
+  if (!row) throw new Error(BROADCAST_NOT_FOUND);
+  if (row.status === "canceled") return { ok: true };
+  if (row.status !== "scheduled" || !(await store.cancelScheduled(id))) {
+    throw new Error("It has already started sending.");
+  }
+  await store.audit({
+    actorUserId: actor.userId,
+    tableName: "broadcast_emails",
+    rowId: id,
+    action: "update",
+    details: { canceled: true, subject: row.subject },
+  });
+  return { ok: true };
 }
 
 /**
@@ -831,7 +1238,22 @@ export async function continueBroadcastCore(
   if (!id) throw new Error(BROADCAST_NOT_FOUND);
   const row = await store.getBroadcast(id);
   if (!row) throw new Error(BROADCAST_NOT_FOUND);
+  return runBroadcastBatch(store, openMailer, row, replyTo, actor.userId);
+}
 
+/**
+ * One batch of a started broadcast (the body of continueBroadcastCore,
+ * shared with the cron that sends scheduled broadcasts). The mailer is only
+ * opened when someone in the batch is still to be emailed.
+ */
+export async function runBroadcastBatch(
+  store: BroadcastStore,
+  openMailer: () => Promise<BroadcastMailer>,
+  row: BroadcastJobRow,
+  replyTo: string,
+  actorUserId: string,
+): Promise<BroadcastContinueResult> {
+  const id = row.id;
   const pending = Array.isArray(row.pending_recipients) ? row.pending_recipients : [];
   const total = row.total_recipients;
   const previousFailed = row.failed_emails ?? [];
@@ -910,7 +1332,7 @@ export async function continueBroadcastCore(
   if (done) {
     const label = await labelFor(store, columnsToAudience(row)).catch(() => "");
     await store.audit({
-      actorUserId: actor.userId,
+      actorUserId,
       tableName: "broadcast_emails",
       rowId: id,
       action: "update",
@@ -920,6 +1342,9 @@ export async function continueBroadcastCore(
         failed_count: failed.length,
         failed_emails: failed,
         audience: label,
+        ...(row.send_as && row.send_as !== "email"
+          ? { push_sent: row.push_sent ?? 0, push_failed: row.push_failed ?? 0 }
+          : {}),
       },
     });
     // Nothing accepted (bad key, Resend down): keep the draft so the composed
@@ -979,4 +1404,19 @@ export async function stopBroadcastCore(
     },
   });
   return { ok: true };
+}
+
+/** A push-only row (nothing to email): 'sending' -> sent or failed. */
+async function finishPushOnlyRow(store: BroadcastStore, rowId: string, status: "sent" | "failed"): Promise<void> {
+  try {
+    await store.advanceBroadcast(rowId, 0, {
+      next_index: 0,
+      recipient_count: 0,
+      failed_emails: [],
+      status,
+      pending_recipients: [],
+    });
+  } catch (err) {
+    console.error("Broadcast: couldn't finish the push-only row", rowId, err);
+  }
 }

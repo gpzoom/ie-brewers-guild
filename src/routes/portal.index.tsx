@@ -1,4 +1,5 @@
 import { Link, createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { PORTAL_APP_LINKS, PORTAL_APP_META } from "@/lib/push/portal-app-head";
 import { useState } from "react";
 import {
   choosePortalMember,
@@ -70,7 +71,10 @@ export const Route = createFileRoute("/portal/")({
     }
     return state;
   },
-  head: () => ({ meta: [{ title: "Member Portal — Inland Southern California Brewers Guild" }] }),
+  head: () => ({
+    meta: [{ title: "Member Portal — Inland Southern California Brewers Guild" }, ...PORTAL_APP_META],
+    links: PORTAL_APP_LINKS,
+  }),
   component: PortalPage,
 });
 

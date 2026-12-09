@@ -7,7 +7,9 @@ export type BroadcastAudience =
       memberType: "producer" | "mobile" | "allied" | null;
       categoryId: string | null;
     }
-  | { type: "members"; memberIds: string[] };
+  | { type: "members"; memberIds: string[] }
+  /** Members whose profile is still a Draft (the "finish your profile" nudge). */
+  | { type: "draft" };
 
 export type AudienceMember = {
   id: string;
@@ -32,6 +34,8 @@ export function matchMembers(members: AudienceMember[], audience: BroadcastAudie
   switch (audience.type) {
     case "all":
       return active;
+    case "draft":
+      return active.filter((m) => m.status === "draft");
     case "members": {
       const ids = new Set(audience.memberIds);
       return active.filter((m) => ids.has(m.id));
@@ -97,6 +101,15 @@ export function buildRecipients(
   return { recipients, memberCount: matched.length, unsubscribedCount: unsubscribedSeen.size };
 }
 
+/**
+ * Everyone on the matched businesses' teams, every role (owner, co-owner,
+ * editor, media & events), each person once: who a phone notification goes to.
+ */
+export function teamUserIds(matched: AudienceMember[], userRows: AudienceUserRow[]): string[] {
+  const ids = new Set(matched.map((m) => m.id));
+  return [...new Set(userRows.filter((r) => ids.has(r.member_id)).map((r) => r.user_id))];
+}
+
 const TYPE_LABELS: Record<"producer" | "mobile" | "allied", string> = {
   producer: "Producers",
   mobile: "Mobile members",
@@ -111,6 +124,8 @@ export function audienceLabel(
   switch (audience.type) {
     case "all":
       return "All members";
+    case "draft":
+      return "Members with a Draft profile";
     case "members": {
       const n = audience.memberIds.length;
       return `${n} picked member${n === 1 ? "" : "s"}`;

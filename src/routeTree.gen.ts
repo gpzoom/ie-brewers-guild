@@ -16,7 +16,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as PushTestRouteImport } from './routes/push-test'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as MembershipfaqRouteImport } from './routes/membershipfaq'
@@ -129,11 +128,6 @@ const ScannerRoute = ScannerRouteImport.update({
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PushTestRoute = PushTestRouteImport.update({
-  id: '/push-test',
-  path: '/push-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -547,7 +541,6 @@ export interface FileRoutesByFullPath {
   '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
-  '/push-test': typeof PushTestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
@@ -633,7 +626,6 @@ export interface FileRoutesByTo {
   '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
-  '/push-test': typeof PushTestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
@@ -720,7 +712,6 @@ export interface FileRoutesById {
   '/membershipfaq': typeof MembershipfaqRoute
   '/news': typeof NewsRoute
   '/privacy': typeof PrivacyRoute
-  '/push-test': typeof PushTestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/scanner': typeof ScannerRoute
   '/signin': typeof SigninRoute
@@ -810,7 +801,6 @@ export interface FileRouteTypes {
     | '/membershipfaq'
     | '/news'
     | '/privacy'
-    | '/push-test'
     | '/robots.txt'
     | '/scanner'
     | '/signin'
@@ -896,7 +886,6 @@ export interface FileRouteTypes {
     | '/membershipfaq'
     | '/news'
     | '/privacy'
-    | '/push-test'
     | '/robots.txt'
     | '/scanner'
     | '/signin'
@@ -982,7 +971,6 @@ export interface FileRouteTypes {
     | '/membershipfaq'
     | '/news'
     | '/privacy'
-    | '/push-test'
     | '/robots.txt'
     | '/scanner'
     | '/signin'
@@ -1071,7 +1059,6 @@ export interface RootRouteChildren {
   MembershipfaqRoute: typeof MembershipfaqRoute
   NewsRoute: typeof NewsRoute
   PrivacyRoute: typeof PrivacyRoute
-  PushTestRoute: typeof PushTestRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   ScannerRoute: typeof ScannerRoute
   SigninRoute: typeof SigninRoute
@@ -1158,13 +1145,6 @@ declare module '@tanstack/react-router' {
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/push-test': {
-      id: '/push-test'
-      path: '/push-test'
-      fullPath: '/push-test'
-      preLoaderRoute: typeof PushTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1834,7 +1814,6 @@ const rootRouteChildren: RootRouteChildren = {
   MembershipfaqRoute: MembershipfaqRoute,
   NewsRoute: NewsRoute,
   PrivacyRoute: PrivacyRoute,
-  PushTestRoute: PushTestRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   ScannerRoute: ScannerRoute,
   SigninRoute: SigninRoute,
