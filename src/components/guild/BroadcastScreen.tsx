@@ -501,10 +501,11 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
     <div className="flex flex-col gap-[22px]">
       <div className="flex max-w-[700px] flex-col gap-1.5">
         <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink">
-          Broadcast email
+          Broadcast
         </h1>
         <p className="text-pretty text-[13px] text-[#564E45]">
-          One email to your members — a new program, a dues reminder, an event invite. Only you, the
+          One message to your members, by email, phone notification or both — a new program, a dues
+          reminder, an event invite. Only you, the
           super admin, can send one, and every send is recorded in the Audit log.
         </p>
       </div>

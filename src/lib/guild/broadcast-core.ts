@@ -233,6 +233,7 @@ export type BroadcastAuditEntry = {
         failed_count: number;
         failed_emails: string[];
         audience: string;
+        send_as?: SendAs;
         push_sent?: number;
         push_failed?: number;
       };
@@ -970,7 +971,7 @@ async function personalize(
   );
 }
 
-async function labelFor(store: BroadcastStore, audience: BroadcastAudience): Promise<string> {
+export async function labelFor(store: BroadcastStore, audience: BroadcastAudience): Promise<string> {
   const categories =
     audience.type === "type_or_category" && audience.categoryId ? await store.listCategories() : [];
   return audienceLabel(audience, new Map(), new Map(categories.map((c) => [c.id, c.name])));
@@ -1171,6 +1172,7 @@ export async function startBroadcastCore(
         failed_count: 0,
         failed_emails: [],
         audience: label,
+        send_as: push.sendAs,
         push_sent: pushResult?.sent ?? 0,
         push_failed: pushResult?.failed ?? 0,
       },
@@ -1343,7 +1345,7 @@ export async function runBroadcastBatch(
         failed_emails: failed,
         audience: label,
         ...(row.send_as && row.send_as !== "email"
-          ? { push_sent: row.push_sent ?? 0, push_failed: row.push_failed ?? 0 }
+          ? { send_as: row.send_as, push_sent: row.push_sent ?? 0, push_failed: row.push_failed ?? 0 }
           : {}),
       },
     });

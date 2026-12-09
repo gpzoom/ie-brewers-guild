@@ -205,6 +205,21 @@ describe("runScheduledBroadcasts", () => {
     expect(state.rows[0].status).toBe("sent");
   });
 
+  it("a scheduled push-only send records that it went out in the Audit log", async () => {
+    const { store, state } = cronStore([scheduledRow({ send_as: "push" })], MEMBERS, USERS);
+    const p = pushDeps(["d1"]);
+    await runScheduledBroadcasts({ store, mailer: null, deliver: p.deliver, pushStore: p.pushStore, site: "staging", now: NOW, maxBatches: 20 });
+    expect(state.rows[0].status).toBe("sent");
+    expect(state.audits).toEqual([
+      expect.objectContaining({
+        action: "update",
+        rowId: "b1",
+        actorUserId: "u-super",
+        details: expect.objectContaining({ send_as: "push", push_sent: 1, recipient_count: 0 }),
+      }),
+    ]);
+  });
+
   it("not due yet: nothing sent", async () => {
     const { store, state } = cronStore([scheduledRow({ scheduled_for: "2026-12-10T17:00:00Z" })], MEMBERS, USERS);
     await runScheduledBroadcasts({ store, mailer: mailer().mailer, deliver: null, pushStore: pushDeps([]).pushStore, site: "staging", now: NOW, maxBatches: 20 });

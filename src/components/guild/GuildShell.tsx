@@ -233,7 +233,7 @@ export function GuildShell({
                 aria-current={broadcastActive ? "page" : undefined}
                 className={sidebarItemClass(broadcastActive)}
               >
-                Broadcast email
+                Broadcast
               </Link>
               <Link
                 to="/guild/audit"
