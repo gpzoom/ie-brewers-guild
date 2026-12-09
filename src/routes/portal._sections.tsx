@@ -2,6 +2,7 @@ import { Fragment, useMemo } from "react";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { PORTAL_APP_LINKS, PORTAL_APP_META } from "@/lib/push/portal-app-head";
 import { PhoneNotificationsBanner } from "@/components/portal/PhoneNotificationsBanner";
+import { BellLink } from "@/components/portal/BellLink";
 import { getPortalShell } from "@/lib/portal/portal-shell.server";
 import { PORTAL_SECTION_LABELS, portalSectionsFor } from "@/lib/portal/portal-sections";
 import { AdminShell, type ShellNavItem } from "@/components/admin/AdminShell";
@@ -100,6 +101,7 @@ function PortalLayoutInner() {
       publishSlot={<PublishGateDialog memberId={shell.memberId} initial={shell.publishGate} />}
       navItems={navItems}
       topBarLabel="ISC Brewers Guild · Member Portal"
+      topBarExtra={<BellLink count={notificationCount(shell.notifications)} />}
       locationSwitcher={shell.switcher}
       banner={
         <>

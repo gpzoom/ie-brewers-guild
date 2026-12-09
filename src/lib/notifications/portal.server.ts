@@ -53,7 +53,7 @@ export async function loadNotificationSummary(
   if (error) {
     // A failed read must never block the portal; it just shows no count.
     console.error("loadNotificationSummary failed", error);
-    return { openProblems: 0, unreadMessages: 0, bannerText: null };
+    return { openProblems: 0, unreadMessages: 0, unreadAnnouncements: 0, bannerText: null };
   }
   return summarizeNotifications((data ?? []) as NotificationListRow[]);
 }

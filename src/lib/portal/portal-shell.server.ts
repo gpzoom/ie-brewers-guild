@@ -37,6 +37,8 @@ import {
   loadNotificationSummary,
 } from "@/lib/notifications/portal.server";
 import type { NotificationSummary } from "@/lib/notifications/portal-view";
+import { countUnreadAnnouncements } from "@/lib/notifications/announcements-load.server";
+import { currentPushSite } from "@/lib/push/push-store.server";
 
 /**
  * The portal's server side (plan phase 5): /portal/[section] once setup is
@@ -88,7 +90,7 @@ export const getPortalShell = createServerFn({ method: "GET" }).handler(
     }
     const supabase = await getSupabaseServerClientForRequest();
     const service = await getSupabaseServiceRoleClient();
-    const [shell, publishGate, completeness, sharedLook, notifications] = await Promise.all([
+    const [shell, publishGate, completeness, sharedLook, summary, unreadAnnouncements] = await Promise.all([
       loadMemberShell(supabase, member),
       loadPublishGateData(supabase, member.memberId),
       member.role === "media_events"
@@ -101,7 +103,12 @@ export const getPortalShell = createServerFn({ method: "GET" }).handler(
         isGuildAdmin: member.isImpersonating,
       }),
       loadNotificationSummary(supabase, member.memberId),
+      // Guild announcements: only the member's own (a Guild admin editing as them has no read marks).
+      member.isImpersonating
+        ? Promise.resolve(0)
+        : currentPushSite().then((site) => countUnreadAnnouncements(member.memberId, member.userId, site)),
     ]);
+    const notifications = { ...summary, unreadAnnouncements };
     return {
       ...shell,
       isBusinessManager: member.isBusinessManager,

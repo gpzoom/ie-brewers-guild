@@ -541,6 +541,10 @@ export default defineConfig(async ({ command, mode }) => {
             // notification switch (getPushSetup, savePushSubscription,
             // removePushSubscription). Portal session checked on every call.
             "src/lib/push/push-subscribe.server.ts",
+            // notifications/announcements.server.ts: Guild announcements in
+            // Notifications (listAnnouncements, markAnnouncementRead). Session
+            // checked first, then the service role reads broadcast rows.
+            "src/lib/notifications/announcements.server.ts",
             // guild/member-alerts.server.ts: the Guild's Member alerts list
             // (getMemberAlerts), called from guild.alerts.tsx. Session client only;
             // a Guild admin check first, then RLS.

@@ -198,3 +198,12 @@ describe("Notifications portal section", () => {
     expect(firstPortalSection("owner")).toBe("basics");
   });
 });
+
+describe("Guild announcements in the count", () => {
+  it("adds unread announcements to the count", () => {
+    expect(notificationCount({ openProblems: 1, unreadMessages: 2, unreadAnnouncements: 3 })).toBe(6);
+  });
+  it("summarizeNotifications leaves announcements at 0 (the shell fills them in)", () => {
+    expect(summarizeNotifications([]).unreadAnnouncements).toBe(0);
+  });
+});
