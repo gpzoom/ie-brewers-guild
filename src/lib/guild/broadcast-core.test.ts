@@ -232,6 +232,8 @@ function memoryStore(
       row.push_sent = sent;
       row.push_failed = failed;
     }),
+    unsubscribeDates: track("unsubscribeDates", async () => new Map<string, string>()),
+    pushDeviceCounts: track("pushDeviceCounts", async () => new Map<string, number>()),
     cancelScheduled: track("cancelScheduled", async (id: string) => {
       const row = state.broadcasts.find((b) => b.id === id);
       if (!row || row.status !== "scheduled") return false;
@@ -323,6 +325,7 @@ describe("super admin gate", () => {
     ["start", (g) => startBroadcastCore(g, SEND, fakeMailer().openMailer)],
     ["continue", (g) => continueBroadcastCore(g, { id: SENDING_ROW_ID }, fakeMailer().openMailer)],
     ["stop", (g) => stopBroadcastCore(g, { id: SENDING_ROW_ID })],
+    ["cancel", (g) => cancelScheduledBroadcastCore(g, { id: SENDING_ROW_ID })],
   ];
   for (const [name, run] of actions) {
     it(`refuses a non-super-admin before any store call (${name})`, async () => {
@@ -361,6 +364,10 @@ describe("loadBroadcastPage", () => {
         processedCount: 1,
         totalCount: 1,
         canResume: false,
+        sendAs: "email",
+        pushSent: 0,
+        pushFailed: 0,
+        scheduledFor: null,
       },
       {
         id: "b-old",
@@ -373,6 +380,10 @@ describe("loadBroadcastPage", () => {
         processedCount: 4,
         totalCount: 4,
         canResume: false,
+        sendAs: "email",
+        pushSent: 0,
+        pushFailed: 0,
+        scheduledFor: null,
       },
     ]);
     expect(page.members).toEqual([

@@ -85,10 +85,8 @@ export type BroadcastAttachment = {
 
 /** How a broadcast goes out (owner, 2026-12-09). */
 export type SendAs = "email" | "push" | "both";
-/** Push limits, counted in characters (code points), not bytes. */
-export const PUSH_TITLE_MAX = 50;
-export const PUSH_BODY_MAX = 150;
-export const DEFAULT_PUSH_TITLE = "ISC Brewers Guild";
+import { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX } from "@/lib/guild/broadcast-push-limits";
+export { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX };
 
 export type BroadcastDraft = {
   audience: BroadcastAudience;
@@ -198,6 +196,10 @@ export type BroadcastRecentRow = {
   updated_at: string;
   next_index: number;
   total_recipients: number;
+  send_as?: string | null;
+  push_sent?: number | null;
+  push_failed?: number | null;
+  scheduled_for?: string | null;
 };
 
 export type BroadcastAuditEntry = {
@@ -309,6 +311,10 @@ export interface BroadcastStore {
   setPushCounts(id: string, sent: number, failed: number): Promise<void>;
   /** scheduled -> canceled; false when it's no longer scheduled. */
   cancelScheduled(id: string): Promise<boolean>;
+  /** user id -> when they unsubscribed from Guild emails. */
+  unsubscribeDates(): Promise<Map<string, string>>;
+  /** user id -> devices with phone notifications on, on this site. */
+  pushDeviceCounts(site: PushSite): Promise<Map<string, number>>;
 }
 
 /** Phone notification sending for a request (absent: email only, as before phone notifications). */
@@ -364,6 +370,11 @@ export type BroadcastRecentView = {
   totalCount: number;
   /** Interrupted: Finish sending can pick it up where it stopped. */
   canResume: boolean;
+  sendAs: SendAs;
+  pushSent: number;
+  pushFailed: number;
+  /** Scheduled rows: when they'll go. */
+  scheduledFor: string | null;
 };
 
 export type BroadcastStartResult = {
@@ -730,6 +741,10 @@ export async function loadBroadcastPage(gate: BroadcastGate): Promise<BroadcastP
           processedCount: row.next_index ?? 0,
           totalCount: row.total_recipients ?? 0,
           canResume: interrupted,
+          sendAs: (row.send_as && SEND_AS.has(row.send_as as SendAs) ? row.send_as : "email") as SendAs,
+          pushSent: row.push_sent ?? 0,
+          pushFailed: row.push_failed ?? 0,
+          scheduledFor: row.scheduled_for ?? null,
         };
       }),
     members: active

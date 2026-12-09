@@ -83,8 +83,16 @@ export function recentAudienceLine(row: {
   failedCount: number;
   processedCount?: number;
   totalCount?: number;
+  sendAs?: string;
+  scheduledFor?: string | null;
 }): string {
-  const base = `${row.audienceLabel} · ${peopleText(row.recipient_count)}`;
+  if (row.status === "scheduled") {
+    return `${row.audienceLabel} · Scheduled for ${row.scheduledFor ? formatPacific(row.scheduledFor) : "later"}`;
+  }
+  if (row.status === "canceled") return `${row.audienceLabel} · Canceled`;
+  // Push only: no email people to count (the push counts are shown beside it).
+  const base =
+    row.sendAs === "push" ? row.audienceLabel : `${row.audienceLabel} · ${peopleText(row.recipient_count)}`;
   switch (row.status) {
     case "failed":
       // Marked as stopped before everyone was tried.
@@ -210,4 +218,78 @@ export const LOST_CONTACT_MESSAGE =
 
 export function isSendRefusal(message: string): boolean {
   return SEND_REFUSALS.includes(message) || message.startsWith("Only the super admin can");
+}
+
+const PACIFIC = "America/Los_Angeles";
+
+/** "Thu, Dec 11, 8:00 AM" in Pacific time. */
+export function formatPacific(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: PACIFIC,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+/** "Push: 6 sent · 1 failed" (no failed part when none failed). */
+export function pushCountsText(sent: number, failed: number): string {
+  return failed > 0 ? `Push: ${sent} sent · ${failed} failed` : `Push: ${sent} sent`;
+}
+
+export type SendAsChoice = "email" | "push" | "both";
+
+type ReachPreview = {
+  memberCount: number;
+  peopleCount: number;
+  pushPeopleCount: number;
+  pushMemberCount: number;
+};
+
+function businessesText(n: number): string {
+  return `${n} ${n === 1 ? "business" : "businesses"}`;
+}
+
+/** The audience preview line, naming only the channels being sent. */
+export function reachLine(p: ReachPreview, sendAs: SendAsChoice): string {
+  const email = `Email: ${peopleText(p.peopleCount)} at ${businessesText(p.memberCount)}`;
+  const push = `Push: ${peopleText(p.pushPeopleCount)} at ${businessesText(p.pushMemberCount)} (of ${p.memberCount})`;
+  if (sendAs === "email") return email;
+  if (sendAs === "push") return push;
+  return `${email} · ${push}`;
+}
+
+/** The number on the Send button: the emailed people, or the push people for push only. */
+export function sendCount(p: ReachPreview, sendAs: SendAsChoice): number {
+  return sendAs === "push" ? p.pushPeopleCount : p.peopleCount;
+}
+
+/**
+ * A Pacific wall-clock date ("2026-12-11") and time ("08:00") as an ISO
+ * instant, whatever the browser's own time zone; null when the date is empty.
+ */
+export function pacificToIso(date: string, time: string): string | null {
+  if (!date || !time) return null;
+  const [y, mo, d] = date.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  if ([y, mo, d, h, mi].some((n) => !Number.isFinite(n))) return null;
+  // Guess as UTC, then correct by Pacific's offset at that moment (twice, for DST edges).
+  let t = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 2; i++) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: PACIFIC,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).formatToParts(new Date(t));
+    const get = (type: string) => Number(parts.find((x) => x.type === type)?.value);
+    const shown = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
+    t += Date.UTC(y, mo - 1, d, h, mi) - shown;
+  }
+  return new Date(t).toISOString();
 }

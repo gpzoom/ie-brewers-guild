@@ -307,6 +307,22 @@ export function supabaseBroadcastStore(service: SupabaseClient): BroadcastStore 
       if (error) fail("Couldn't record the phone notification counts.", error);
     },
 
+    async unsubscribeDates() {
+      const { data, error } = await service.from("broadcast_unsubscribes").select("user_id, created_at");
+      if (error) fail(AUDIENCE, error);
+      return new Map(
+        ((data ?? []) as { user_id: string; created_at: string }[]).map((r) => [r.user_id, r.created_at]),
+      );
+    },
+
+    async pushDeviceCounts(site) {
+      const { data, error } = await service.from("push_subscriptions").select("user_id").eq("site", site);
+      if (error) fail(AUDIENCE, error);
+      const counts = new Map<string, number>();
+      for (const r of (data ?? []) as { user_id: string }[]) counts.set(r.user_id, (counts.get(r.user_id) ?? 0) + 1);
+      return counts;
+    },
+
     async cancelScheduled(id) {
       const { data, error } = await service
         .from("broadcast_emails")

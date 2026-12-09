@@ -12,6 +12,7 @@ import { currentPushSite, supabasePushStore } from "@/lib/push/push-store.server
 import { openPushDeliver } from "@/lib/push/push-deliver.server";
 import type { BroadcastAudience } from "@/lib/guild/broadcast-audience";
 import type { PushResult } from "@/lib/push/push-core";
+import { loadReachabilityCore, type Reachability } from "@/lib/guild/broadcast-reach";
 import {
   addBroadcastAttachment,
   BROADCAST_FROM,
@@ -103,6 +104,7 @@ async function pushDeps(): Promise<BroadcastPushDeps> {
 
 export type BroadcastDraftInput = BroadcastSendRequest;
 export type {
+  Reachability,
   BroadcastAttachment,
   BroadcastAttachmentRef,
   BroadcastAudiencePreview,
@@ -166,6 +168,10 @@ export const startBroadcast = createServerFn({ method: "POST" })
     async ({ data }): Promise<BroadcastStartResult> =>
       startBroadcastCore(await gateForRequest(), data, openMailer, await pushDeps()),
   );
+
+export const getReachability = createServerFn({ method: "GET" }).handler(
+  async (): Promise<Reachability> => loadReachabilityCore(await gateForRequest(), await currentPushSite()),
+);
 
 export const cancelScheduledBroadcast = createServerFn({ method: "POST" })
   .inputValidator((data: { id: string }) => ({ id: data?.id }))
