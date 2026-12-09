@@ -55,6 +55,12 @@ export function PrivacyPolicy() {
               unsubscribed.
             </>,
             <>
+              <strong>Phone notifications:</strong> If you turn on phone notifications in the Member
+              Portal, your phone's browser gives us a push address so we can send you Guild notifications,
+              and we note the device type (for example, "iPhone · Chrome") so you can tell your devices
+              apart.
+            </>,
+            <>
               <strong>Automatically:</strong> your IP address and browser information, which we use to
               keep the site secure and to limit repeated attempts (for example, too many sign-in
               requests). Our hosting provider keeps standard, short-lived server logs.
@@ -114,6 +120,10 @@ export function PrivacyPolicy() {
             <><strong>Supabase</strong> stores our database and uploaded photos.</>,
             <><strong>Resend</strong> sends the site's emails.</>,
             <>
+              <strong>Apple, Google or Mozilla</strong>, depending on your phone and browser, deliver phone
+              notifications. They receive each notification's text so they can show it on your device.
+            </>,
+            <>
               <strong>Zeffy</strong> takes payments for membership dues. You give your name, email and payment
               details to Zeffy on its page, and Zeffy tells us your name, email and what you paid for, so we can
               confirm your dues. Zeffy's use is covered by the{" "}
@@ -139,7 +149,7 @@ export function PrivacyPolicy() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Your email choices">
+      <LegalSection title="Your email and notification choices">
         <p>
           We email only our members and people who ask to hear from us. We never add you to an email list
           without your OK. For example, writing to us through the Contact page doesn't sign you up for
@@ -148,6 +158,10 @@ export function PrivacyPolicy() {
         <p>
           Every Guild email sent to a list includes an unsubscribe link. Emails you need to use the site,
           such as sign-in links and notices about your own profile, still go out.
+        </p>
+        <p>
+          Unsubscribing stops Guild announcement emails only. Phone notifications have their own switch:
+          turn them off in the Member Portal under Notifications, or in your phone's settings.
         </p>
       </LegalSection>
 
@@ -173,6 +187,10 @@ export function PrivacyPolicy() {
           We keep member information while you are a member and for a reasonable time afterward. Messages
           and applications are kept as long as we need them to respond and to keep a record of our
           decisions. Server logs are kept only briefly.
+        </p>
+        <p>
+          We delete a device's push address when you turn its notifications off, or when the delivery
+          service tells us it no longer works.
         </p>
       </LegalSection>
 
