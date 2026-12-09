@@ -86,6 +86,56 @@ function ShareIcon() {
   );
 }
 
+type IphoneBrowser = "safari" | "chrome" | "other";
+
+/** Chrome on iPhone says "CriOS"; Firefox "FxiOS"; Edge "EdgiOS"; the Google app "GSA". */
+function iphoneBrowser(): IphoneBrowser {
+  const ua = navigator.userAgent;
+  if (/CriOS/.test(ua)) return "chrome";
+  if (/FxiOS|EdgiOS|GSA\//.test(ua)) return "other";
+  return "safari";
+}
+
+function HomeScreenSteps({ browser }: { browser: IphoneBrowser }) {
+  if (browser === "other") {
+    return (
+      <p>
+        Open this page in <strong>Safari</strong> or <strong>Chrome</strong> to add it to your Home Screen.
+        Copy the address from the address bar and paste it into one of them.
+      </p>
+    );
+  }
+  const name = browser === "chrome" ? "Chrome" : "Safari";
+  return (
+    <ol className="list-decimal pl-5 space-y-1">
+      <li>
+        In {name}, find the address bar at the very top of the screen (on some iPhones it's at the bottom).
+        Tap the <strong>Share</strong> button{" "}
+        {browser === "chrome" ? "at the right end of the address bar" : "there"}. It looks like this:
+        <ShareIcon />
+        <span className="block text-sm text-muted-foreground">
+          {browser === "chrome" ? (
+            <>
+              Don't see it? Tap the <strong>…</strong> button at the bottom right of the screen, then{" "}
+              <strong>Share</strong>.
+            </>
+          ) : (
+            <>
+              Don't see it? Tap the address bar or the <strong>…</strong> button first, and it will appear.
+            </>
+          )}
+        </span>
+      </li>
+      <li>
+        Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.
+      </li>
+      <li>
+        Close {name} and open <strong>Guild Test</strong> from your Home Screen.
+      </li>
+    </ol>
+  );
+}
+
 function PushTestPage() {
   const { publicKey } = Route.useLoaderData();
   const [phase, setPhase] = useState<Phase>({ kind: "checking" });
@@ -175,18 +225,7 @@ function PushTestPage() {
             <strong>On iPhone, add this page to your Home Screen first.</strong> Apple only allows website
             notifications from the Home Screen.
           </p>
-          <ol className="list-decimal pl-5 space-y-1">
-            <li>
-              In Safari, find the address bar at the very top of the screen (on some iPhones it's at the
-              bottom). Tap the <strong>Share</strong> button there. It looks like this:
-              <ShareIcon />
-              <span className="block text-sm text-muted-foreground">
-                Don't see it? Tap the address bar or the <strong>…</strong> button first, and it will appear.
-              </span>
-            </li>
-            <li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-            <li>Close Safari and open <strong>Guild Test</strong> from your Home Screen.</li>
-          </ol>
+          <HomeScreenSteps browser={iphoneBrowser()} />
           <p className="text-sm text-muted-foreground">Needs iOS 16.4 or newer.</p>
         </div>
       )}
