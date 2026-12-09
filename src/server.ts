@@ -112,6 +112,10 @@ export default {
       // Members page v2: map positions for mobile members' upcoming stops.
       const { geocodeUpcomingMobileStops } = await import("./lib/events/stop-geocode-cron.server");
       ctx.waitUntil(geocodeUpcomingMobileStops());
+      // Broadcasts scheduled for later (email and/or phone notifications),
+      // this site's own only; independent of the calendar chain above.
+      const { sendScheduledBroadcasts } = await import("./lib/guild/broadcast-cron.server");
+      ctx.waitUntil(sendScheduledBroadcasts());
     } else if (controller.cron === "0 13 * * *") {
       const { sendHoursStaleNotices } = await import("./lib/hours/hours-stale-cron.server");
       ctx.waitUntil(sendHoursStaleNotices());
