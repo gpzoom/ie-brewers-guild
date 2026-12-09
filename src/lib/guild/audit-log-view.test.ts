@@ -31,6 +31,22 @@ describe("describeAuditEntry", () => {
     ).toBe("Broadcast email sent");
   });
 
+  it("says whether a broadcast was email, push or both, and what happened", () => {
+    const b = (action: string, details: Record<string, unknown>) =>
+      describeAuditEntry({ tableName: "broadcast_emails", action, details });
+    expect(b("insert", { status: "sending", subject: "Hi", planned_count: 3 })).toBe("Broadcast email started");
+    expect(b("update", { subject: "Hi", recipient_count: 3, failed_count: 0 })).toBe("Broadcast email sent");
+    expect(b("insert", { status: "sending", send_as: "push", planned_count: 0 })).toBe("Broadcast push started");
+    // The first push test's entry (before send_as was recorded on the finish).
+    expect(b("update", { recipient_count: 0, push_sent: 1, push_failed: 0 })).toBe("Broadcast push sent");
+    expect(b("update", { send_as: "push", recipient_count: 0, push_sent: 1 })).toBe("Broadcast push sent");
+    expect(b("insert", { status: "sending", send_as: "both", planned_count: 2 })).toBe("Broadcast email and push started");
+    expect(b("update", { recipient_count: 2, push_sent: 1, push_failed: 0 })).toBe("Broadcast email and push sent");
+    expect(b("insert", { status: "scheduled", send_as: "push" })).toBe("Broadcast push scheduled");
+    expect(b("update", { canceled: true, subject: "Hi" })).toBe("Scheduled broadcast canceled");
+    expect(b("update", { stopped: true, subject: "Hi" })).toBe("Broadcast email stopped");
+  });
+
   it("words the everyday member edits", () => {
     expect(describeAuditEntry({ tableName: "member_drafts", action: "update", details: null })).toBe(
       "Saved a draft change",

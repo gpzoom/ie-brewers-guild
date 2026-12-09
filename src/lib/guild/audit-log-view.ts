@@ -95,7 +95,7 @@ export function describeAuditEntry(entry: AuditEntryInput): string {
     case "auth.users":
       return "Changed the member's sign-in email";
     case "broadcast_emails":
-      return "Broadcast email sent";
+      return describeBroadcast(action, details);
     case "profiles":
     case "guild_admin_invites":
       if (change && email) return `${change[0].toUpperCase()}${change.slice(1)}: ${email}`;
@@ -103,4 +103,27 @@ export function describeAuditEntry(entry: AuditEntryInput): string {
     default:
       return `${VERB[action] ?? action} ${tableName.replace(/_/g, " ")}`;
   }
+}
+
+/**
+ * A broadcast's Audit log line: email, push or both, and what happened. Older
+ * entries have no send_as; a push count means push was used (with emails
+ * when any went out).
+ */
+function describeBroadcast(action: string, details: AuditEntryInput["details"]): string {
+  const d = (details ?? {}) as Record<string, unknown>;
+  if (d.canceled) return "Scheduled broadcast canceled";
+  const sendAs =
+    typeof d.send_as === "string"
+      ? d.send_as
+      : d.push_sent !== undefined
+        ? Number(d.recipient_count ?? 0) > 0
+          ? "both"
+          : "push"
+        : "email";
+  const kind = sendAs === "push" ? "push" : sendAs === "both" ? "email and push" : "email";
+  if (d.stopped) return `Broadcast ${kind} stopped`;
+  if (action === "insert" && d.status === "scheduled") return `Broadcast ${kind} scheduled`;
+  if (action === "insert" && d.status === "sending") return `Broadcast ${kind} started`;
+  return `Broadcast ${kind} sent`;
 }

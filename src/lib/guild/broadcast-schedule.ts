@@ -1,6 +1,7 @@
 import { teamUserIds } from "@/lib/guild/broadcast-audience";
 import {
   columnsToAudience,
+  labelFor,
   resolveAudience,
   runBroadcastBatch,
   type BroadcastJobRow,
@@ -103,6 +104,8 @@ async function startClaimed(
     sent_at: deps.now.toISOString(),
   });
 
+  let pushSent = 0;
+  let pushFailed = 0;
   if (withPush) {
     if (!deps.deliver) {
       console.error("Scheduled broadcast: push keys missing on this site; push skipped", row.id);
@@ -112,6 +115,8 @@ async function startClaimed(
         body: row.push_body ?? "",
         url: PUSH_TAP_URL,
       });
+      pushSent = result.sent;
+      pushFailed = result.failed;
       await store.setPushCounts(row.id, result.sent, result.failed);
     }
   }
@@ -124,6 +129,23 @@ async function startClaimed(
       failed_emails: [],
       status: "sent",
       pending_recipients: [],
+    });
+    // Emails finish (and are logged) in the batch loop; this one is done now.
+    await store.audit({
+      actorUserId: row.sent_by_user_id ?? "",
+      tableName: "broadcast_emails",
+      rowId: row.id,
+      action: "update",
+      details: {
+        subject: row.subject,
+        recipient_count: 0,
+        failed_count: 0,
+        failed_emails: [],
+        audience: await labelFor(store, columnsToAudience(row)).catch(() => ""),
+        send_as: sendAs,
+        push_sent: pushSent,
+        push_failed: pushFailed,
+      },
     });
   }
 }
