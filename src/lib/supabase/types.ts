@@ -382,6 +382,26 @@ export type MemberNotificationSettingsRow = {
   updated_at: string;
 };
 
+/** public.push_subscriptions: one device that turned phone notifications on, per site. */
+export type PushSubscriptionRow = {
+  id: string;
+  user_id: string;
+  site: "live" | "staging";
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  device_label: string;
+  created_at: string;
+  last_used_at: string | null;
+};
+
+/** public.broadcast_reads: a Guild announcement the person opened in the portal. */
+export type BroadcastReadRow = {
+  user_id: string;
+  broadcast_id: string;
+  read_at: string;
+};
+
 export type UploadTokenRow = {
   id: string;
   member_id: string;
