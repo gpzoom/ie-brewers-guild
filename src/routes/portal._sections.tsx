@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from "react";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { PORTAL_APP_LINKS, PORTAL_APP_META } from "@/lib/push/portal-app-head";
 import { getPortalShell } from "@/lib/portal/portal-shell.server";
 import { PORTAL_SECTION_LABELS, portalSectionsFor } from "@/lib/portal/portal-sections";
 import { AdminShell, type ShellNavItem } from "@/components/admin/AdminShell";
@@ -36,7 +37,9 @@ export const Route = createFileRoute("/portal/_sections")({
     meta: [
       { title: "Member Portal — Inland Southern California Brewers Guild" },
       { name: "robots", content: "noindex, nofollow" },
+      ...PORTAL_APP_META,
     ],
+    links: PORTAL_APP_LINKS,
   }),
   component: PortalLayout,
 });

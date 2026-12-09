@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/auth/safe-next-path";
+import { PORTAL_APP_LINKS, PORTAL_APP_META, signinWantsPortalApp } from "@/lib/push/portal-app-head";
 import { MEMBER_GUIDES } from "@/lib/member-guide";
 import { cn } from "@/lib/utils";
 import { LegalLinks } from "@/components/site/LegalLinks";
@@ -51,7 +52,16 @@ function validateSignInSearch(search: Record<string, unknown>): SignInSearch {
 
 export const Route = createFileRoute("/signin")({
   validateSearch: validateSignInSearch,
-  head: () => ({ meta: [{ title: "Member sign in — Inland Southern California Brewers Guild" }] }),
+  head: ({ match }) => {
+    const portalApp = signinWantsPortalApp((match.search as SignInSearch).next);
+    return {
+      meta: [
+        { title: "Member sign in — Inland Southern California Brewers Guild" },
+        ...(portalApp ? PORTAL_APP_META : []),
+      ],
+      links: portalApp ? PORTAL_APP_LINKS : [],
+    };
+  },
   component: SignInPage,
 });
 
