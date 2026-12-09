@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { parseScheduledFor } from "@/lib/guild/broadcast-when";
+import { PUSH_NOT_SET_UP, SENDING_NOT_SET_UP, validatePush } from "@/lib/guild/broadcast-core";
+import { PUSH_BODY_MAX, PUSH_TITLE_MAX } from "@/lib/guild/broadcast-push-limits";
 import {
   audienceFromForm,
   confirmDescription,
@@ -48,6 +51,29 @@ describe("broadcast screen helpers", () => {
     expect(sendingTimeText(80)).toBe(`Sending takes about 1 minute for 80 people. ${tail}`);
     expect(sendingTimeText(81)).toBe(`Sending takes about 2 minutes for 81 people. ${tail}`);
     expect(sendingTimeText(300)).toBe(`Sending takes about 4 minutes for 300 people. ${tail}`);
+  });
+
+  it("knows the push and scheduling refusals (shown as is, never as lost contact)", () => {
+    const thrown = (fn: () => unknown): string => {
+      try {
+        fn();
+      } catch (e) {
+        return (e as Error).message;
+      }
+      throw new Error("expected a refusal");
+    };
+    const now = new Date("2026-12-10T16:00:00Z");
+    const messages = [
+      thrown(() => parseScheduledFor("2026-12-10T15:00:00Z", now)),
+      thrown(() => parseScheduledFor("2027-03-01T16:00:00Z", now)),
+      thrown(() => validatePush({ sendAs: "fax", pushTitle: "", pushBody: "x" })),
+      thrown(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: " " })),
+      thrown(() => validatePush({ sendAs: "push", pushTitle: "t".repeat(PUSH_TITLE_MAX + 1), pushBody: "x" })),
+      thrown(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: "b".repeat(PUSH_BODY_MAX + 1) })),
+      SENDING_NOT_SET_UP,
+      PUSH_NOT_SET_UP,
+    ];
+    for (const m of messages) expect([m, isSendRefusal(m)]).toEqual([m, true]);
   });
 
   it("knows the batching refusals", () => {
