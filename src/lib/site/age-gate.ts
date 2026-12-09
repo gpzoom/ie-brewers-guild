@@ -37,6 +37,8 @@ const OPEN_PREFIXES = [
   "/scanner",
   // The Scan Pass holder's emailed sign-in link.
   "/card/login",
+  // THROWAWAY push trial (2026-12-09, staging only).
+  "/push-test",
 ];
 
 export function ageGateApplies(pathname: string, state: { confirmed: boolean; crawler: boolean }): boolean {

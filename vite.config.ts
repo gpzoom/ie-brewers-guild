@@ -570,6 +570,8 @@ export default defineConfig(async ({ command, mode }) => {
             "src/lib/tap-card/member-offers.server.ts",
             "src/lib/tap-card/plate.server.ts",
             "src/lib/tap-card/trail-join.server.ts",
+            // THROWAWAY push trial (2026-12-09): staging-only, fixed message, no DB.
+            "src/lib/push-test/push-test.server.ts",
             "src/lib/tap-card/trail-opt-in.server.ts",
             "src/lib/tap-card/trail-pass-admin.server.ts",
             "src/lib/tap-card/free-card.server.ts",

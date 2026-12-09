@@ -19,6 +19,7 @@
     "build:guides": "node scripts/build-member-guides.mjs"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@cloudflare/vite-plugin": "^1.25.5",
     "@date-fns/tz": "^1.4.1",
     "@hookform/resolvers": "^5.2.2",
