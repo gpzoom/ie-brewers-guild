@@ -173,7 +173,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
   useEffect(() => {
     const id = ++previewRequest.current;
     if (nothingChosen) {
-      setPreview({ memberCount: 0, peopleCount: 0, unsubscribedCount: 0 });
+      setPreview({ memberCount: 0, peopleCount: 0, unsubscribedCount: 0, pushPeopleCount: 0, pushMemberCount: 0 });
       setPreviewError(null);
       setCounting(false);
       return;

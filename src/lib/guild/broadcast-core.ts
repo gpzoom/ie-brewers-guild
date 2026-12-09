@@ -2,6 +2,7 @@ import {
   audienceLabel,
   buildRecipients,
   matchMembers,
+  teamUserIds,
   type AudienceMember,
   type AudienceUserRow,
   type BroadcastAudience,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/guild/broadcast-html";
 import type { BroadcastRecipient, OutgoingAttachment } from "@/lib/guild/broadcast-send";
 import { signUnsubscribeToken } from "@/lib/email/unsubscribe-token";
+import type { PushSite } from "@/lib/push/push-core";
 
 /**
  * The Broadcast email screen's rules (docs/member-profiles.md, "Super
@@ -73,12 +75,22 @@ export type BroadcastAttachment = {
   content_type: string;
 };
 
+/** How a broadcast goes out (owner, 2026-12-09). */
+export type SendAs = "email" | "push" | "both";
+/** Push limits, counted in characters (code points), not bytes. */
+export const PUSH_TITLE_MAX = 50;
+export const PUSH_BODY_MAX = 150;
+export const DEFAULT_PUSH_TITLE = "ISC Brewers Guild";
+
 export type BroadcastDraft = {
   audience: BroadcastAudience;
   subject: string;
   bodyHtml: string;
   attachments: BroadcastAttachment[];
   updatedAt: string | null;
+  sendAs: SendAs;
+  pushTitle: string;
+  pushBody: string;
 };
 
 type AudienceColumns = {
@@ -93,6 +105,9 @@ export type BroadcastDraftRow = AudienceColumns & {
   body_html: string;
   attachments: BroadcastAttachment[];
   updated_at?: string | null;
+  send_as?: SendAs;
+  push_title?: string;
+  push_body?: string;
 };
 
 /** One person a broadcast goes to, resolved when the send starts. */
@@ -227,6 +242,8 @@ export interface BroadcastStore {
   advanceBroadcast(id: string, fromIndex: number, patch: BroadcastProgressPatch): Promise<boolean>;
   /** Never throws: a logging failure is reported, not undone. */
   audit(entry: BroadcastAuditEntry): Promise<void>;
+  /** Which of these users have at least one device with phone notifications on, on this site. */
+  pushReach(userIds: string[], site: PushSite): Promise<{ userIds: Set<string> }>;
 }
 
 export type BroadcastActor = { userId: string; email: string | null };
@@ -254,6 +271,10 @@ export type BroadcastSendRequest = {
   subject: string;
   bodyHtml: string;
   attachments: BroadcastAttachmentRef[];
+  /** Missing means email (older screens). */
+  sendAs?: SendAs;
+  pushTitle?: string;
+  pushBody?: string;
 };
 
 export type BroadcastRecentView = {
@@ -296,6 +317,10 @@ export type BroadcastAudiencePreview = {
   memberCount: number;
   peopleCount: number;
   unsubscribedCount: number;
+  /** People on the matched teams (any role) with phone notifications on, on this site. */
+  pushPeopleCount: number;
+  /** Matched businesses with at least one such person. */
+  pushMemberCount: number;
 };
 
 // ---------------------------------------------------------------- validation
@@ -303,6 +328,7 @@ export type BroadcastAudiencePreview = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEMBER_TYPES = new Set(["producer", "mobile", "allied"]);
 const AUDIENCE_ERROR = "Choose who gets this email.";
+const SEND_AS = new Set<SendAs>(["email", "push", "both"]);
 const NOT_IN_DRAFT = "That attachment isn't in the draft anymore.";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -314,6 +340,8 @@ export function parseAudience(value: unknown): BroadcastAudience {
   switch (value.type) {
     case "all":
       return { type: "all" };
+    case "draft":
+      return { type: "draft" };
     case "type_or_category": {
       const memberType = value.memberType ?? null;
       const categoryId = value.categoryId ?? null;
@@ -384,6 +412,8 @@ export function audienceToColumns(audience: BroadcastAudience): AudienceColumns 
   switch (audience.type) {
     case "all":
       return { audience_type: "all", audience_filter: null, member_ids: null };
+    case "draft":
+      return { audience_type: "draft", audience_filter: null, member_ids: null };
     case "type_or_category":
       return {
         audience_type: "type_or_category",
@@ -413,6 +443,8 @@ export function columnsToAudience(row: {
       }
       case "members":
         return parseAudience({ type: "members", memberIds: row.member_ids ?? [] });
+      case "draft":
+        return { type: "draft" };
       default:
         return { type: "all" };
     }
@@ -428,6 +460,9 @@ function draftView(row: BroadcastDraftRow): BroadcastDraft {
     bodyHtml: row.body_html,
     attachments: Array.isArray(row.attachments) ? row.attachments : [],
     updatedAt: row.updated_at ?? null,
+    sendAs: row.send_as && SEND_AS.has(row.send_as) ? row.send_as : "email",
+    pushTitle: row.push_title ?? "",
+    pushBody: row.push_body ?? "",
   };
 }
 
@@ -438,6 +473,9 @@ const EMPTY_DRAFT: BroadcastDraftRow = {
   subject: "",
   body_html: "",
   attachments: [],
+  send_as: "email",
+  push_title: "",
+  push_body: "",
 };
 
 // ------------------------------------------------------------------ helpers
@@ -463,7 +501,54 @@ async function resolveAudience(store: BroadcastStore, audience: BroadcastAudienc
   ];
   const emails =
     ownerLevel.length > 0 ? await store.emailsFor(ownerLevel) : new Map<string, string | null>();
-  return buildRecipients(matched, userRows, emails, unsubscribed);
+  return { ...buildRecipients(matched, userRows, emails, unsubscribed), matched, userRows };
+}
+
+/** Who a push would reach: team people (any role, email unsubscribes don't matter) with a device on this site. */
+async function pushReachFor(
+  store: BroadcastStore,
+  site: PushSite | null,
+  matched: AudienceMember[],
+  userRows: AudienceUserRow[],
+): Promise<{ people: number; members: number }> {
+  const team = teamUserIds(matched, userRows);
+  if (!site || team.length === 0) return { people: 0, members: 0 };
+  const { userIds } = await store.pushReach(team, site);
+  const matchedIds = new Set(matched.map((m) => m.id));
+  const members = new Set(
+    userRows.filter((r) => matchedIds.has(r.member_id) && userIds.has(r.user_id)).map((r) => r.member_id),
+  );
+  return { people: userIds.size, members: members.size };
+}
+
+/**
+ * Send-as and the push text, from the browser. Email ignores the push
+ * fields; push and both need a message; a blank title is the Guild's name.
+ * Limits count characters (an emoji is one), not bytes.
+ */
+export function validatePush(input: { sendAs: unknown; pushTitle: unknown; pushBody: unknown }): {
+  sendAs: SendAs;
+  pushTitle: string;
+  pushBody: string;
+} {
+  const sendAs = input.sendAs === undefined || input.sendAs === null ? "email" : input.sendAs;
+  if (typeof sendAs !== "string" || !SEND_AS.has(sendAs as SendAs)) throw new Error("Choose how to send it.");
+  if (sendAs === "email") return { sendAs: "email", pushTitle: "", pushBody: "" };
+  const title = typeof input.pushTitle === "string" ? input.pushTitle.trim() : "";
+  const body = typeof input.pushBody === "string" ? input.pushBody.trim() : "";
+  if (!body) throw new Error("Write the push message.");
+  if ([...title].length > PUSH_TITLE_MAX) throw new Error(`Keep the push title to ${PUSH_TITLE_MAX} characters.`);
+  if ([...body].length > PUSH_BODY_MAX) throw new Error(`Keep the push message to ${PUSH_BODY_MAX} characters.`);
+  return { sendAs: sendAs as SendAs, pushTitle: title || DEFAULT_PUSH_TITLE, pushBody: body };
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** A push-only broadcast's record (and portal announcement): its title and text. */
+export function pushOnlyAnnouncement(pushTitle: string, pushBody: string): { subject: string; bodyHtml: string } {
+  return { subject: pushTitle, bodyHtml: `<p>${escapeHtml(pushBody)}</p>` };
 }
 
 /**
@@ -577,20 +662,32 @@ export async function loadBroadcastPage(gate: BroadcastGate): Promise<BroadcastP
 export async function previewBroadcastAudienceCore(
   gate: BroadcastGate,
   input: { audience: unknown },
+  site: PushSite | null = null,
 ): Promise<BroadcastAudiencePreview> {
   const { store } = await gated(gate, "send broadcast emails");
   const audience = parseAudience(input?.audience);
   const result = await resolveAudience(store, audience);
+  const push = await pushReachFor(store, site, result.matched, result.userRows);
   return {
     memberCount: result.memberCount,
     peopleCount: result.recipients.length,
     unsubscribedCount: result.unsubscribedCount,
+    pushPeopleCount: push.people,
+    pushMemberCount: push.members,
   };
 }
 
 export async function saveBroadcastDraftCore(
   gate: BroadcastGate,
-  input: { audience: unknown; subject: unknown; bodyHtml: unknown; attachments: unknown },
+  input: {
+    audience: unknown;
+    subject: unknown;
+    bodyHtml: unknown;
+    attachments: unknown;
+    sendAs?: unknown;
+    pushTitle?: unknown;
+    pushBody?: unknown;
+  },
 ): Promise<{ ok: true }> {
   const { actor, store } = await gated(gate, "save a broadcast draft");
   const audience = parseAudience(input?.audience);
@@ -598,8 +695,21 @@ export async function saveBroadcastDraftCore(
   const bodyHtml = parseBody(input?.bodyHtml);
   const current = await store.getDraft();
   const attachments = pickDraftAttachments(input?.attachments, current);
+  // A draft may be half-written: keep the push text as typed (trimmed and
+  // capped), and only the send-as choice must be one of the three.
+  const sendAs =
+    typeof input?.sendAs === "string" && SEND_AS.has(input.sendAs as SendAs) ? (input.sendAs as SendAs) : "email";
+  const cap = (v: unknown, max: number) => [...(typeof v === "string" ? v : "")].slice(0, max).join("");
   await store.saveDraft(
-    { ...audienceToColumns(audience), subject, body_html: bodyHtml, attachments },
+    {
+      ...audienceToColumns(audience),
+      subject,
+      body_html: bodyHtml,
+      attachments,
+      send_as: sendAs,
+      push_title: cap(input?.pushTitle, PUSH_TITLE_MAX),
+      push_body: cap(input?.pushBody, PUSH_BODY_MAX),
+    },
     actor.userId,
   );
   return { ok: true };

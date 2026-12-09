@@ -7,7 +7,7 @@ import type { BroadcastAudience } from "@/lib/guild/broadcast-audience";
  * rendering the screen.
  */
 
-export type AudienceTab = "all" | "type_or_category" | "members";
+export type AudienceTab = "all" | "draft" | "type_or_category" | "members";
 export type AudienceMemberType = "" | "producer" | "mobile" | "allied";
 
 export const BROADCAST_FROM_LABEL = "ISC Brewers Guild <hello@mail.iscbrewersguild.org>";
@@ -111,6 +111,8 @@ export function audienceFromForm(form: {
   switch (form.tab) {
     case "all":
       return { type: "all" };
+    case "draft":
+      return { type: "draft" };
     case "type_or_category":
       return {
         type: "type_or_category",
@@ -132,6 +134,8 @@ export function formFromAudience(audience: BroadcastAudience): {
   switch (audience.type) {
     case "all":
       return { tab: "all", memberType: "", categoryId: "", memberIds: [] };
+    case "draft":
+      return { tab: "draft", memberType: "", categoryId: "", memberIds: [] };
     case "type_or_category":
       return {
         tab: "type_or_category",

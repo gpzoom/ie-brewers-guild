@@ -8,6 +8,7 @@ import {
 import { requireSuperAdmin } from "@/lib/auth/super-admin";
 import { resolveEmailSiteUrl } from "@/lib/email/build-email-content";
 import { sendBroadcastEmails } from "@/lib/guild/broadcast-send";
+import { currentPushSite } from "@/lib/push/push-store.server";
 import type { BroadcastAudience } from "@/lib/guild/broadcast-audience";
 import {
   addBroadcastAttachment,
@@ -51,7 +52,7 @@ import {
 
 const BUCKET = "broadcast-attachments";
 const DRAFT_COLUMNS =
-  "audience_type, audience_filter, member_ids, subject, body_html, attachments, updated_at";
+  "audience_type, audience_filter, member_ids, subject, body_html, attachments, updated_at, send_as, push_title, push_body";
 const RECENT_COLUMNS =
   "id, sent_at, subject, audience_type, audience_filter, member_ids, recipient_count, status, failed_emails, updated_at, next_index, total_recipients";
 const JOB_COLUMNS =
@@ -94,6 +95,9 @@ function supabaseBroadcastStore(service: SupabaseClient): BroadcastStore {
           subject: row.subject,
           body_html: row.body_html,
           attachments: row.attachments,
+          send_as: row.send_as ?? "email",
+          push_title: row.push_title ?? "",
+          push_body: row.push_body ?? "",
           updated_at: new Date().toISOString(),
           updated_by_user_id: userId,
         },
@@ -279,6 +283,20 @@ function supabaseBroadcastStore(service: SupabaseClient): BroadcastStore {
       // The send already happened; a logging failure is reported, never undone.
       if (error) console.error("Broadcast: couldn't write the audit row", error);
     },
+
+    async pushReach(userIds, site) {
+      const reached = new Set<string>();
+      for (const ids of chunks(userIds, 100)) {
+        const { data, error } = await service
+          .from("push_subscriptions")
+          .select("user_id")
+          .eq("site", site)
+          .in("user_id", ids);
+        if (error) fail(AUDIENCE, error);
+        for (const r of (data ?? []) as { user_id: string }[]) reached.add(r.user_id);
+      }
+      return { userIds: reached };
+    },
   };
 }
 
@@ -335,7 +353,7 @@ export const previewBroadcastAudience = createServerFn({ method: "POST" })
   .inputValidator((data: { audience: BroadcastAudience }) => ({ audience: data?.audience }))
   .handler(
     async ({ data }): Promise<BroadcastAudiencePreview> =>
-      previewBroadcastAudienceCore(await gateForRequest(), data),
+      previewBroadcastAudienceCore(await gateForRequest(), data, await currentPushSite()),
   );
 
 export const saveBroadcastDraft = createServerFn({ method: "POST" })

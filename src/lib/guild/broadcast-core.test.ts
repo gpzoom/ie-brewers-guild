@@ -9,6 +9,12 @@ import {
   stopBroadcastCore,
   loadBroadcastPage,
   previewBroadcastAudienceCore,
+  pushOnlyAnnouncement,
+  validatePush,
+  audienceToColumns,
+  columnsToAudience,
+  parseAudience,
+  DEFAULT_PUSH_TITLE,
   removeBroadcastAttachmentCore,
   saveBroadcastDraftCore,
   sendBroadcastTestCore,
@@ -84,6 +90,8 @@ function memoryStore(
     failRemove?: boolean;
     failInUse?: boolean;
     broadcasts?: StoredBroadcast[];
+    /** user id -> devices with phone notifications on (any site in these tests). */
+    devices?: Record<string, number>;
   } = {},
 ) {
   const calls: string[] = [];
@@ -192,6 +200,9 @@ function memoryStore(
     audit: track("audit", async (entry: BroadcastAuditEntry) => {
       state.audits.push(entry);
     }),
+    pushReach: track("pushReach", async (userIds: string[]) => ({
+      userIds: new Set(userIds.filter((id) => (seed.devices?.[id] ?? 0) > 0)),
+    })),
   };
   return { store, state, calls };
 }
@@ -299,6 +310,9 @@ describe("loadBroadcastPage", () => {
       bodyHtml: "<p>Hi</p>",
       attachments: [ATTACHMENT],
       updatedAt: "2026-11-11T00:00:00Z",
+      sendAs: "email",
+      pushTitle: "",
+      pushBody: "",
     });
     expect(page.recent).toEqual([
       {
@@ -405,12 +419,12 @@ describe("previewBroadcastAudienceCore", () => {
       new Map(Object.entries(EMAILS)),
       new Set(["u2"]),
     );
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       memberCount: expected.memberCount,
       peopleCount: expected.recipients.length,
       unsubscribedCount: expected.unsubscribedCount,
     });
-    expect(result).toEqual({ memberCount: 3, peopleCount: 2, unsubscribedCount: 1 });
+    expect(result).toEqual({ memberCount: 3, peopleCount: 2, unsubscribedCount: 1, pushPeopleCount: 0, pushMemberCount: 0 });
   });
 
   it("refuses a malformed audience", async () => {
@@ -1164,5 +1178,83 @@ describe("sendBroadcastTestCore", () => {
     await expect(sendBroadcastTestCore(gateFor(store).gate, SEND, openMailer)).rejects.toThrow(
       "Couldn't send the test email. Try again.",
     );
+  });
+});
+
+describe("validatePush", () => {
+  it("email ignores the push fields", () => {
+    expect(validatePush({ sendAs: "email", pushTitle: "x".repeat(99), pushBody: "" })).toEqual({
+      sendAs: "email",
+      pushTitle: "",
+      pushBody: "",
+    });
+  });
+  it("push needs a message", () => {
+    expect(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: "  " })).toThrow("Write the push message.");
+  });
+  it("a blank title becomes the Guild's name", () => {
+    expect(validatePush({ sendAs: "both", pushTitle: " ", pushBody: "Hi" }).pushTitle).toBe(DEFAULT_PUSH_TITLE);
+  });
+  it("counts characters, not bytes", () => {
+    expect(validatePush({ sendAs: "push", pushTitle: "", pushBody: "🍺".repeat(150) }).pushBody).toBe("🍺".repeat(150));
+    expect(() => validatePush({ sendAs: "push", pushTitle: "", pushBody: "🍺".repeat(151) })).toThrow(
+      "Keep the push message to 150 characters.",
+    );
+    expect(validatePush({ sendAs: "push", pushTitle: "é".repeat(50), pushBody: "x" }).pushTitle).toBe("é".repeat(50));
+    expect(() => validatePush({ sendAs: "push", pushTitle: "a".repeat(51), pushBody: "x" })).toThrow(
+      "Keep the push title to 50 characters.",
+    );
+  });
+  it("refuses anything but email, push or both", () => {
+    expect(() => validatePush({ sendAs: "sms", pushTitle: "", pushBody: "x" })).toThrow("Choose how to send it.");
+  });
+});
+
+describe("pushOnlyAnnouncement", () => {
+  it("the push text becomes the announcement's subject and escaped body", () => {
+    expect(pushOnlyAnnouncement("Meeting", "Thursday 6pm <b>")).toEqual({
+      subject: "Meeting",
+      bodyHtml: "<p>Thursday 6pm &lt;b&gt;</p>",
+    });
+  });
+});
+
+describe("draft audience columns", () => {
+  it("parses and round-trips", () => {
+    expect(parseAudience({ type: "draft" })).toEqual({ type: "draft" });
+    expect(columnsToAudience(audienceToColumns({ type: "draft" }))).toEqual({ type: "draft" });
+  });
+});
+
+describe("previewBroadcastAudienceCore: push reach", () => {
+  it("counts the team people with a device, and email unsubscribes don't reduce it", async () => {
+    // M1 team: u1 owner, u2 co_owner (unsubscribed from email), u9 editor. Only u2 has a device.
+    const { store } = memoryStore({ unsubscribed: ["u2"], devices: { u2: 1 } });
+    const result = await previewBroadcastAudienceCore(
+      gateFor(store).gate,
+      { audience: { type: "members", memberIds: [M1, M3] } },
+      "live",
+    );
+    expect(result.pushPeopleCount).toBe(1);
+    expect(result.pushMemberCount).toBe(1);
+  });
+});
+
+describe("saveBroadcastDraftCore: push fields", () => {
+  it("stores send-as and the push text", async () => {
+    const { store, state } = memoryStore();
+    const { gate } = gateFor(store);
+    await saveBroadcastDraftCore(gate, {
+      audience: { type: "draft" },
+      subject: "",
+      bodyHtml: "",
+      attachments: [],
+      sendAs: "push",
+      pushTitle: "Finish your profile",
+      pushBody: "Two minutes",
+    });
+    expect(state.draft).toMatchObject({ audience_type: "draft", send_as: "push", push_title: "Finish your profile", push_body: "Two minutes" });
+    const page = await loadBroadcastPage(gate);
+    expect(page.draft).toMatchObject({ sendAs: "push", pushTitle: "Finish your profile", pushBody: "Two minutes" });
   });
 });
