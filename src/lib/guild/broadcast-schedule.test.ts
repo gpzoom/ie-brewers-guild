@@ -69,6 +69,10 @@ function cronStore(rows: BroadcastJobRow[], members: AudienceMember[], userRows:
     cronSending: vi.fn(async (site: string) =>
       structuredClone(state.rows.filter((r: BroadcastJobRow) => r.status === "sending" && r.sent_by_cron && r.site === site)),
     ),
+    unclaimScheduled: vi.fn(async (id: string) => {
+      const r = state.rows.find((x) => x.id === id);
+      if (r && r.status === "sending" && !Array.isArray(r.audience_member_ids)) r.status = "scheduled";
+    }),
     setResolved: vi.fn(async (id: string, patch: Partial<BroadcastJobRow>) => {
       Object.assign(state.rows.find((r) => r.id === id)!, structuredClone(patch));
     }),
@@ -182,6 +186,23 @@ describe("runScheduledBroadcasts", () => {
     const { store } = cronStore([scheduledRow()], MEMBERS, USERS);
     await runScheduledBroadcasts({ store, mailer: null, deliver: null, pushStore: pushDeps([]).pushStore, site: null, now: NOW, maxBatches: 20 });
     expect(store.claimScheduled).not.toHaveBeenCalled();
+  });
+
+  it("a hiccup before the audience is known puts it back, and the next run sends it", async () => {
+    const { store, state } = cronStore([scheduledRow()], MEMBERS, USERS);
+    vi.mocked(store.listMemberUsers).mockImplementationOnce(async () => {
+      throw new Error("network blip");
+    });
+    const m = mailer();
+    const p = pushDeps(["d2"]);
+    const deps = { store, mailer: m.mailer, deliver: p.deliver, pushStore: p.pushStore, site: "staging" as const, now: NOW, maxBatches: 20 };
+    await runScheduledBroadcasts(deps);
+    expect(state.rows[0].status).toBe("scheduled");
+    expect(p.delivered).toEqual([]);
+    await runScheduledBroadcasts(deps);
+    expect(p.delivered).toEqual(["d2"]);
+    expect(m.sent).toEqual(["d1@example.com"]);
+    expect(state.rows[0].status).toBe("sent");
   });
 
   it("not due yet: nothing sent", async () => {

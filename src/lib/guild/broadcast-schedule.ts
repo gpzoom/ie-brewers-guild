@@ -38,6 +38,13 @@ export async function runScheduledBroadcasts(deps: {
       await startClaimed(row, deps, site);
     } catch (err) {
       console.error("Scheduled broadcast: couldn't start", row.id, err);
+      // Not resolved yet (nothing went out): back to scheduled, so the next
+      // run tries again instead of the row sitting in 'sending' forever.
+      try {
+        await store.unclaimScheduled(row.id);
+      } catch (e) {
+        console.error("Scheduled broadcast: couldn't put it back", row.id, e);
+      }
     }
   }
 

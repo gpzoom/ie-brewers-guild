@@ -279,6 +279,16 @@ export function supabaseBroadcastStore(service: SupabaseClient): BroadcastStore 
       return (data ?? []) as BroadcastJobRow[];
     },
 
+    async unclaimScheduled(id) {
+      const { error } = await service
+        .from("broadcast_emails")
+        .update({ status: "scheduled", updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("status", "sending")
+        .is("audience_member_ids", null);
+      if (error) fail("Couldn't put a scheduled broadcast back.", error);
+    },
+
     async cronSending(site) {
       const { data, error } = await service
         .from("broadcast_emails")

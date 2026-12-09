@@ -296,6 +296,11 @@ export interface BroadcastStore {
    * cron runs never both get one.
    */
   claimScheduled(site: PushSite, nowIso: string): Promise<BroadcastJobRow[]>;
+  /**
+   * sending -> scheduled again, only while its audience is still unresolved
+   * (a claimed row that hit an error before anything went out).
+   */
+  unclaimScheduled(id: string): Promise<void>;
   /** This site's cron rows still sending (email batches left over from a previous run). */
   cronSending(site: PushSite): Promise<BroadcastJobRow[]>;
   /** A claimed scheduled row's resolved audience. */
@@ -1089,8 +1094,9 @@ export async function startBroadcastCore(
   if (busy) throw new Error(STILL_SENDING);
 
   const rowId = crypto.randomUUID();
-  // Nothing to email (push only, or nobody with an email): the row is done
-  // once the push goes out.
+  // Nothing to email (push only, or nobody with an email): the row is
+  // 'sending' while the push goes out (so the guard above refuses a second
+  // send meanwhile), then 'sent'.
   const emailing = pending.length > 0;
   try {
     await store.insertBroadcast({
@@ -1102,7 +1108,7 @@ export async function startBroadcastCore(
       ...audienceToColumns(audience),
       recipient_count: 0,
       failed_emails: [],
-      status: emailing ? "sending" : "sent",
+      status: "sending",
       pending_recipients: pending,
       next_index: 0,
       total_recipients: pending.length,
@@ -1122,18 +1128,29 @@ export async function startBroadcastCore(
       subject,
       audience: label,
       planned_count: pending.length,
-      status: emailing ? "sending" : "sent",
+      status: "sending",
       ...(withPush ? { send_as: push.sendAs } : {}),
     },
   });
 
   let pushResult: PushResult | null = null;
   if (withPush && deliver && site) {
-    pushResult = await sendPushToUsers(pushDeps!.pushStore, deliver, site, team, {
-      title: push.pushTitle,
-      body: push.pushBody,
-      url: PUSH_TAP_URL,
-    });
+    try {
+      pushResult = await sendPushToUsers(pushDeps!.pushStore, deliver, site, team, {
+        title: push.pushTitle,
+        body: push.pushBody,
+        url: PUSH_TAP_URL,
+      });
+    } catch (err) {
+      // Only the device lookup can throw, before any push went out.
+      console.error("Broadcast: couldn't look up devices for the push", err);
+      if (!emailing) {
+        await finishPushOnlyRow(store, rowId, "failed");
+        throw new Error(COULDNT_START);
+      }
+    }
+  }
+  if (pushResult) {
     try {
       await store.setPushCounts(rowId, pushResult.sent, pushResult.failed);
     } catch (err) {
@@ -1142,6 +1159,7 @@ export async function startBroadcastCore(
   }
 
   if (!emailing) {
+    await finishPushOnlyRow(store, rowId, "sent");
     await store.audit({
       actorUserId: actor.userId,
       tableName: "broadcast_emails",
@@ -1386,4 +1404,19 @@ export async function stopBroadcastCore(
     },
   });
   return { ok: true };
+}
+
+/** A push-only row (nothing to email): 'sending' -> sent or failed. */
+async function finishPushOnlyRow(store: BroadcastStore, rowId: string, status: "sent" | "failed"): Promise<void> {
+  try {
+    await store.advanceBroadcast(rowId, 0, {
+      next_index: 0,
+      recipient_count: 0,
+      failed_emails: [],
+      status,
+      pending_recipients: [],
+    });
+  } catch (err) {
+    console.error("Broadcast: couldn't finish the push-only row", rowId, err);
+  }
 }

@@ -23,6 +23,15 @@ function fakeStore(subs: StoredPushSubscription[]) {
 }
 
 describe("sendPushToUsers", () => {
+  it("a hiccup tidying up after the pushes went out is not reported as a failed send", async () => {
+    const store = fakeStore([sub("d1", "u1"), sub("d2", "u2")]);
+    store.deleteSubscriptions.mockRejectedValueOnce(new Error("db blip"));
+    store.touchSubscriptions.mockRejectedValueOnce(new Error("db blip"));
+    const deliver = vi.fn(async (s: StoredPushSubscription) => ({ status: s.id === "d1" ? 201 : 410 }));
+    const result = await sendPushToUsers(store, deliver, "live", ["u1", "u2"], message);
+    expect(result).toMatchObject({ sent: 1, removed: 1 });
+  });
+
   it("sends to every device of every user once", async () => {
     const store = fakeStore([sub("d1", "u1"), sub("d2", "u1"), sub("d3", "u2")]);
     const deliver = vi.fn(async () => ({ status: 201 }));

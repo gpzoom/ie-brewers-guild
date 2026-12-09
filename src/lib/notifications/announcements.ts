@@ -17,6 +17,7 @@ export type AnnouncementRow = {
   subject: string;
   body_html: string;
   attachments: BroadcastAttachment[];
+  push_sent: number | null;
 };
 
 export type Announcement = {
@@ -29,6 +30,8 @@ export type Announcement = {
 };
 
 const SHOWN = new Set(["sent", "sending"]);
+// A failed send whose push went out still shows: the push told people to
+// look in Notifications.
 
 export function visibleAnnouncements(
   rows: AnnouncementRow[],
@@ -39,7 +42,7 @@ export function visibleAnnouncements(
     .filter(
       (r) =>
         r.site === v.site &&
-        SHOWN.has(r.status) &&
+        (SHOWN.has(r.status) || (r.status === "failed" && (r.push_sent ?? 0) > 0)) &&
         Array.isArray(r.audience_member_ids) &&
         r.audience_member_ids.includes(v.memberId) &&
         Date.parse(r.sent_at) >= joined,

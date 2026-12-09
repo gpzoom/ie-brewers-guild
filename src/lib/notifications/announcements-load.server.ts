@@ -12,7 +12,7 @@ import { visibleAnnouncements, type Announcement, type AnnouncementRow } from ".
 
 const ATTACHMENT_URL_SECONDS = 3600;
 const COUNT_WINDOW = 200;
-const ROW_COLUMNS = "id, site, status, sent_at, audience_member_ids, subject, body_html, attachments";
+const ROW_COLUMNS = "id, site, status, sent_at, audience_member_ids, subject, body_html, attachments, push_sent";
 
 type Service = Awaited<ReturnType<typeof getSupabaseServiceRoleClient>>;
 
@@ -41,7 +41,7 @@ async function visibleRows(
     .from("broadcast_emails")
     .select(ROW_COLUMNS)
     .eq("site", site)
-    .in("status", ["sent", "sending"])
+    .or("status.in.(sent,sending),and(status.eq.failed,push_sent.gt.0)")
     .contains("audience_member_ids", [memberId])
     .gte("sent_at", joined)
     .order("sent_at", { ascending: false })

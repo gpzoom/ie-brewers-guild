@@ -13,6 +13,7 @@ const row = (over: Partial<AnnouncementRow>): AnnouncementRow => ({
   subject: "Meeting",
   body_html: "<p>x</p>",
   attachments: [],
+  push_sent: null,
   ...over,
 });
 
@@ -27,6 +28,10 @@ describe("visibleAnnouncements", () => {
   it("only sent or sending, never scheduled, canceled or failed", () => {
     const rows = ["sent", "sending", "scheduled", "canceled", "failed"].map((status) => row({ id: status, status }));
     expect(ids(visibleAnnouncements(rows, viewer)).sort()).toEqual(["sending", "sent"]);
+  });
+  it("a failed send still shows when its push went out (the push says to look here)", () => {
+    const rows = [row({ id: "pushed", status: "failed", push_sent: 3 }), row({ id: "silent", status: "failed", push_sent: 0 })];
+    expect(ids(visibleAnnouncements(rows, viewer))).toEqual(["pushed"]);
   });
   it("only when the audience included this business", () => {
     const rows = [row({ id: "mine" }), row({ id: "theirs", audience_member_ids: [OTHER] }), row({ id: "none", audience_member_ids: null })];

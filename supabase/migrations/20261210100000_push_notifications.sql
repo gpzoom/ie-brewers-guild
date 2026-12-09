@@ -4,9 +4,10 @@
 -- push_subscriptions: one row per device that turned phone notifications on
 -- in the Member Portal. Staging and live share this database but have their
 -- own push keys, so every row records which site it was made on and each
--- site only ever sends to its own rows. A member adds and removes only their
--- own devices (through their own session); the Worker reads and prunes with
--- the service key.
+-- site only ever sends to its own rows. Devices are added only by the Worker
+-- (service key), after it checks the push address is a real push service, so
+-- there is no insert policy. A member can see and remove only their own
+-- devices; the Worker reads and prunes with the service key.
 create table public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -26,10 +27,6 @@ create policy "push_subscriptions: read own"
   on public.push_subscriptions for select
   to authenticated
   using (user_id = auth.uid());
-create policy "push_subscriptions: add own"
-  on public.push_subscriptions for insert
-  to authenticated
-  with check (user_id = auth.uid());
 create policy "push_subscriptions: remove own"
   on public.push_subscriptions for delete
   to authenticated

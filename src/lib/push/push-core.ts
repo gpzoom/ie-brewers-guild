@@ -67,8 +67,18 @@ export async function sendPushToUsers(
   result.sent = ok.length;
   result.removed = gone.length;
   result.failed += gone.length;
-  if (gone.length) await store.deleteSubscriptions(gone);
-  if (ok.length) await store.touchSubscriptions(ok);
+  // The pushes have gone out: a hiccup tidying up must not read as a failed
+  // send (the admin would send again and everyone would get it twice).
+  try {
+    if (gone.length) await store.deleteSubscriptions(gone);
+  } catch (err) {
+    console.error("Push: couldn't remove dead devices", err);
+  }
+  try {
+    if (ok.length) await store.touchSubscriptions(ok);
+  } catch (err) {
+    console.error("Push: couldn't record device use", err);
+  }
   return result;
 }
 

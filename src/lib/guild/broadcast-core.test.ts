@@ -5,6 +5,8 @@ import {
   BROADCAST_SENDING_STALE_MS,
   collectUserEmails,
   continueBroadcastCore,
+  COULDNT_START,
+  STILL_SENDING,
   LOST_CONTACT,
   stopBroadcastCore,
   loadBroadcastPage,
@@ -232,6 +234,7 @@ function memoryStore(
       row.push_sent = sent;
       row.push_failed = failed;
     }),
+    unclaimScheduled: track("unclaimScheduled", async (_id: string) => {}),
     unsubscribeDates: track("unsubscribeDates", async () => new Map<string, string>()),
     pushDeviceCounts: track("pushDeviceCounts", async () => new Map<string, number>()),
     cancelScheduled: track("cancelScheduled", async (id: string) => {
@@ -1381,6 +1384,52 @@ describe("startBroadcastCore: push", () => {
       site: "staging",
     });
     expect(state.audits.map((a) => a.action)).toEqual(["insert", "update"]);
+  });
+
+  it("push only: while the push is going out, a second send is refused", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    const deps = { openPush: push.openPush, pushStore: push.pushStore, site: "staging" as const };
+    const input = { ...PUSH_SEND, sendAs: "push" as const, subject: "", bodyHtml: "" };
+    let second: Promise<unknown> | null = null;
+    push.deliver.mockImplementationOnce(async () => {
+      second = startBroadcastCore(gateFor(store).gate, input, fakeMailer().openMailer, deps);
+      await (second as Promise<unknown>).catch(() => {});
+      return { status: 201 };
+    });
+    await startBroadcastCore(gateFor(store).gate, input, fakeMailer().openMailer, deps);
+    await expect(second).rejects.toThrow(STILL_SENDING);
+    expect(state.broadcasts).toHaveLength(1);
+    expect(state.broadcasts[0].status).toBe("sent");
+  });
+
+  it("push only: if the device lookup fails, nothing went out and the row says failed", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    push.pushStore.subscriptionsFor.mockRejectedValueOnce(new Error("db blip"));
+    await expect(
+      startBroadcastCore(
+        gateFor(store).gate,
+        { ...PUSH_SEND, sendAs: "push", subject: "", bodyHtml: "" },
+        fakeMailer().openMailer,
+        { openPush: push.openPush, pushStore: push.pushStore, site: "staging" },
+      ),
+    ).rejects.toThrow(COULDNT_START);
+    expect(push.deliver).not.toHaveBeenCalled();
+    expect(state.broadcasts[0].status).toBe("failed");
+  });
+
+  it("both: a failed device lookup doesn't stop the emails", async () => {
+    const { store, state } = memoryStore();
+    const push = fakePush({ u1: 1 });
+    push.pushStore.subscriptionsFor.mockRejectedValueOnce(new Error("db blip"));
+    const result = await startBroadcastCore(gateFor(store).gate, PUSH_SEND, fakeMailer().openMailer, {
+      openPush: push.openPush,
+      pushStore: push.pushStore,
+      site: "live",
+    });
+    expect(result.total).toBeGreaterThan(0);
+    expect(state.broadcasts[0].status).toBe("sending");
   });
 
   it("refuses before writing anything when push keys are missing", async () => {

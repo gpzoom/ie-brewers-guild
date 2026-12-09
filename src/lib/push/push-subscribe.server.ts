@@ -81,18 +81,18 @@ export const savePushSubscription = createServerFn({ method: "POST" })
     const sub = parseSubscription(data.subscription);
     if (!sub) throw new Error("This browser's notification setup wasn't recognized. Try again.");
 
-    const supabase = await getSupabaseServerClientForRequest();
     // The same browser can re-subscribe (new keys) or move to another person
-    // on a shared device: drop this person's old row for the endpoint first,
-    // then add it fresh. Another person's row for the endpoint is removed by
-    // the service client (the device now belongs to whoever turned it on).
+    // on a shared device: drop any row for the endpoint first (the device now
+    // belongs to whoever turned it on), then add it fresh. Both use the
+    // service client: members can't add device rows themselves, so every row
+    // has passed parseSubscription's push-service check.
     const service = await getSupabaseServiceRoleClient();
     const { error: delError } = await service.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
     if (delError) {
       console.error("savePushSubscription: clear old", delError);
       throw new Error("Couldn't turn on notifications. Try again.");
     }
-    const { error } = await supabase.from("push_subscriptions").insert({
+    const { error } = await service.from("push_subscriptions").insert({
       user_id: v.userId,
       site,
       endpoint: sub.endpoint,

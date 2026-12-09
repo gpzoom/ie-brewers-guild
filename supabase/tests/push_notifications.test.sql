@@ -15,8 +15,11 @@ insert into public.profiles (id, is_guild_admin, is_super_admin)
 values ('f0000000-0000-4000-8000-000000000007', true, true);
 
 -- B (f0..05) has a device and an announcement read mark (seeded as postgres).
+-- A (f0..01) has a device too: devices are only ever added by the Worker's
+-- service key, after it checks the push address.
 insert into public.push_subscriptions (user_id, site, endpoint, p256dh, auth)
-values ('f0000000-0000-4000-8000-000000000005', 'live', 'https://fcm.googleapis.com/fcm/send/pgtap-b', 'k', 'a');
+values ('f0000000-0000-4000-8000-000000000005', 'live', 'https://fcm.googleapis.com/fcm/send/pgtap-b', 'k', 'a'),
+       ('f0000000-0000-4000-8000-000000000001', 'live', 'https://fcm.googleapis.com/fcm/send/pgtap-a', 'k', 'a');
 insert into public.broadcast_emails (id, sent_by_user_id, subject, body_html, audience_type, recipient_count)
 values ('f5000000-0000-4000-8000-000000000001', 'f0000000-0000-4000-8000-000000000007', 'pgTAP', '<p>hi</p>', 'all', 0);
 insert into public.broadcast_reads (user_id, broadcast_id)
@@ -59,10 +62,10 @@ insert into _tap (line) select lives_ok(
 -- A (f0..01) as a signed-in member.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"f0000000-0000-4000-8000-000000000001","role":"authenticated"}';
-insert into _tap (line) select lives_ok(
+insert into _tap (line) select throws_ok(
   $q$ insert into public.push_subscriptions (user_id, site, endpoint, p256dh, auth, device_label)
-      values ('f0000000-0000-4000-8000-000000000001', 'live', 'https://fcm.googleapis.com/fcm/send/pgtap-a', 'k', 'a', 'iPhone · Chrome') $q$,
-  'A: adds a device for A');
+      values ('f0000000-0000-4000-8000-000000000001', 'live', 'https://attacker.example/pgtap-a3', 'k', 'a', 'iPhone · Chrome') $q$,
+  '42501', null, 'A: cannot add a device directly (only through the site)');
 insert into _tap (line) select throws_ok(
   $q$ insert into public.push_subscriptions (user_id, site, endpoint, p256dh, auth)
       values ('f0000000-0000-4000-8000-000000000005', 'live', 'https://fcm.googleapis.com/fcm/send/pgtap-a2', 'k', 'a') $q$,
