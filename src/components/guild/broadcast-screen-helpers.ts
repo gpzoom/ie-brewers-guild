@@ -211,13 +211,25 @@ const SEND_REFUSALS = [
   "That message is too long. Shorten it or attach a file instead.",
   "An attachment for this broadcast is missing, so it can't be finished. Use Mark as stopped.",
   "That broadcast is still sending. Wait a few minutes and check again.",
+  // Phone notifications and scheduling (spec 2026-12-09): refused before anything is written.
+  "Pick a time at least a few minutes from now.",
+  "Pick a time within the next 60 days.",
+  "Choose how to send it.",
+  "Write the push message.",
+  "Sending isn't set up on this site.",
+  "Phone notifications aren't set up on this site.",
 ];
 
 export const LOST_CONTACT_MESSAGE =
   "We lost contact while sending. Check Recent broadcasts and the Audit log before sending again.";
 
 export function isSendRefusal(message: string): boolean {
-  return SEND_REFUSALS.includes(message) || message.startsWith("Only the super admin can");
+  return (
+    SEND_REFUSALS.includes(message) ||
+    message.startsWith("Only the super admin can") ||
+    message.startsWith("Keep the push title to") ||
+    message.startsWith("Keep the push message to")
+  );
 }
 
 const PACIFIC = "America/Los_Angeles";
