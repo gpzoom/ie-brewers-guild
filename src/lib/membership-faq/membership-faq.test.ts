@@ -23,10 +23,13 @@ describe("MEMBERSHIP_FAQ", () => {
     expect(MEMBERSHIP_FAQ.some((q) => q.id === "license")).toBe(false);
   });
 
-  it("says dues are paid on Zeffy after applying, refunded in full if declined", () => {
+  it("says there's no charge until Feb 1, 2027 with code FY26, and the $200 link comes in mid-January", () => {
     const dues = faqText(MEMBERSHIP_FAQ.find((q) => q.id === "dues")?.answer ?? []);
-    expect(dues).toContain("paid by credit card through Zeffy right after you submit your application");
-    expect(dues).toContain("If your application isn't approved, we'll refund your dues in full.");
+    expect(dues).toContain(
+      "Until February 1, 2027 there's no charge: right after you submit your application, register on Zeffy with code FY26 for 100% off.",
+    );
+    expect(dues).toContain("Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.");
+    expect(dues).not.toContain("refund");
   });
 });
 

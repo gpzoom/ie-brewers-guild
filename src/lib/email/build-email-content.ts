@@ -12,7 +12,7 @@
  * from server-only code.
  */
 import type { MemberType } from "@/lib/supabase/types";
-import { DUES_AMOUNT, DUES_REFUND_NOTE, MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
+import { DUES_COUPON_CODE, DUES_LATER_NOTE, DUES_PROMO_HEADLINE, MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
 
 export type TransactionalEmailPayload =
   | { trigger: "creator_upload_pending"; memberId: string; assetId: string; creatorName: string | null }
@@ -593,14 +593,14 @@ ${signInUrl}`,
     case "join_draft_link": {
       const signInUrl = `${siteUrl}/signin`;
       const thanks = `Thanks for applying to the ${ORG_SHORT_NAME}, ${payload.businessName}!`;
-      const dues = `Next, pay your ${DUES_AMOUNT} membership dues:`;
+      const dues = `Next, register your membership on Zeffy. ${DUES_PROMO_HEADLINE}: use code ${DUES_COUPON_CODE} for 100% off.`;
       return {
-        subject: "We got your application — next, pay your dues",
-        text: `${thanks}\n\n${dues} ${MEMBERSHIP_DUES_URL}\n${DUES_REFUND_NOTE}\n\nAfter you pay, sign in at ${signInUrl} with ${payload.email} to finish your profile.`,
+        subject: "We got your application — next, register on Zeffy (free)",
+        text: `${thanks}\n\n${dues} ${MEMBERSHIP_DUES_URL}\n${DUES_LATER_NOTE}\n\nAfter you register, sign in at ${signInUrl} with ${payload.email} to finish your profile.`,
         html: wrapHtml([
           escapeHtml(thanks),
-          `${escapeHtml(dues)} <a href="${escapeHtml(MEMBERSHIP_DUES_URL)}">Pay on Zeffy</a><br>${escapeHtml(DUES_REFUND_NOTE)}`,
-          `After you pay, sign in at <a href="${signInUrl}">${escapeHtml(signInUrl)}</a> with ${escapeHtml(payload.email)} to finish your profile.`,
+          `${escapeHtml(dues)} <a href="${escapeHtml(MEMBERSHIP_DUES_URL)}">Register on Zeffy</a><br>${escapeHtml(DUES_LATER_NOTE)}`,
+          `After you register, sign in at <a href="${signInUrl}">${escapeHtml(signInUrl)}</a> with ${escapeHtml(payload.email)} to finish your profile.`,
         ]),
       };
     }

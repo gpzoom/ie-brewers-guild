@@ -282,16 +282,21 @@ describe("buildEmailContent: Join application emails", () => {
     expect(content.html).toContain(`href="${site}/guild/roster"`);
   });
 
-  it("join_draft_link thanks the applicant and asks for the dues first, with no profile link", () => {
+  it("join_draft_link thanks the applicant and asks them to register on Zeffy with the free code, with no profile link", () => {
     const content = buildEmailContent(
       { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House" },
       site,
     );
-    expect(content.subject).toBe("We got your application — next, pay your dues");
+    expect(content.subject).toBe("We got your application — next, register on Zeffy (free)");
     expect(content.text).toContain("Thanks for applying to the ISC Brewers Guild, Hop House!");
-    expect(content.text).toContain(`Next, pay your $200 membership dues: ${MEMBERSHIP_DUES_URL}`);
-    expect(content.text).toContain("If your application isn't approved, we'll refund your dues in full.");
-    expect(content.text).toContain(`After you pay, sign in at ${site}/signin with sam@example.com to finish your profile.`);
+    expect(content.text).toContain(
+      `Next, register your membership on Zeffy. No dues until February 1, 2027: use code FY26 for 100% off. ${MEMBERSHIP_DUES_URL}`,
+    );
+    expect(content.text).toContain(
+      "Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.",
+    );
+    expect(content.text).not.toContain("refund");
+    expect(content.text).toContain(`After you register, sign in at ${site}/signin with sam@example.com to finish your profile.`);
     expect(content.text).not.toContain("/auth/confirm");
     expect(content.html).toContain(`href="${MEMBERSHIP_DUES_URL}"`);
     expect(content.html).toContain(`href="${site}/signin"`);
