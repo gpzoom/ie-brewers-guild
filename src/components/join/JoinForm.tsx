@@ -16,7 +16,8 @@ import {
   primaryButtonClass,
   secondaryButtonClass,
 } from "@/components/public-forms/PublicFormParts";
-import { DUES_AMOUNT, DUES_REFUND_NOTE, MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
+import { ApplicationReceivedCard } from "@/components/join/ApplicationReceivedCard";
+import { DUES_JOIN_FORM_NOTE } from "@/lib/join/dues";
 import { getJoinPreview } from "@/lib/join/join-preview.server";
 import { joinSearchPlaces, submitJoin } from "@/lib/join/join.server";
 import { safeJoinMessage } from "@/lib/join/join-messages";
@@ -172,31 +173,7 @@ export function JoinForm() {
   return (
     <section className="bg-bg px-2.5 pb-16 pt-6 font-sans sm:px-6 sm:pb-24 sm:pt-12">
       <div className="mx-auto w-full max-w-[640px]">
-        {step === "check-email" && (
-          <CanvasCard className="gap-[18px]">
-            <IconTile>
-              <MailIcon />
-            </IconTile>
-            <div className="flex flex-col gap-[9px]" role="status">
-              <CanvasHeading>
-                <span ref={headingRef} tabIndex={-1} className="focus:outline-none">
-                  Application received
-                </span>
-              </CanvasHeading>
-              <p className={leadClass}>
-                Next, pay your {DUES_AMOUNT} membership dues. We approve your application once your dues are paid.{" "}
-                {DUES_REFUND_NOTE}
-              </p>
-            </div>
-            <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>
-              Pay {DUES_AMOUNT} dues on Zeffy
-            </a>
-            <p className={leadClass}>
-              When you're done, Zeffy brings you to our sign-in page. Sign in with{" "}
-              <strong>{form.email.trim().toLowerCase()}</strong> to finish your profile. We also emailed you these steps.
-            </p>
-          </CanvasCard>
-        )}
+        {step === "check-email" && <ApplicationReceivedCard email={form.email} headingRef={headingRef} />}
 
         {step === "already-member" && (
           <CanvasCard className="gap-[18px]">
@@ -302,7 +279,7 @@ export function JoinForm() {
                 you submit and we approve it.
               </p>
               <p className={leadClass}>
-                Membership dues are {DUES_AMOUNT} per calendar year, paid on Zeffy right after you apply. {DUES_REFUND_NOTE}
+                {DUES_JOIN_FORM_NOTE}
               </p>
             </div>
 
