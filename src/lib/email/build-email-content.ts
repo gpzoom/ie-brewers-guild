@@ -8,7 +8,7 @@
  * keeps importing the type from "@/lib/email/send" unchanged.
  *
  * This module does no I/O and is safe to import from a client component
- * (src/routes/contact.tsx does, for GUILD_NOTIFICATION_EMAIL) as well as
+ * (src/routes/contact.tsx does, for GUILD_PUBLIC_EMAIL) as well as
  * from server-only code.
  */
 import type { MemberType } from "@/lib/supabase/types";
@@ -169,19 +169,15 @@ export type TransactionalEmailPayload =
 export type EmailContent = { subject: string; html: string; text: string; replyTo?: string };
 
 /**
- * The Guild's real, currently-used contact inbox (confirmed against
- * src/components/site/UnderConstruction.tsx's existing mailto: link this
- * session). A single named constant, not repeated inline, so it's
- * trivially correctable in one place if this guess is ever wrong --
- * reused by send.ts's recipient resolution (Task 3) and by contact.tsx's
- * own on-page display (Task 6).
+ * The Guild's public email address, shown to visitors on the Contact,
+ * Maintenance and Under Construction pages (owner's request, 2026-12-10;
+ * Cloudflare forwards it). No site email is sent to it.
  */
-export const GUILD_NOTIFICATION_EMAIL = "iscbrewersguild@gmail.com";
+export const GUILD_PUBLIC_EMAIL = "hello@iscbrewersguild.org";
 
 /**
  * Where the live site's Guild notices go (contact form, applications, type
- * changes, Beer Trail offers and joins). Owner's request, 2026-12-10: moved
- * off the public Gmail, which stays the address shown to visitors.
+ * changes, Beer Trail offers and joins). Owner's request, 2026-12-10.
  */
 export const GUILD_NOTICES_EMAIL = "support@iscbrewersguild.org";
 

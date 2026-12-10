@@ -5,7 +5,7 @@ import {
   validateContactFormInput,
   type ContactFormFieldErrors,
 } from "@/lib/contact/contact-form-validation";
-import { GUILD_NOTIFICATION_EMAIL } from "@/lib/email/build-email-content";
+import { GUILD_PUBLIC_EMAIL } from "@/lib/email/build-email-content";
 import { parseContactSearch } from "@/lib/contact/contact-search";
 import {
   CanvasCard,
@@ -281,11 +281,11 @@ function ContactPage() {
                 RATHER NOT USE A FORM?
               </h2>
               <a
-                href={`mailto:${GUILD_NOTIFICATION_EMAIL}`}
+                href={`mailto:${GUILD_PUBLIC_EMAIL}`}
                 className="flex min-h-11 items-center gap-[11px] text-[15px] text-ink no-underline hover:text-brand"
               >
                 <MailIcon size={17} />
-                <span className="break-all">{GUILD_NOTIFICATION_EMAIL}</span>
+                <span className="break-all">{GUILD_PUBLIC_EMAIL}</span>
               </a>
               <a
                 href={GUILD_INSTAGRAM_URL}
