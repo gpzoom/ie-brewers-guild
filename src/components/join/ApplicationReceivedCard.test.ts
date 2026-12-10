@@ -13,9 +13,11 @@ const text = html
   .replace(/\s+/g, " ");
 
 describe("Application received screen (free-registration promo, owner 2026-12-10)", () => {
-  it("leads with the big, bold no-dues line and the 100% off code", () => {
+  it("leads with the big, bold no-dues line and the $0 registration, with no discount code", () => {
     expect(html).toMatch(/<strong[^>]*>No dues until February 1, 2027<\/strong>/);
-    expect(html).toMatch(/<strong[^>]*>Use code FY26 on Zeffy for 100% off<\/strong>/);
+    expect(html).toMatch(/<strong[^>]*>Register on Zeffy for \$0 today<\/strong>/);
+    expect(text).toContain("Next, register your membership on Zeffy, our payment platform. It's $0 today.");
+    expect(text).not.toMatch(/FY26|code|100% off/i);
   });
 
   it("says the $200 is due by Feb 1 and the payment link comes in mid-January", () => {

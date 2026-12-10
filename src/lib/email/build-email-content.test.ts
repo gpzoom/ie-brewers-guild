@@ -319,7 +319,7 @@ describe("buildEmailContent: Join application emails", () => {
     expect(buildEmailContent({ ...payload, city: null, published: false }, site).text).toContain("isn't published yet");
   });
 
-  it("join_draft_link thanks the applicant and asks them to register on Zeffy with the free code, with no profile link", () => {
+  it("join_draft_link thanks the applicant and asks them to register on Zeffy for $0 (no code), with no profile link", () => {
     const content = buildEmailContent(
       { trigger: "join_draft_link", email: "sam@example.com", businessName: "Hop House" },
       site,
@@ -327,8 +327,9 @@ describe("buildEmailContent: Join application emails", () => {
     expect(content.subject).toBe("We got your application — next, register on Zeffy (free)");
     expect(content.text).toContain("Thanks for applying to the ISC Brewers Guild, Hop House!");
     expect(content.text).toContain(
-      `Next, register your membership on Zeffy. No dues until February 1, 2027: use code FY26 for 100% off. ${MEMBERSHIP_DUES_URL}`,
+      `Next, register your membership on Zeffy. No dues until February 1, 2027: registering is $0 today. ${MEMBERSHIP_DUES_URL}`,
     );
+    expect(content.text).not.toMatch(/FY26|100% off/);
     expect(content.text).toContain(
       "Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.",
     );
