@@ -48,7 +48,7 @@ export function ApplicationReceivedCard({
         </p>
       </div>
       <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>
-        Register on Zeffy (free with code {DUES_COUPON_CODE})
+        Register FREE on Zeffy
       </a>
       <p className={leadClass}>
         When you're done, Zeffy brings you to our sign-in page. Sign in with{" "}
