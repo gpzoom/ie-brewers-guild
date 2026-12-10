@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Member Portal — Membership suspended</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Chivo:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;font-family:Chivo,ui-sans-serif,system-ui,sans-serif;background:#171410}
+a{color:#E08440}a:hover{color:#F0A268}
+</style>
+</helmet>
+
+<div style="width: 390px; height: 860px; box-sizing: border-box; background: #171410; display: flex; flex-direction: column;">
+
+  <div style="height: 58px; flex-shrink: 0; display: flex; align-items: center; padding: 0 14px;">
+    <a href="#home" aria-label="Inland Southern California Brewers Guild — home" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none;">
+      <span style="display: block; width: 28px; height: 28px; border-radius: 5px; background: #38322A;"></span>
+      <span style="font-size: 10px; letter-spacing: 0.16em; font-weight: 600; color: #B6AC9D;">ISC BREWERS GUILD</span>
+    </a>
+  </div>
+
+  <div style="margin: 0 10px; padding: 28px 18px 26px; box-sizing: border-box; background: #F9F6F0; border-radius: 22px; display: flex; flex-direction: column; gap: 22px;">
+    <div role="status" style="display: flex; flex-direction: column; gap: 9px;">
+      <p style="margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: #8C8275;">Member Portal</p>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: #241F1A;">Membership suspended</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Your membership is suspended, so your member page isn't on the Guild's website right now. Please <a href="ContactForm.dc.html" style="font-weight: 500; color: #B3591F; text-decoration: underline; text-underline-offset: 2px;">contact the Guild</a> to reinstate it.</p>
+    </div>
+  </div>
+
+  <div style="padding: 34px 26px 12px; display: flex; align-items: center; gap: 12px;">
+    <span style="display: block; height: 1px; flex-grow: 1; background: #2B261F;"></span>
+    <span style="font-size: 10px; letter-spacing: 0.15em; color: #9A9184;">LINKED TO OTHER BUSINESSES</span>
+    <span style="display: block; height: 1px; flex-grow: 1; background: #2B261F;"></span>
+  </div>
+
+  <div style="margin: 12px 10px 0; padding: 28px 18px 26px; box-sizing: border-box; background: #F9F6F0; border-radius: 22px; display: flex; flex-direction: column; gap: 22px;">
+    <div role="status" style="display: flex; flex-direction: column; gap: 9px;">
+      <p style="margin: 0; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: #8C8275;">Member Portal</p>
+      <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: #241F1A;">Membership suspended</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Your membership is suspended, so your member page isn't on the Guild's website right now. Please <a href="ContactForm.dc.html" style="font-weight: 500; color: #B3591F; text-decoration: underline; text-underline-offset: 2px;">contact the Guild</a> to reinstate it.</p>
+    </div>
+    <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Working on another business? <a href="#portal-switch" style="font-weight: 500; color: #B3591F; text-decoration: underline; text-underline-offset: 2px;">Switch business</a></p>
+  </div>
+
+  <div style="padding: 22px 26px 0; font-size: 11px; line-height: 1.5; color: #8C8275; text-wrap: pretty;">Note: a suspended member who signs in sees this on /portal instead of anything editable, until the Guild reinstates them. Switch business shows only for someone linked to other businesses. The declined applicant's "Application not active" card is drawn on J2 (JoinFinish).</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join — after applying: dues, sign in, Guild review, publish</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Chivo:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Chivo,ui-sans-serif,system-ui,sans-serif;background:#EFEAE1}
+a{color:#B3591F}a:hover{color:#8F4517}
+</style>
+</helmet>
+<div style="width: 2000px; height: 3000px; box-sizing: border-box; background: #EFEAE1; padding: 40px; display: flex; flex-direction: column; gap: 32px;">
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 2px solid #DED7CB; padding-top: 18px;">
+  <h2 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 26px; font-weight: 700; color: #241F1A;">The applicant</h2>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">After &#8220;Submit to the Guild&#8221; on /join (board J1, step 4: Application received).</p>
+</div>
+<div style="display: flex; gap: 40px; align-items: flex-start;"><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">5 · EMAIL TO THE APPLICANT (RIGHT AFTER SUBMIT)</div>
+  <div style="width: 600px; height: 330px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid #DED7CB; background: #FFFFFF; display: flex; flex-direction: column;">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 22px; border-bottom: 1px solid #EFEAE1; background: #FBF9F5; font-size: 13px; color: #241F1A;">
+      <div><span style="color: #6B6156;">From</span> ISC Brewers Guild &lt;notifications@mail.iscbrewersguild.org&gt;</div>
+      <div><span style="color: #6B6156;">To</span> alex@example.com</div>
+      <div style="margin-top: 6px; font-size: 17px; font-weight: 700; color: #241F1A;">We got your application — next, pay your dues</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #241F1A;">
+      <p style="margin: 0;">Thanks for applying to the ISC Brewers Guild, Sample Brewery #1!</p>
+      <p style="margin: 0;">Next, pay your $200 membership dues: <a href="#zeffy" style="color: #B3591F;">Pay on Zeffy</a><br>If your application isn't approved, we'll refund your dues in full.</p>
+      <p style="margin: 0;">After you pay, sign in at <a href="#signin" style="color: #B3591F;">https://iscbrewersguild.org/signin</a> with alex@example.com to finish your profile.</p>
+    </div>
+  </div>
+  <p style="margin: 0; max-width: 600px; font-size: 13px; line-height: 1.5; color: #6B6156;">Sent by the site. The same steps are on the Application received screen (J1, step 4).</p>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">6 · PAY DUES ON ZEFFY</div>
+  <div style="width: 390px; height: 560px; box-sizing: border-box; border-radius: 4px; border: 2px dashed #B6AC9D; background: #F9F6F0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; text-align: center; color: #241F1A;">
+    <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: #6B6156;">ZEFFY · NOT OUR PAGE</div>
+    <div style="font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 26px; font-weight: 700; line-height: 1.15;">ISC Brewers Guild&#8217;s Membership Signup</div>
+    <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty; text-align: center;">The applicant pays the $200 dues on the Guild&#8217;s Zeffy campaign.</p>
+    <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty; text-align: center;">When they&#8217;re done, Zeffy sends them back to <strong style="color: #241F1A;">iscbrewersguild.org/signin</strong>.</p>
+  </div>
+  <p style="margin: 0; max-width: 390px; font-size: 13px; line-height: 1.5; color: #6B6156;">The site doesn&#8217;t record the payment. The Guild checks Zeffy before pressing Approve (step 10).</p>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">7 · SIGN IN (/signin), THEN THE CODE</div>
+  <div style="width: 390px; height: 900px; box-sizing: border-box; background: #171410; overflow: hidden; display: flex; flex-direction: column;">
+    <header style="height: 73px; flex-shrink: 0; box-sizing: border-box; border-bottom: 1px solid rgba(58,51,44,0.6); background: rgba(23,20,16,0.8); display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px;">
+    <a href="#home" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #F7F3EC;">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 2px; background: #2A241E; border: 1px dashed #3A332C; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: 0.08em; color: #B6AC9D;">LOGO</span>
+      <span style="font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #F7F3EC;">ISC Brewers Guild</span>
+    </a>
+    <button type="button" aria-label="Toggle menu" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgba(247,243,236,0.8); display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+    <section style="padding: 24px 10px 64px;"><div style="display: flex; flex-direction: column; gap: 18px; border-radius: 22px; background: #F9F6F0; padding: 28px 18px 26px; color: #241F1A;"><div style="display: flex; flex-direction: column; gap: 9px;">
+  <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: #241F1A;">Member sign in</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Enter the email the Guild has for you and we&#8217;ll send a link that signs you in. No password to remember.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px;">
+  <label for="j3-email" style="font-size: 13px; font-weight: 500; color: #241F1A;">Email</label>
+  <input id="j3-email" type="email" value="alex@example.com" style="display: block; width: 100%; height: 50px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #241F1A;">
+</div>
+<button type="button" style="display: inline-flex; width: 100%; height: 54px; box-sizing: border-box; align-items: center; justify-content: center; border-radius: 11px; border: 0; background: #B3591F; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; text-decoration: none;">Email me a link</button>
+<div style="display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #DED7CB; padding-top: 16px;">
+  <h2 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 24px; font-weight: 700; color: #241F1A;">Check your email</h2>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">If <strong style="color: #241F1A;">alex@example.com</strong> belongs to a member, a sign-in email is on its way. Open the link in it, or type the code from it here. Either works once, for about an hour.</p>
+  <label for="j3-code" style="font-size: 13px; font-weight: 500; color: #241F1A;">Code from the email</label>
+  <div style="display: flex; gap: 8px;"><input id="j3-code" type="text" placeholder="123456" style="display: block; width: 100%; height: 50px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 16px; color: #241F1A; flex: 1; min-width: 0; letter-spacing: 0.3em;"><button type="button" style="display: inline-flex; width: 100%; height: 54px; box-sizing: border-box; align-items: center; justify-content: center; border-radius: 11px; border: 0; background: #B3591F; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; text-decoration: none; width: auto; flex-shrink: 0;">Sign in</button></div>
+</div></div></section>
+  </div>
+  <p style="margin: 0; max-width: 390px; font-size: 13px; line-height: 1.5; color: #6B6156;">The two sign-in screens, one above the other (full boards: T, T2, T3). After signing in, the site sends an applicant straight to Finish your profile.</p>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">8 · FINISH YOUR PROFILE (/join/finish), THEN I&#8217;M DONE</div>
+  <div style="width: 390px; height: 760px; box-sizing: border-box; background: #171410; overflow: hidden; display: flex; flex-direction: column;">
+    <header style="height: 73px; flex-shrink: 0; box-sizing: border-box; border-bottom: 1px solid rgba(58,51,44,0.6); background: rgba(23,20,16,0.8); display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px;">
+    <a href="#home" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #F7F3EC;">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 2px; background: #2A241E; border: 1px dashed #3A332C; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: 0.08em; color: #B6AC9D;">LOGO</span>
+      <span style="font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #F7F3EC;">ISC Brewers Guild</span>
+    </a>
+    <button type="button" aria-label="Toggle menu" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgba(247,243,236,0.8); display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+    <section style="padding: 24px 10px 64px;"><div style="display: flex; flex-direction: column; gap: 18px; border-radius: 22px; background: #F9F6F0; padding: 28px 18px 26px; color: #241F1A;"><div style="display: flex; flex-direction: column; gap: 9px;">
+  <p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #8C8275;">Join the Guild &#183; Step 2</p>
+  <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; color: #241F1A;">Finish your profile</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Add your logo, a cover photo, a tagline and your links for <strong style="color: #241F1A;">Sample Brewery #1</strong>. Everything saves as you go. The Guild reviews your application before your page goes live.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; border-radius: 13px; border: 1px dashed #B6AC9D; padding: 16px; font-size: 14px; color: #6B6156;">
+  <span>Logo</span><span>Cover photo</span><span>Tagline</span><span>Links</span>
+  <span style="font-size: 12px;">(All four sections drawn in full on board J2)</span>
+</div>
+<button type="button" style="display: inline-flex; width: 100%; height: 54px; box-sizing: border-box; align-items: center; justify-content: center; border-radius: 11px; border: 0; background: #B3591F; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; text-decoration: none;">I&#8217;m done</button>
+<p style="margin: 0; border-radius: 11px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 12px 16px; font-size: 14px; line-height: 1.55; color: #241F1A;"><strong>Thanks!</strong> The Guild will review your application and email you. You can come back and make changes until then: just sign in with this email.</p></div></section>
+  </div>
+  <p style="margin: 0; max-width: 390px; font-size: 13px; line-height: 1.5; color: #6B6156;">Board J2 has the full page. &#8220;I&#8217;m done&#8221; tells the Guild (step 9), at most once a day.</p>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 2px solid #DED7CB; padding-top: 18px;">
+  <h2 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 26px; font-weight: 700; color: #241F1A;">The Guild</h2>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Notices go to support@iscbrewersguild.org (since Dec 10, 2026); the Guild reviews on the Roster.</p>
+</div>
+<div style="display: flex; gap: 40px; align-items: flex-start;"><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">9 · NOTICES TO THE GUILD (SUPPORT@)</div>
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+  <div style="width: 600px; height: 330px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid #DED7CB; background: #FFFFFF; display: flex; flex-direction: column;">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 22px; border-bottom: 1px solid #EFEAE1; background: #FBF9F5; font-size: 13px; color: #241F1A;">
+      <div><span style="color: #6B6156;">From</span> ISC Brewers Guild &lt;notifications@mail.iscbrewersguild.org&gt;</div>
+      <div><span style="color: #6B6156;">To</span> support@iscbrewersguild.org</div>
+      <div><span style="color: #6B6156;">Reply-To</span> alex@example.com</div>
+      <div style="margin-top: 6px; font-size: 17px; font-weight: 700; color: #241F1A;">[Membership Application] Sample Brewery #1</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #241F1A;">
+      <p style="margin: 0;">Business: Sample Brewery #1<br>Type: Producer<br>City: [CITY]<br>Email: alex@example.com</p>
+      <p style="margin: 0;"><a href="#" style="color: #B3591F;">Review it</a></p>
+    </div>
+  </div>
+  <div style="width: 600px; height: 230px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid #DED7CB; background: #FFFFFF; display: flex; flex-direction: column;">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 22px; border-bottom: 1px solid #EFEAE1; background: #FBF9F5; font-size: 13px; color: #241F1A;">
+      <div><span style="color: #6B6156;">From</span> ISC Brewers Guild &lt;notifications@mail.iscbrewersguild.org&gt;</div>
+      <div><span style="color: #6B6156;">To</span> support@iscbrewersguild.org</div>
+      <div style="margin-top: 6px; font-size: 17px; font-weight: 700; color: #241F1A;">Sample Brewery #1 added details to their application</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #241F1A;">
+      <p style="margin: 0;">Sample Brewery #1 added details to their application.</p>
+      <p style="margin: 0;"><a href="#" style="color: #B3591F;">Review it</a></p>
+    </div>
+  </div>
+</div>
+  <p style="margin: 0; max-width: 600px; font-size: 13px; line-height: 1.5; color: #6B6156;">The first arrives when they submit; Reply goes to the applicant. The second when they press I&#8217;m done. Staging sends both to the test inbox instead.</p>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">10 · GUILD ROSTER: CHECK ZEFFY, THEN APPROVE OR DECLINE</div>
+  <div style="width: 820px; height: 560px; box-sizing: border-box; background: #F4F1EC; padding: 24px; font-size: 14px; color: #241F1A; display: flex; flex-direction: column; gap: 16px;">
+  <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 26px; font-weight: 700;">Roster</h1>
+  <section aria-labelledby="j3-app-h" style="overflow: visible; border-radius: 14px; border: 2px solid #C98A2E; background: #FFF8EC;">
+    <div style="border-bottom: 1px solid #EBD3A8; padding: 12px 20px;">
+      <h2 id="j3-app-h" style="margin: 0; font-size: 15px; font-weight: 600; color: #3A332C;">Applicants waiting for review (1)</h2>
+      <p style="margin: 2px 0 0; font-size: 13px; color: #6B6156;">New applications from the Join page. Open one with Edit as them to look it over, then Approve or Decline.</p>
+      <p style="margin: 4px 0 0; font-size: 13px; font-weight: 500; color: #3A332C;">Check Zeffy that they paid their $200 dues before you approve. If you decline someone who paid, refund them in Zeffy.</p>
+    </div>
+    <div style="position: relative; display: flex; align-items: center; gap: 14px; background: #FFFFFF; padding: 14px 20px; border-radius: 0 0 12px 12px;">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-weight: 600;">Sample Brewery #1</span>
+        <span style="font-size: 13px; color: #6B6156;">Producer &#183; [CITY] &#183; alex@example.com</span>
+      </div>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3A332C;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C98A2E;"></span>Applied</span>
+      <button type="button" style="height: 40px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 0 14px; font-family: inherit; font-size: 14px; font-weight: 600; color: #241F1A;">Edit as them</button>
+      <button type="button" aria-label="More actions for Sample Brewery #1" style="width: 40px; height: 40px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-size: 18px; color: #241F1A;">&#8943;</button>
+      <div style="position: absolute; right: 20px; top: 60px; width: 380px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 6px; box-shadow: 0 10px 24px rgba(36,31,26,0.14); display: flex; flex-direction: column;">
+        <span style="padding: 9px 10px; border-radius: 7px; background: #F4F1EC;">Approve (moves to Draft &#8212; then publish from Edit as them)</span>
+        <span style="padding: 9px 10px;">Decline</span>
+        <span style="padding: 9px 10px;">Suspend</span>
+      </div>
+    </div>
+  </section>
+</div>
+  <p style="margin: 0; max-width: 820px; font-size: 13px; line-height: 1.5; color: #6B6156;">Approve moves the applicant to Draft and sends the &#8220;You&#8217;re approved&#8221; email (step 11). Decline shows &#8220;Application not active&#8221; on their next sign-in (J2); refund them in Zeffy.</p>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px; border-top: 2px solid #DED7CB; padding-top: 18px;">
+  <h2 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 26px; font-weight: 700; color: #241F1A;">Approved and published</h2>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">The member finishes their page and publishes it.</p>
+</div>
+<div style="display: flex; gap: 40px; align-items: flex-start;"><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">11 · EMAIL TO THE MEMBER: APPROVED</div>
+  <div style="width: 600px; height: 380px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid #DED7CB; background: #FFFFFF; display: flex; flex-direction: column;">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 22px; border-bottom: 1px solid #EFEAE1; background: #FBF9F5; font-size: 13px; color: #241F1A;">
+      <div><span style="color: #6B6156;">From</span> ISC Brewers Guild &lt;notifications@mail.iscbrewersguild.org&gt;</div>
+      <div><span style="color: #6B6156;">To</span> alex@example.com</div>
+      <div style="margin-top: 6px; font-size: 17px; font-weight: 700; color: #241F1A;">You&#8217;re approved — finish and publish your Guild page</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #241F1A;">
+      <p style="margin: 0;">Good news: the ISC Brewers Guild approved Sample Brewery #1. However, your page isn&#8217;t public yet; it&#8217;s still in Draft mode.</p>
+      <p style="margin: 0;">Sign in at <a href="#signin" style="color: #B3591F;">https://iscbrewersguild.org/signin</a> with alex@example.com, add your logo and photos, check your details, then be sure to press the Publish button for it to go live to the public.</p>
+      <p style="margin: 0;">When your page is live, we&#8217;ll email you the link.</p>
+    </div>
+  </div>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">12 · SIGN IN AGAIN: SETUP WIZARD, THEN PUBLISH</div>
+  <div style="width: 390px; height: 780px; box-sizing: border-box; background: #171410; overflow: hidden; display: flex; flex-direction: column;">
+    <header style="height: 73px; flex-shrink: 0; box-sizing: border-box; border-bottom: 1px solid rgba(58,51,44,0.6); background: rgba(23,20,16,0.8); display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px;">
+    <a href="#home" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #F7F3EC;">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 2px; background: #2A241E; border: 1px dashed #3A332C; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 9px; letter-spacing: 0.08em; color: #B6AC9D;">LOGO</span>
+      <span style="font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #F7F3EC;">ISC Brewers Guild</span>
+    </a>
+    <button type="button" aria-label="Toggle menu" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgba(247,243,236,0.8); display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</header>
+    <section style="padding: 24px 10px 64px;"><div style="display: flex; flex-direction: column; gap: 18px; border-radius: 22px; background: #F9F6F0; padding: 28px 18px 26px; color: #241F1A;"><div style="display: flex; flex-direction: column; gap: 9px;">
+  <p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #8C8275;">SUMMARY, NOT A SCREEN</p>
+  <h2 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 24px; font-weight: 700; color: #241F1A;">Member Portal setup wizard</h2>
+  <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Signing in now opens the setup wizard, already filled in with what they added on Finish your profile:</p>
+</div>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.45; color: #241F1A;">
+  <li>Welcome (Get started)</li><li>The basics</li><li>Logo, Photos &amp; Cover</li><li>Hours (Mobile: Where we&#8217;ll be)</li><li>Events (not Mobile)</li><li>Links</li><li>Discount (Affiliate Members only)</li><li>Pick your theme</li>
+</ol>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #6B6156; text-wrap: pretty;">Then Review, Preview and the Publish check, and &#8220;You&#8217;re live&#8221;.</p>
+<button type="button" style="display: inline-flex; width: 100%; height: 54px; box-sizing: border-box; align-items: center; justify-content: center; border-radius: 11px; border: 0; background: #B3591F; padding: 0 20px; font-family: inherit; font-size: 16px; font-weight: 600; color: #FFFFFF; text-decoration: none;">Publish</button></div></section>
+  </div>
+  <p style="margin: 0; max-width: 390px; font-size: 13px; line-height: 1.5; color: #6B6156;">Every screen is drawn on the onboarding canvas. A Guild admin can also publish it from Edit as them.</p>
+</div><div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
+  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.15em; color: #6B6156;">13 · EMAIL TO THE MEMBER: YOUR PAGE IS LIVE</div>
+  <div style="width: 600px; height: 340px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid #DED7CB; background: #FFFFFF; display: flex; flex-direction: column;">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 16px 22px; border-bottom: 1px solid #EFEAE1; background: #FBF9F5; font-size: 13px; color: #241F1A;">
+      <div><span style="color: #6B6156;">From</span> ISC Brewers Guild &lt;notifications@mail.iscbrewersguild.org&gt;</div>
+      <div><span style="color: #6B6156;">To</span> alex@example.com</div>
+      <div style="margin-top: 6px; font-size: 17px; font-weight: 700; color: #241F1A;">Welcome to the Guild — your page is live</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; padding: 22px; font-family: sans-serif; font-size: 15px; line-height: 1.6; color: #241F1A;">
+      <p style="margin: 0;">Welcome to the ISC Brewers Guild! Sample Brewery #1 is approved and your page is live: <a href="#" style="color: #B3591F;">https://iscbrewersguild.org/members/sample-brewery-1</a></p>
+      <p style="margin: 0;">Sign in any time at <a href="#signin" style="color: #B3591F;">https://iscbrewersguild.org/signin</a> with alex@example.com.</p>
+      <p style="margin: 0;">Your membership and profile are covered by our <a href="#terms" style="color: #B3591F;">Terms of Use</a> and <a href="#privacy" style="color: #B3591F;">Privacy Policy</a>.</p>
+    </div>
+  </div>
+  <p style="margin: 0; max-width: 600px; font-size: 13px; line-height: 1.5; color: #6B6156;">Sent once, the first time the page is published.</p>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2000,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

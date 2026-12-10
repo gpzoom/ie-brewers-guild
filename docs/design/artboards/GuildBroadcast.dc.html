@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Super admin — Broadcast email</title>
+<title>Super admin — Broadcast</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,7 +15,7 @@ a{color:#B3591F}a:hover{color:#8F4517}
 </style>
 </helmet>
 
-<div style="width: 1280px; height: 1900px; box-sizing: border-box; background: #F9F6F0; display: flex; flex-direction: column;">
+<div style="width: 1280px; height: 3020px; box-sizing: border-box; background: #F9F6F0; display: flex; flex-direction: column;">
 
   <div style="height: 64px; flex-shrink: 0; background: #171410; display: flex; align-items: center; justify-content: space-between; padding: 0 28px;">
     <div style="display: flex; align-items: center; gap: 11px;">
@@ -27,42 +27,69 @@ a{color:#B3591F}a:hover{color:#8F4517}
 
   <div style="flex-grow: 1; display: flex;">
 
-    <div style="width: 236px; flex-shrink: 0; border-right: 1px solid #E6E0D6; padding: 26px 16px; display: flex; flex-direction: column; gap: 3px;">
-      <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #8C8275; padding: 0 12px 10px;">GUILD</div>
-      <a href="GuildApprovals.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Inquiries<span style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;">3</span></a>
-      <a href="BizRoster.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Members<span style="font-size: 11px; color: #8C8275;">24</span></a>
-      <a href="#applications" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 9px; color: #8C8275; font-size: 14px; text-decoration: none;">Applications<span style="font-size: 10px; letter-spacing: 0.08em; color: #A89D8E;">SOON</span></a>
-      <a href="#categories" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Categories</a>
-      <div style="height: 20px;"></div>
-      <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #8C8275; padding: 0 12px 4px;">SUPER ADMIN</div>
-      <div style="font-size: 11px; color: #A89D8E; padding: 0 12px 8px;">Shown only to the super admin</div>
-      <a href="GuildBrand.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Brand &amp; theme</a>
-      <a href="GuildAdmins.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Guild admins</a>
-      <a href="#broadcast" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; background: #241F1A; color: #F9F6F0; font-weight: 600; font-size: 14px; text-decoration: none;">Broadcast email</a>
-      <a href="GuildAudit.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Audit log</a>
-      <a href="GuildHelp.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Help messages<span style="min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;">2</span></a>
-      <a href="GuildSettings.dc.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 9px; color: #241F1A; font-size: 14px; text-decoration: none;">Settings</a>
-    </div>
+    <nav aria-label="Guild admin sections" style="width: 236px; flex-shrink: 0; box-sizing: border-box; border-right: 1px solid #E6E0D6; padding: 26px 16px; display: flex; flex-direction: column; gap: 3px;">
+      <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156; padding: 0 12px 10px;">GUILD</div>
+      <a href="GuildApprovals.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Inquiries<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-label="3 open">3</span></a>
+      <a href="GuildAlerts.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Member alerts<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-label="5 open">5</span></a>
+      <a href="BizRoster.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Members<span style="font-size: 11px; color: #6B6156;" aria-label="24 members">24</span></a>
+      <span aria-disabled="true" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 14px; color: #6B6156;">Applications<span style="font-size: 10px; letter-spacing: 0.08em; color: #6B6156;">SOON</span></span>
+      <a href="GuildCategories.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Categories</a>
+      <a href="GuildScanPass.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Scan Pass</a>
+      <a href="GuildMarketplace.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Marketplace<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-label="2 waiting">2</span></a>
+      <div style="height: 20px;" aria-hidden="true"></div>
+      <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156; padding: 0 12px 10px;">SUPER ADMIN</div>
+      <a href="GuildBrand.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Brand &amp; theme</a>
+      <a href="GuildAdmins.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Guild admins</a>
+      <a href="GuildBroadcast.dc.html" aria-current="page" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; background: #241F1A; color: #F9F6F0; font-weight: 600;">Broadcast</a>
+      <a href="GuildAudit.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Audit log</a>
+      <a href="GuildHelp.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Help messages<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 99px; background: #B3591F; font-size: 11px; font-weight: 600; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-label="2 waiting">2</span></a>
+      <a href="GuildSettings.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 9px; font-size: 14px; text-decoration: none; white-space: nowrap; color: #241F1A;">Settings</a>
+      <button type="button" style="margin-top: 24px; min-height: 44px; display: flex; align-items: center; padding: 4px 12px 0; border: 0; border-top: 1px solid #EFEAE1; border-radius: 9px; background: transparent; font-family: inherit; font-size: 14px; color: #6B6156; text-align: left;">Sign out</button>
+    </nav>
 
-    <div style="flex-grow: 1; padding: 30px 36px; display: flex; flex-direction: column; gap: 22px;">
+    <div style="flex-grow: 1; min-width: 0; padding: 30px 36px; display: flex; flex-direction: column; gap: 22px;">
 
       <div style="display: flex; flex-direction: column; gap: 6px;">
-        <div style="font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 28px; font-weight: 700; color: #241F1A; letter-spacing: -0.01em;">Broadcast email</div>
-        <div style="font-size: 13px; color: #564E45; text-wrap: pretty; max-width: 700px;">One email to your members — a new program, a dues reminder, an event invite. Only you, the super admin, can send one, and every send is recorded in the Audit log.</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', Georgia, serif; font-size: 28px; font-weight: 700; color: #241F1A; letter-spacing: -0.01em;">Broadcast</h1>
+        <p style="margin: 0; font-size: 13px; color: #564E45; text-wrap: pretty; max-width: 700px;">One message to your members, by email, phone notification or both — a new program, a dues reminder, an event invite. Only you, the super admin, can send one, and every send is recorded in the Audit log.</p>
       </div>
 
-      <div style="max-width: 820px; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF;">
+      <div role="group" aria-label="To" style="max-width: 820px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF;">
         <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">TO</div>
-        <div role="tablist" aria-label="Audience" style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" role="tab" aria-selected="true" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; border: 1px solid #241F1A; background: #241F1A; color: #F9F6F0;">All members</button>
-          <button type="button" role="tab" aria-selected="false" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A;">By type or category</button>
-          <button type="button" role="tab" aria-selected="false" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A;">Pick specific members</button>
+        <div role="group" aria-label="Who gets this email" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" aria-pressed="true" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; border: 1px solid #241F1A; background: #241F1A; color: #F9F6F0;">All members</button>
+          <button type="button" aria-pressed="false" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A;">Members with a Draft profile</button>
+          <button type="button" aria-pressed="false" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A;">By type or category</button>
+          <button type="button" aria-pressed="false" style="height: 40px; padding: 0 15px; border-radius: 9px; font-family: inherit; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A;">Pick specific members</button>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #F2EEE7;">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink: 0;" aria-hidden="true"><path d="M2 4.5 8 9l6-4.5" stroke="#6B6156" stroke-width="1.4" stroke-linejoin="round"/><rect x="2" y="3" width="12" height="10" rx="1.6" stroke="#6B6156" stroke-width="1.4"/></svg>
-          <div style="font-size: 13px; color: #3A332C;"><strong style="font-weight: 600; color: #241F1A;">24 members</strong> · about <strong style="font-weight: 600; color: #241F1A;">31 people</strong> (every owner and co-owner with an email on file — business-manager editor rows aren't included)</div>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #F2EEE7;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true"><path d="M2 4.5 8 9l6-4.5" stroke="#6B6156" stroke-width="1.4" stroke-linejoin="round"/><rect x="2" y="3" width="12" height="10" rx="1.6" stroke="#6B6156" stroke-width="1.4"/></svg>
+          <div style="font-size: 13px; color: #3A332C; line-height: 1.5;"><strong style="font-weight: 600; color: #241F1A;">Email: 31 people at 24 businesses · Push: 9 people at 6 businesses (of 24)</strong> (email goes to every owner and co-owner with an email on file; business-manager editor rows aren't included) (push goes to everyone on the team who turned phone notifications on) · 2 unsubscribed from email</div>
         </div>
         <div style="font-size: 12px; color: #8C8275; line-height: 1.5;"><strong style="font-weight: 600; color: #6B6156;">By type or category</strong> narrows to Producers, Mobile members or Affiliate Members, and optionally one supply category. <strong style="font-weight: 600; color: #6B6156;">Pick specific members</strong> opens a search-and-add list, like addressing an email by name.</div>
+        <details style="max-width: 820px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 10px 14px; font-size: 13px; color: #241F1A;">
+          <summary style="cursor: pointer; font-weight: 500;">Who's reachable</summary>
+        </details>
+      </div>
+
+      <div role="group" aria-label="Send as" style="max-width: 820px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF;">
+        <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">SEND AS</div>
+        <div role="radiogroup" aria-label="Send as" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <label for="bc-as-email" style="display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 9px; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A; box-sizing: border-box; position: relative;"><input type="radio" id="bc-as-email" name="bc-as" value="email" style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;">Email</label>
+          <label for="bc-as-push" style="display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 9px; font-size: 13px; border: 1px solid #DED7CB; background: #FFFFFF; color: #241F1A; box-sizing: border-box; position: relative;"><input type="radio" id="bc-as-push" name="bc-as" value="push" style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;">Push</label>
+          <label for="bc-as-both" style="display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 9px; font-size: 13px; font-weight: 600; border: 1px solid #241F1A; background: #241F1A; color: #F9F6F0; box-sizing: border-box; position: relative;"><input type="radio" id="bc-as-both" name="bc-as" value="both" checked style="position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0;">Email and push</label>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="bc-push-title" style="font-size: 13px; font-weight: 500; color: #241F1A;">Push title <span style="font-weight: 400; color: #8C8275;">(0/50)</span></label>
+            <input type="text" id="bc-push-title" placeholder="ISC Brewers Guild" style="width: 100%; height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #241F1A; box-sizing: border-box;">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label for="bc-push-body" style="font-size: 13px; font-weight: 500; color: #241F1A;">Push message <span style="font-weight: 400; color: #8C8275;">(40/150)</span></label>
+            <textarea id="bc-push-body" rows="3" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #241F1A; resize: none;">Save the date: Fall Fest judging, Oct 18</textarea>
+          </div>
+          <p style="margin: 0; font-size: 12px; color: #8C8275; line-height: 1.5;">Tapping the notification opens the member's Notifications in the portal, where the full announcement is listed.</p>
+        </div>
       </div>
 
       <div style="max-width: 820px; display: flex; flex-direction: column; gap: 8px;">
@@ -89,7 +116,15 @@ a{color:#B3591F}a:hover{color:#8F4517}
         </div>
       </div>
 
-      <div style="max-width: 820px; font-size: 12px; color: #8C8275; line-height: 1.6;">From <strong style="color: #6B6156;">ISC Brewers Guild &lt;hello@iscbrewersguild.org&gt;</strong> · replies go to <strong style="color: #6B6156;">[SUPER ADMIN EMAIL]</strong> · an unsubscribe link is added automatically, as required for bulk email.</div>
+      <div style="max-width: 820px; font-size: 12px; color: #8C8275; line-height: 1.6;">From <strong style="color: #6B6156;">ISC Brewers Guild &lt;hello@mail.iscbrewersguild.org&gt;</strong> · replies go to <strong style="color: #6B6156;">[SUPER ADMIN EMAIL]</strong> · an unsubscribe link is added automatically, as required for bulk email.</div>
+
+      <div role="group" aria-label="When" style="max-width: 820px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF;">
+          <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">WHEN</div>
+          <div role="radiogroup" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #241F1A;">
+            <label for="bc-when-now" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px;"><input type="radio" id="bc-when-now" name="bc-when" checked>Send now</label>
+            <label for="bc-when-later" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px;"><input type="radio" id="bc-when-later" name="bc-when">Send at a later time</label>
+          </div>
+        </div>
 
       <div style="max-width: 820px; display: flex; align-items: center; gap: 10px;">
         <button type="button" style="height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #DED7CB; background: #F9F6F0; font-family: inherit; font-size: 14px; font-weight: 500; color: #241F1A;">Save draft</button>
@@ -98,33 +133,99 @@ a{color:#B3591F}a:hover{color:#8F4517}
         <button type="button" style="height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: #B3591F; font-family: inherit; font-size: 15px; font-weight: 600; color: #FFFFFF;">Send to 31 people</button>
       </div>
 
-      <div style="max-width: 820px; display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: 13px; border: 2px solid #4E9A4A; background: #F2F7F1;">
-        <div style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 99px; background: #4E9A4A; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.3 6.3 11.5 13 4.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1;">
-          <div style="font-size: 15px; font-weight: 600; color: #241F1A;">Sent to 31 people across 24 members, just now.</div>
-          <div style="font-size: 13px; color: #3A332C;">Recorded in the <a href="GuildAudit.dc.html" style="color: #2F5E2B; font-weight: 500;">Audit log</a>. A bounced or blocked address shows up there too.</div>
-        </div>
-        <button type="button" style="height: 40px; flex-shrink: 0; padding: 0 15px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 500; color: #241F1A;">Send another</button>
-      </div>
-
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">RECENT BROADCASTS</div>
         <div style="border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF; overflow: hidden;">
           <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #F0EBE3;">
             <div style="width: 150px; flex-shrink: 0; font-size: 12px; color: #6B6156;">[DATE], [TIME]</div>
-            <div style="flex-grow: 1; font-size: 14px; color: #241F1A;">Save the date: Fall Fest judging, Oct 18</div>
-            <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">All members · 31 people</div>
+            <div style="flex-grow: 1; min-width: 0; font-size: 14px; color: #241F1A;">Publish your profile before the holidays</div>
+            <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">Members with a Draft profile · Scheduled for Thu, Dec 11, 8:00 AM</div>
+            <button type="button" aria-label="Cancel Publish your profile before the holidays" style="height: 40px; flex-shrink: 0; padding: 0 15px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 500; color: #241F1A;">Cancel</button>
           </div>
           <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #F0EBE3;">
             <div style="width: 150px; flex-shrink: 0; font-size: 12px; color: #6B6156;">[DATE], [TIME]</div>
-            <div style="flex-grow: 1; font-size: 14px; color: #241F1A;">2026 dues are due October 1</div>
+            <div style="flex-grow: 1; min-width: 0; font-size: 14px; color: #241F1A;">Save the date: Fall Fest judging, Oct 18</div>
+            <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">All members · 31 people<span style="display: block;">Push: 9 sent</span></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #F0EBE3;">
+            <div style="width: 150px; flex-shrink: 0; font-size: 12px; color: #6B6156;">[DATE], [TIME]</div>
+            <div style="flex-grow: 1; min-width: 0; font-size: 14px; color: #241F1A;">Taproom crawl starts at 6 tonight</div>
+            <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">All members<span style="display: block;">Push: 8 sent · 1 failed</span></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #F0EBE3;">
+            <div style="width: 150px; flex-shrink: 0; font-size: 12px; color: #6B6156;">[DATE], [TIME]</div>
+            <div style="flex-grow: 1; min-width: 0; font-size: 14px; color: #241F1A;">2026 dues are due October 1</div>
             <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">All members · 29 people</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px;">
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #F0EBE3;">
             <div style="width: 150px; flex-shrink: 0; font-size: 12px; color: #6B6156;">[DATE], [TIME]</div>
-            <div style="flex-grow: 1; font-size: 14px; color: #241F1A;">New supply category: Packaging &amp; labels</div>
+            <div style="flex-grow: 1; min-width: 0; font-size: 14px; color: #241F1A;">New supply category: Packaging &amp; labels</div>
             <div style="width: 220px; flex-shrink: 0; font-size: 12px; color: #6B6156;">Affiliate Members · 9 people</div>
           </div>
+        </div>
+      </div>
+
+      <div style="max-width: 820px; margin-top: 18px; padding-top: 22px; border-top: 2px dashed #D3CBBD; display: flex; flex-direction: column; gap: 22px;">
+        <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">NOTE: OTHER STATES OF THIS SCREEN</div>
+
+        <div style="font-size: 12px; color: #6B6156;">Note: Send at a later time picked. The button reads Schedule.</div>
+        <div role="group" aria-label="When" style="max-width: 820px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; border-radius: 14px; border: 1px solid #DED7CB; background: #FFFFFF;">
+          <div style="font-size: 10px; letter-spacing: 0.15em; font-weight: 600; color: #6B6156;">WHEN</div>
+          <div role="radiogroup" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #241F1A;">
+            <label for="bc-when-now-b" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px;"><input type="radio" id="bc-when-now-b" name="bc-when-b">Send now</label>
+            <label for="bc-when-later-b" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px;"><input type="radio" id="bc-when-later-b" name="bc-when-b" checked>Send at a later time</label>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;"><label for="bc-date" style="font-size: 13px; font-weight: 500; color: #241F1A;">Date</label><input type="date" id="bc-date" value="2026-12-11" style="width: 100%; height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #241F1A; box-sizing: border-box;"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;"><label for="bc-time" style="font-size: 13px; font-weight: 500; color: #241F1A;">Time (Pacific time)</label><input type="time" id="bc-time" value="08:00" style="width: 100%; height: 44px; padding: 0 12px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; color: #241F1A; box-sizing: border-box;"></div>
+            <p style="grid-column: 1 / span 2; margin: 0; font-size: 12px; color: #8C8275;">Sent within 15 minutes after this time. Who gets it is worked out then, so a member who publishes before it goes isn't sent a Draft reminder.</p>
+          </div>
+        </div>
+        <div style="max-width: 820px; display: flex; align-items: center; gap: 10px;">
+        <button type="button" style="height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #DED7CB; background: #F9F6F0; font-family: inherit; font-size: 14px; font-weight: 500; color: #241F1A;">Save draft</button>
+        <button type="button" style="height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #DED7CB; background: #F9F6F0; font-family: inherit; font-size: 14px; font-weight: 500; color: #241F1A;">Send test to yourself</button>
+        <span style="flex-grow: 1;"></span>
+        <button type="button" style="height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: #B3591F; font-family: inherit; font-size: 15px; font-weight: 600; color: #FFFFFF;">Schedule</button>
+      </div>
+
+        <div style="font-size: 12px; color: #6B6156;">Note: Who's reachable opened (it starts collapsed and loads when opened).</div>
+        <details open style="max-width: 820px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DED7CB; background: #FFFFFF; padding: 10px 14px; font-size: 13px; color: #241F1A;">
+          <summary style="cursor: pointer; font-weight: 500;">Who's reachable</summary>
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+            <p style="margin: 0;">Email: 31 people · Unsubscribed: 2 · Phone notifications: 9 people at 6 businesses</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px;">
+              <li style="border-top: 1px solid #F0EBE3; padding-top: 8px;">
+                <p style="margin: 0; font-weight: 600;">Sample Brewery #1</p>
+                <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px;">
+                  <li style="font-size: 12px; color: #3A332C; overflow-wrap: anywhere;">alex@example.com · Owner · Phone notifications: 2 devices</li>
+                  <li style="font-size: 12px; color: #3A332C; overflow-wrap: anywhere;">[EMAIL] · Co-owner · Unsubscribed from emails on Dec 2</li>
+                  <li style="font-size: 12px; color: #3A332C; overflow-wrap: anywhere;">[EMAIL] · Media &amp; events · Phone notifications: 1 device</li>
+                </ul>
+              </li>
+              <li style="border-top: 1px solid #F0EBE3; padding-top: 8px;">
+                <p style="margin: 0; font-weight: 600;">Sample Brewery #2</p>
+                <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px;">
+                  <li style="font-size: 12px; color: #3A332C; overflow-wrap: anywhere;">[EMAIL] · Owner</li>
+                  <li style="font-size: 12px; color: #3A332C; overflow-wrap: anywhere;">[EMAIL] · Editor</li>
+                </ul>
+              </li>
+              <li style="border-top: 1px solid #F0EBE3; padding-top: 8px;">
+                <p style="margin: 0; font-weight: 600;">Sample Taco Truck</p>
+                <p style="margin: 0; color: #6B6156;">No one on the team yet.</p>
+              </li>
+            </ul>
+          </div>
+        </details>
+
+        <div style="font-size: 12px; color: #6B6156;">Note: after Send now, with Email and push.</div>
+        <div role="status" style="display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: 13px; border: 2px solid #4E9A4A; background: #F2F7F1;">
+          <div style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 99px; background: #4E9A4A; display: flex; align-items: center; justify-content: center;"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.3 6.3 11.5 13 4.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1;">
+            <div style="font-size: 15px; font-weight: 600; color: #241F1A;">Sent to 31 people across 24 members, just now.</div>
+            <div style="font-size: 13px; color: #3A332C;">Push: 9 sent</div>
+            <div style="font-size: 13px; color: #3A332C;">Recorded in the <a href="GuildAudit.dc.html" style="color: #2F5E2B; font-weight: 500;">Audit log</a>. Any address that couldn't be sent to is listed there.</div>
+          </div>
+          <button type="button" style="height: 40px; flex-shrink: 0; padding: 0 15px; border-radius: 9px; border: 1px solid #DED7CB; background: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 500; color: #241F1A;">Send another</button>
         </div>
       </div>
 
@@ -133,7 +234,7 @@ a{color:#B3591F}a:hover{color:#8F4517}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3020}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

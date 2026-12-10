@@ -3,57 +3,57 @@
   "attachments": {},
   "boards": {
     "AdminBasics.dc.html": {
-      "h": 1500,
-      "title": "F · Admin desktop — basics, type & hours",
+      "h": 1900,
+      "title": "F · Admin desktop — basics, type, hours & amenities",
       "w": 1280,
       "x": 0,
-      "y": 2300
+      "y": 2760
     },
     "AdminEvents.dc.html": {
       "h": 1300,
       "title": "M · Admin — events & calendar (all member types)",
       "w": 1280,
       "x": 5860,
-      "y": 2300
+      "y": 2760
     },
     "AdminLinks.dc.html": {
       "h": 1160,
       "title": "R · Admin — links & contact",
       "w": 1280,
       "x": 11300,
-      "y": 2300
+      "y": 2760
     },
     "AdminMedia.dc.html": {
       "h": 1780,
       "title": "G · Admin desktop — Logo, Photos & Cover (redesigned 2 Oct 2026: see the onboarding canvas, boards 4)",
       "w": 1280,
       "x": 1360,
-      "y": 2300
+      "y": 2760
     },
     "AdminPhone.dc.html": {
       "h": 1560,
       "title": "I · Admin phone — Affiliate Member, with discount",
       "w": 390,
       "x": 3560,
-      "y": 2300
+      "y": 2760
     },
     "AdminPublish.dc.html": {
       "h": 720,
       "title": "H · Admin — publish gate",
       "w": 760,
       "x": 2720,
-      "y": 2300
+      "y": 2760
     },
     "AdminTheme.dc.html": {
       "h": 1020,
       "title": "K · Admin — theme picker",
       "w": 1280,
       "x": 4500,
-      "y": 2300
+      "y": 2760
     },
     "ContactForm.dc.html": {
-      "h": 1320,
-      "title": "O · Contact & membership inquiry",
+      "h": 1440,
+      "title": "O · Contact (Thinking about joining? and the contact form)",
       "w": 390,
       "x": 2930,
       "y": 0
@@ -63,10 +63,10 @@
       "title": "J · Creator upload link",
       "w": 390,
       "x": 4030,
-      "y": 2300
+      "y": 2760
     },
     "DesktopProfile.dc.html": {
-      "h": 1600,
+      "h": 2160,
       "title": "L · Desktop profile page",
       "w": 1440,
       "x": 1410,
@@ -77,24 +77,24 @@
       "title": "N · Guild admin — inquiries",
       "w": 1280,
       "x": 7220,
-      "y": 2300
+      "y": 2760
     },
     "GuildBrand.dc.html": {
       "h": 1180,
       "title": "Q · Super admin — brand & theme",
       "w": 1280,
       "x": 9940,
-      "y": 2300
+      "y": 2760
     },
     "GuildCategories.dc.html": {
       "h": 1000,
       "title": "S · Guild admin — categories (Affiliate / Mobile tabs)",
       "w": 1280,
       "x": 12660,
-      "y": 2300
+      "y": 2760
     },
     "MobileProfile.dc.html": {
-      "h": 1600,
+      "h": 1690,
       "title": "E · Mobile member",
       "w": 390,
       "x": 470,
@@ -108,14 +108,14 @@
       "y": 0
     },
     "TaproomProfile.dc.html": {
-      "h": 1830,
+      "h": 2060,
       "title": "D · Taproom profile (with Food this week)",
       "w": 390,
       "x": 0,
       "y": 0
     },
     "VendorProfile.dc.html": {
-      "h": 1830,
+      "h": 1900,
       "title": "V · Affiliate Member",
       "w": 390,
       "x": 940,
@@ -126,123 +126,123 @@
       "title": "U · Super admin — Guild admins",
       "w": 1280,
       "x": 14020,
-      "y": 2300
+      "y": 2760
     },
     "GuildAudit.dc.html": {
       "h": 1120,
       "title": "W · Super admin — audit log",
       "w": 1280,
       "x": 15380,
-      "y": 2300
+      "y": 2760
     },
     "SupportHelp.dc.html": {
       "h": 980,
       "title": "X · Help button — bug report or feature request",
       "w": 1280,
       "x": 16740,
-      "y": 2300
+      "y": 2760
     },
     "GuildHelp.dc.html": {
       "h": 1120,
       "title": "Y · Super admin — Help messages (the bell opens it)",
       "w": 1280,
       "x": 18100,
-      "y": 2300
+      "y": 2760
     },
     "GuildSettings.dc.html": {
-      "h": 2560,
-      "title": "Z · Super admin — Settings (maintenance mode, calendar sync, carousel, hero image, homepage sections) — redrawn from the built screen, Nov 21 2026",
+      "h": 3170,
+      "title": "Z · Super admin — Settings (maintenance mode, calendar sync, carousels, hero image, homepage sections, community events, Beer Trail offer) — synced Dec 10 2026",
       "w": 1280,
       "x": 19460,
-      "y": 2300
+      "y": 2760
     },
     "AdminFood.dc.html": {
       "h": 1100,
       "title": "M2 · Admin — food (producers only) · kitchen switch",
       "w": 1280,
       "x": 5860,
-      "y": 3680
+      "y": 4140
     },
     "HomeEvents.dc.html": {
       "x": 0,
-      "y": 4880,
+      "y": 5340,
       "w": 1440,
       "h": 1120,
       "title": "A · Homepage — member events carousel (desktop)"
     },
     "HomeEventsPhone.dc.html": {
       "x": 1520,
-      "y": 4880,
+      "y": 5340,
       "w": 390,
       "h": 1420,
       "title": "A2 · Homepage — member events carousel (phone)"
     },
     "HomeEventsStates.dc.html": {
       "x": 1990,
-      "y": 4880,
+      "y": 5340,
       "w": 1440,
       "h": 1680,
       "title": "A3 · Homepage — calendar page states, Guild event, empty"
     },
     "GuildVendorFood.dc.html": {
       "x": 0,
-      "y": 7000,
+      "y": 7460,
       "w": 1280,
       "h": 1060,
       "title": "GV1 · Events page — Guild members at your taproom (Show right away / Ask me first; Hide, Approve, Decline)"
     },
     "GuildVendorEmails.dc.html": {
       "x": 1360,
-      "y": 7000,
+      "y": 7460,
       "w": 1500,
       "h": 1480,
       "title": "GV2 · Emails to the taproom, and the page their buttons open"
     },
     "GuildVendorProfiles.dc.html": {
       "x": 2940,
-      "y": 7000,
+      "y": 7460,
       "w": 1400,
       "h": 880,
       "title": "GV3 · One stop, two profiles — food truck and entertainer"
     },
     "MembersV2Desktop.dc.html": {
       "x": 0,
-      "y": 9000,
+      "y": 9460,
       "w": 1440,
-      "h": 1130,
+      "h": 1700,
       "title": "B1 · Members page — desktop, one card per location (not chosen; B2 is live)"
     },
     "MembersV2DesktopB.dc.html": {
       "x": 1520,
-      "y": 9000,
+      "y": 9460,
       "w": 1440,
-      "h": 1100,
+      "h": 1670,
       "title": "B2 · Members page — desktop, one card per member (live at /members)"
     },
     "MembersV2Phone.dc.html": {
       "x": 3040,
-      "y": 9000,
+      "y": 9460,
       "w": 390,
       "h": 1540,
       "title": "B3 · Members v2 — phone, list (Near me on)"
     },
     "MembersV2PhoneFilters.dc.html": {
       "x": 3510,
-      "y": 9000,
+      "y": 9460,
       "w": 390,
       "h": 844,
       "title": "B4 · Members v2 — phone, Filters panel"
     },
     "MembersV2PhoneMap.dc.html": {
       "x": 3980,
-      "y": 9000,
+      "y": 9460,
       "w": 390,
-      "h": 1100,
+      "h": 1430,
       "title": "B5 · Members v2 — phone, map view"
     },
     "MembersV2States.dc.html": {
       "x": 4450,
-      "y": 9000,
+      "y": 9460,
       "w": 1340,
       "h": 1360,
       "title": "B6 · Members v2 — card states (mobile members, Affiliate, Near me, empty) and mobile pin icons"
@@ -263,206 +263,283 @@
     },
     "GuildVendorHomepage.dc.html": {
       "x": 4420,
-      "y": 7000,
+      "y": 7460,
       "w": 1000,
       "h": 660,
       "title": "GV4 · Homepage — once, as the taproom's event"
     },
     "BizRoster.dc.html": {
       "x": 0,
-      "y": 11000,
+      "y": 11760,
       "w": 1280,
       "h": 1420,
       "title": "BZ1 · Roster — business row, Managed by, mode switches, Part of"
     },
     "BizSwitcher.dc.html": {
       "x": 1360,
-      "y": 11000,
+      "y": 11760,
       "w": 1760,
       "h": 900,
       "title": "BZ2 · Location switcher (computer and phone)"
     },
     "BizShortSetup.dc.html": {
       "x": 3200,
-      "y": 11000,
+      "y": 11760,
       "w": 1280,
       "h": 1260,
       "title": "BZ3 · Short setup for another location"
     },
     "BizPeople.dc.html": {
       "x": 4560,
-      "y": 11000,
+      "y": 11760,
       "w": 1280,
       "h": 1200,
       "title": "BZ4 · People — Business manager, hand off, take back"
     },
     "BizLookReadOnly.dc.html": {
       "x": 5920,
-      "y": 11000,
+      "y": 11760,
       "w": 1280,
       "h": 900,
       "title": "BZ5 · Shared look, read-only for a location manager"
     },
     "GuildBroadcast.dc.html": {
       "x": 20820,
-      "y": 2300,
+      "y": 2760,
       "w": 1280,
-      "h": 1900,
-      "title": "AA · Super admin — Broadcast email"
+      "h": 3020,
+      "title": "AA · Super admin — Broadcast (email, phone notification or both; send now or schedule)"
     },
     "AdminJobs.dc.html": {
       "x": 0,
-      "y": 12700,
+      "y": 13460,
       "w": 1280,
       "h": 1620,
       "title": "CC1 · Admin — Jobs (any member type, publishes immediately)"
     },
     "GuildJobsBoard.dc.html": {
       "x": 1400,
-      "y": 12700,
+      "y": 13460,
       "w": 1440,
       "h": 1500,
       "title": "CC2 · Public — Jobs board (nav: JOBS)"
     },
     "ScanPassTrail.dc.html": {
       "x": 0,
-      "y": 14900,
+      "y": 15660,
       "w": 1440,
-      "h": 2330,
+      "h": 2420,
       "title": "SP1 · Scan Pass — Trail page (public, desktop)"
     },
     "ScanPassCheckIn.dc.html": {
       "x": 1520,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
-      "h": 5200,
-      "title": "SP2 · Scan Pass — Counter plate check-in (6 states)"
+      "h": 5420,
+      "title": "SP2 · Scan Pass — Counter plate check-in (one scan, staging)"
     },
     "ScanPassConfirmed.dc.html": {
       "x": 1990,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
-      "h": 3950,
-      "title": "SP3 · Scan Pass — Staff confirm and green screen"
+      "h": 5900,
+      "title": "SP3 · Scan Pass — Check-in pop-up, confirmation and green screen (staging)"
     },
     "ScanPassCard.dc.html": {
       "x": 2460,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
       "h": 4700,
       "title": "SP4 · Scan Pass — My pass (/card)"
     },
     "ScanPassSignIn.dc.html": {
       "x": 2930,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
       "h": 2200,
       "title": "SP5 · Scan Pass — Sign in (/card/signin)"
     },
     "ScanPassJoinTrail.dc.html": {
       "x": 3400,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
-      "h": 4050,
+      "h": 4600,
       "title": "SP6 · Scan Pass — Join the Beer Trail"
     },
     "ScanPassFreePass.dc.html": {
       "x": 3870,
-      "y": 14900,
+      "y": 15660,
       "w": 390,
       "h": 2950,
       "title": "SP7 · Scan Pass — Free loyalty pass (/card/join)"
     },
     "GuildScanPass.dc.html": {
       "x": 0,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
       "h": 1300,
       "title": "SP8 · Scan Pass — Guild, Offers tab"
     },
     "GuildScanPassPasses.dc.html": {
       "x": 1360,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
       "h": 2000,
       "title": "SP8b · Scan Pass — Guild, Passes tab"
     },
     "MemberScanPass.dc.html": {
       "x": 2720,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
-      "h": 3150,
-      "title": "SP9 · Scan Pass — member portal (Sample Brewery #1)"
+      "h": 4600,
+      "title": "SP9 · Scan Pass — member portal (Sample Brewery #1), as built on staging"
     },
     "GuildAlerts.dc.html": {
       "x": 4080,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
       "h": 1260,
       "title": "N1 · Guild — Member alerts"
     },
     "MemberNotifications.dc.html": {
       "x": 5440,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
-      "h": 1500,
-      "title": "N2 · Member portal — Notifications"
+      "h": 2560,
+      "title": "N2 · Member portal — Notifications (From the Guild, phone notifications)"
     },
     "AdminDiscount.dc.html": {
       "x": 6800,
-      "y": 20700,
+      "y": 22160,
       "w": 1280,
       "h": 1260,
       "title": "N3 · Admin — Member discount (Affiliate Members)"
     },
     "JoinForm.dc.html": {
       "x": 0,
-      "y": 24450,
+      "y": 27360,
       "w": 1760,
-      "h": 1820,
+      "h": 2100,
       "title": "J1 · Join — details, Google lookup, preview, results (phone)"
     },
     "JoinFinish.dc.html": {
       "x": 1840,
-      "y": 24450,
+      "y": 27360,
       "w": 1440,
       "h": 3440,
       "title": "J2 · Join — Step 2 for a signed-in applicant (/join/finish)"
     },
     "HomeSections.dc.html": {
       "x": 3360,
-      "y": 24450,
+      "y": 27360,
       "w": 1440,
-      "h": 2800,
+      "h": 3406,
       "title": "H1 · Homepage — all sections as built"
     },
     "AboutPage.dc.html": {
       "x": 4880,
-      "y": 24450,
+      "y": 27360,
       "w": 1440,
-      "h": 2420,
+      "h": 2452,
       "title": "P1 · About"
     },
     "NewsPage.dc.html": {
       "x": 6400,
-      "y": 24450,
+      "y": 27360,
       "w": 1440,
-      "h": 2190,
+      "h": 2222,
       "title": "P2 · News — awards"
     },
     "TermsPrivacy.dc.html": {
       "x": 7920,
-      "y": 24450,
+      "y": 27360,
       "w": 1440,
-      "h": 2560,
+      "h": 5000,
       "title": "P3 · Terms of Use (Privacy uses the same layout)"
     },
     "MaintenancePage.dc.html": {
       "x": 9440,
-      "y": 24450,
+      "y": 27360,
       "w": 1990,
       "h": 1010,
       "title": "P4 · Maintenance page (desktop and phone)"
+    },
+    "JoinSequence.dc.html": {
+      "x": 0,
+      "y": 31366,
+      "w": 1840,
+      "h": 1200,
+      "title": "J0 · Applying to join: the whole sequence (start to finish)"
+    },
+    "JoinAfter.dc.html": {
+      "x": 1920,
+      "y": 31366,
+      "w": 2000,
+      "h": 3000,
+      "title": "J3 · Join: after applying (dues email, Zeffy, sign in, Guild review, approved, publish)"
+    },
+    "GuildMarketplace.dc.html": {
+      "x": 0,
+      "y": 34786,
+      "w": 1280,
+      "h": 1440,
+      "title": "MK2 · Guild admin — Marketplace (/guild/marketplace)"
+    },
+    "AdminMarketplace.dc.html": {
+      "x": 1360,
+      "y": 34786,
+      "w": 1280,
+      "h": 2340,
+      "title": "MK1 · Member Marketplace (/admin/marketplace)"
+    },
+    "PortalSuspended.dc.html": {
+      "x": 2720,
+      "y": 34786,
+      "w": 390,
+      "h": 860,
+      "title": "PS1 · Member Portal — Membership suspended (/portal)"
+    },
+    "ScanPassScanner.dc.html": {
+      "x": 3190,
+      "y": 34786,
+      "w": 390,
+      "h": 3280,
+      "title": "SP10 · Scan Pass — Bar device (/scanner)"
+    },
+    "SignInHelp.dc.html": {
+      "x": 3660,
+      "y": 34786,
+      "w": 390,
+      "h": 1320,
+      "title": "T4 · Sign-in help (/signin/help)"
+    },
+    "Unsubscribe.dc.html": {
+      "x": 4130,
+      "y": 34786,
+      "w": 1330,
+      "h": 1500,
+      "title": "P8 · Unsubscribe from Guild broadcasts (/unsubscribe/$token)"
+    },
+    "MembershipFaq.dc.html": {
+      "x": 5540,
+      "y": 34786,
+      "w": 1440,
+      "h": 1760,
+      "title": "P5 · Membership questions (/membershipfaq)"
+    },
+    "PublicFaq.dc.html": {
+      "x": 7060,
+      "y": 34786,
+      "w": 1440,
+      "h": 2540,
+      "title": "P6 · FAQ (/faq)"
+    },
+    "Breweries.dc.html": {
+      "x": 8580,
+      "y": 34786,
+      "w": 3000,
+      "h": 1704,
+      "title": "P7 · Breweries by region and city (/breweries, /breweries/$slug)"
     }
   },
   "createdOnFiles": {
@@ -488,7 +565,7 @@
       "text": "Admin — member panel, then Guild admin",
       "w": 240,
       "x": 0,
-      "y": 2000
+      "y": 2460
     },
     "hdr4": {
       "kind": "title1",
@@ -496,7 +573,7 @@
       "text": "Public — homepage",
       "w": 240,
       "x": 0,
-      "y": 4580
+      "y": 5040
     },
     "hdr5": {
       "kind": "title1",
@@ -504,7 +581,7 @@
       "text": "Guild Mobile members at taprooms — Part 1 (link, show, Hide) and Part 2 (Ask me first, emails)",
       "w": 240,
       "x": 0,
-      "y": 6700
+      "y": 7160
     },
     "hdr6": {
       "kind": "title1",
@@ -512,13 +589,13 @@
       "text": "Public — Members page (live at /members since 5 Oct 2026)",
       "w": 240,
       "x": 0,
-      "y": 8700
+      "y": 9160
     },
     "hdr7": {
       "kind": "title1",
       "text": "Multi-location businesses (spec 2026-10-15)",
       "x": 0,
-      "y": 10700,
+      "y": 11460,
       "w": 240,
       "maxW": 7000
     },
@@ -526,7 +603,7 @@
       "kind": "title1",
       "text": "Jobs board — member posting screen, then the public page (spec 2026-11-12)",
       "x": 0,
-      "y": 12400,
+      "y": 13160,
       "w": 240,
       "maxW": 7000
     },
@@ -534,7 +611,7 @@
       "kind": "title1",
       "text": "Inland Scan Pass — customer screens (built Nov 17–20, 2026)",
       "x": 0,
-      "y": 14600,
+      "y": 15360,
       "w": 240,
       "maxW": 4260
     },
@@ -542,7 +619,7 @@
       "kind": "title1",
       "text": "Scan Pass, alerts and notifications — Guild and member admin (built Nov 2026)",
       "x": 0,
-      "y": 20400,
+      "y": 21860,
       "w": 240,
       "maxW": 8080
     },
@@ -550,9 +627,23 @@
       "kind": "title1",
       "text": "Join, homepage and public pages — as built (Nov 2026)",
       "x": 0,
-      "y": 24150,
+      "y": 27060,
       "w": 240,
       "maxW": 11430
+    },
+    "hdrJoinSeq": {
+      "x": 0,
+      "y": 31086,
+      "text": "Applying to join: the whole sequence (Dec 2026)",
+      "kind": "title1",
+      "maxW": 3920
+    },
+    "hdrDec10": {
+      "x": 0,
+      "y": 34506,
+      "text": "Screens built since November (added Dec 10, 2026)",
+      "kind": "title1",
+      "maxW": 11580
     }
   },
   "order": [
@@ -621,7 +712,18 @@
     "AboutPage.dc.html",
     "NewsPage.dc.html",
     "TermsPrivacy.dc.html",
-    "MaintenancePage.dc.html"
+    "MaintenancePage.dc.html",
+    "JoinSequence.dc.html",
+    "JoinAfter.dc.html",
+    "GuildMarketplace.dc.html",
+    "AdminMarketplace.dc.html",
+    "PortalSuspended.dc.html",
+    "ScanPassScanner.dc.html",
+    "SignInHelp.dc.html",
+    "Unsubscribe.dc.html",
+    "MembershipFaq.dc.html",
+    "PublicFaq.dc.html",
+    "Breweries.dc.html"
   ],
   "pages": [],
   "title": "ISC Brewers Guild — Member Profile"
