@@ -24,7 +24,7 @@ export const MEMBERSHIP_FAQ: MembershipFaqItem[] = [
     answer: [
       "Dues are $200 per calendar year, paid by credit card through Zeffy. Until February 1, 2027 there's no charge: right after you submit your ",
       { text: "application", to: "/join" },
-      ", register on Zeffy with code FY26 for 100% off. Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.",
+      ", register on Zeffy for $0. Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.",
     ],
   },
   {

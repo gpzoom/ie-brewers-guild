@@ -8,16 +8,15 @@ import {
   primaryButtonClass,
 } from "@/components/public-forms/PublicFormParts";
 import {
-  DUES_COUPON_CODE,
   DUES_LATER_NOTE,
-  DUES_PROMO_CODE_LINE,
+  DUES_PROMO_FREE_LINE,
   DUES_PROMO_HEADLINE,
   MEMBERSHIP_DUES_URL,
 } from "@/lib/join/dues";
 
 /**
  * The Join form's "Application received" screen (free-registration promo,
- * owner 2026-12-10): no dues until Feb 1, 2027 with code FY26, then the steps
+ * owner 2026-12-10): no dues until Feb 1, 2027 ($0 on Zeffy), then the steps
  * that follow — Zeffy, sign in, Guild approval, Draft, Publish.
  */
 export function ApplicationReceivedCard({
@@ -40,11 +39,11 @@ export function ApplicationReceivedCard({
         </CanvasHeading>
         <p className="flex flex-col gap-1 font-display text-[22px] leading-tight text-ink sm:text-[26px]">
           <strong className="font-bold">{DUES_PROMO_HEADLINE}</strong>
-          <strong className="font-bold">{DUES_PROMO_CODE_LINE}</strong>
+          <strong className="font-bold">{DUES_PROMO_FREE_LINE}</strong>
         </p>
         <p className={leadClass}>
-          Next, register your membership on Zeffy, our payment platform. Enter code{" "}
-          {DUES_COUPON_CODE} at checkout and you pay $0 today. {DUES_LATER_NOTE}
+          Next, register your membership on Zeffy, our payment platform. It's $0 today.{" "}
+          {DUES_LATER_NOTE}
         </p>
       </div>
       <a href={MEMBERSHIP_DUES_URL} className={primaryButtonClass}>

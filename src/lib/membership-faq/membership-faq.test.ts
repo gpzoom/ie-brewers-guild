@@ -23,11 +23,12 @@ describe("MEMBERSHIP_FAQ", () => {
     expect(MEMBERSHIP_FAQ.some((q) => q.id === "license")).toBe(false);
   });
 
-  it("says there's no charge until Feb 1, 2027 with code FY26, and the $200 link comes in mid-January", () => {
+  it("says there's no charge until Feb 1, 2027 (registering on Zeffy is $0, no code), and the $200 link comes in mid-January", () => {
     const dues = faqText(MEMBERSHIP_FAQ.find((q) => q.id === "dues")?.answer ?? []);
     expect(dues).toContain(
-      "Until February 1, 2027 there's no charge: right after you submit your application, register on Zeffy with code FY26 for 100% off.",
+      "Until February 1, 2027 there's no charge: right after you submit your application, register on Zeffy for $0.",
     );
+    expect(dues).not.toMatch(/FY26|100% off/);
     expect(dues).toContain("Your $200 yearly dues are due by February 1, 2027. We'll send you the payment link in mid-January.");
     expect(dues).not.toContain("refund");
   });
