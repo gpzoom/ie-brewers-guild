@@ -28,7 +28,8 @@ describe("Application received screen (free-registration promo, owner 2026-12-10
 
   it("links to Zeffy to register, then explains sign-in, approval, Draft and Publish", () => {
     expect(html).toContain(`href="${MEMBERSHIP_DUES_URL}"`);
-    expect(text).toContain("Register on Zeffy (free with code FY26)");
+    expect(text).toContain("Register FREE on Zeffy");
+    expect(text).not.toContain("free with code");
     expect(text).toContain("Sign in with sam@example.com to add your business details.");
     expect(text).toContain(
       "Once the Guild approves you, we'll email you. Your page starts in Draft mode: sign in, finish your profile and click Publish to go live.",
