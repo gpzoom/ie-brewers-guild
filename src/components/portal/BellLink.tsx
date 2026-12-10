@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
 
+/**
+ * The bell sits on the dark top bar (AppTopBar), so it uses the bar's light
+ * text and hover, like topBarOutlineClass -- dark ink barely showed there.
+ */
+export const bellLinkClass =
+  "relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-canvas transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-bright";
+
 /** The portal's bell: Notifications, with the unread count (hidden at 0). */
 export function BellLink({ count }: { count: number }) {
   return (
@@ -7,7 +14,7 @@ export function BellLink({ count }: { count: number }) {
       to="/portal/$section"
       params={{ section: "notifications" }}
       aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
-      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-canvas-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+      className={bellLinkClass}
     >
       <svg
         width="20"
