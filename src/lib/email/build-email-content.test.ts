@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MEMBERSHIP_DUES_URL } from "@/lib/join/dues";
 import {
   buildEmailContent,
+  GUILD_NOTICES_EMAIL,
   GUILD_NOTIFICATION_EMAIL,
   MEMBER_INVITE_REPLY_TO,
   ORG_NAME,
@@ -13,6 +14,10 @@ import {
 describe("named constants", () => {
   it("GUILD_NOTIFICATION_EMAIL is the Guild's real, currently-used contact inbox", () => {
     expect(GUILD_NOTIFICATION_EMAIL).toBe("iscbrewersguild@gmail.com");
+  });
+
+  it("GUILD_NOTICES_EMAIL (where live Guild notices go) is support@", () => {
+    expect(GUILD_NOTICES_EMAIL).toBe("support@iscbrewersguild.org");
   });
 
   it("SITE_URL is the Guild's real domain", () => {
