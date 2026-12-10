@@ -215,6 +215,13 @@ export type EmailContent = { subject: string; html: string; text: string; replyT
 export const GUILD_NOTIFICATION_EMAIL = "iscbrewersguild@gmail.com";
 
 /**
+ * Where the live site's Guild notices go (contact form, applications, type
+ * changes, Beer Trail offers and joins). Owner's request, 2026-12-10: moved
+ * off the public Gmail, which stays the address shown to visitors.
+ */
+export const GUILD_NOTICES_EMAIL = "support@iscbrewersguild.org";
+
+/**
  * Where Guild notifications go when they're sent from the STAGING site
  * (owner's request, 2026-09-26), so testing never lands in the real Guild
  * inbox. The public contact address shown on the site is unchanged.
@@ -239,15 +246,15 @@ export function isStagingSite(siteUrl: string | null): boolean {
 
 /**
  * The Guild inbox for the site an email is being sent from: the staging
- * inbox for the staging Worker, the real Guild inbox for everything else
+ * inbox for the staging Worker, the Guild notices inbox for everything else
  * (production, local dev, and sends with no request such as the cron).
  */
 export function guildInboxFor(siteUrl: string | null): string {
-  if (!siteUrl) return GUILD_NOTIFICATION_EMAIL;
+  if (!siteUrl) return GUILD_NOTICES_EMAIL;
   try {
-    return new URL(siteUrl).hostname === STAGING_HOST ? STAGING_GUILD_NOTIFICATION_EMAIL : GUILD_NOTIFICATION_EMAIL;
+    return new URL(siteUrl).hostname === STAGING_HOST ? STAGING_GUILD_NOTIFICATION_EMAIL : GUILD_NOTICES_EMAIL;
   } catch {
-    return GUILD_NOTIFICATION_EMAIL;
+    return GUILD_NOTICES_EMAIL;
   }
 }
 

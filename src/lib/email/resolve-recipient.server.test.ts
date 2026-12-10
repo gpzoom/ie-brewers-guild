@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveRecipient } from "./resolve-recipient.server";
-import { GUILD_NOTIFICATION_EMAIL, STAGING_GUILD_NOTIFICATION_EMAIL } from "./build-email-content";
+import { GUILD_NOTICES_EMAIL, STAGING_GUILD_NOTIFICATION_EMAIL } from "./build-email-content";
 
 function fakeSupabase(opts: {
   memberUser: { user_id: string } | null;
@@ -71,7 +71,7 @@ describe("resolveRecipient", () => {
       },
       supabase,
     );
-    expect(to).toEqual([GUILD_NOTIFICATION_EMAIL]);
+    expect(to).toEqual([GUILD_NOTICES_EMAIL]);
   });
 
   it("type_change_requested always goes to the Guild's notification address", async () => {
@@ -80,7 +80,7 @@ describe("resolveRecipient", () => {
       { trigger: "type_change_requested", memberId: "m1", memberName: "Hop House", currentType: "producer", requestedType: "allied", note: null, requestedByEmail: null },
       supabase,
     );
-    expect(to).toEqual([GUILD_NOTIFICATION_EMAIL]);
+    expect(to).toEqual([GUILD_NOTICES_EMAIL]);
   });
 
   it("Guild-bound emails sent from the staging site go to the staging test inbox", async () => {
@@ -109,7 +109,7 @@ describe("resolveRecipient", () => {
         supabase,
         siteUrl,
       );
-      expect(to).toEqual([GUILD_NOTIFICATION_EMAIL]);
+      expect(to).toEqual([GUILD_NOTICES_EMAIL]);
     }
   });
 
@@ -193,7 +193,7 @@ describe("resolveRecipient: portal emails", () => {
       },
       supabase,
     );
-    expect(to).toEqual([GUILD_NOTIFICATION_EMAIL]);
+    expect(to).toEqual([GUILD_NOTICES_EMAIL]);
   });
 
   it("editor_invited goes to the invitee", async () => {
@@ -221,10 +221,10 @@ describe("resolveRecipient: Join application emails", () => {
         { trigger: "membership_application", memberId: "m", businessName: "B", memberType: "producer", city: "C", email: "a@x.com", existingLogin: false },
         supabase,
       ),
-    ).resolves.toEqual([GUILD_NOTIFICATION_EMAIL]);
+    ).resolves.toEqual([GUILD_NOTICES_EMAIL]);
     await expect(
       resolveRecipient({ trigger: "application_details_added", memberId: "m", businessName: "B" }, supabase),
-    ).resolves.toEqual([GUILD_NOTIFICATION_EMAIL]);
+    ).resolves.toEqual([GUILD_NOTICES_EMAIL]);
     await expect(
       resolveRecipient(
         { trigger: "application_details_added", memberId: "m", businessName: "B" },
@@ -237,7 +237,7 @@ describe("resolveRecipient: Join application emails", () => {
   it("a submitted Scan Pass offer goes to the Guild inbox (the test inbox from staging)", async () => {
     const supabase = fakeSupabase({ memberUser: null, userEmail: null });
     const payload = { trigger: "tap_card_offer_submitted" as const, memberId: "m", businessName: "B", label: "Visit 2", reward: "R", terms: "", change: false };
-    await expect(resolveRecipient(payload, supabase)).resolves.toEqual([GUILD_NOTIFICATION_EMAIL]);
+    await expect(resolveRecipient(payload, supabase)).resolves.toEqual([GUILD_NOTICES_EMAIL]);
     await expect(
       resolveRecipient(payload, supabase, "https://ie-brewers-guild-staging.boblelle77.workers.dev"),
     ).resolves.toEqual([STAGING_GUILD_NOTIFICATION_EMAIL]);
@@ -246,7 +246,7 @@ describe("resolveRecipient: Join application emails", () => {
   it("a Beer Trail opt-in goes to the Guild inbox", async () => {
     const supabase = fakeSupabase({ memberUser: null, userEmail: null });
     const payload = { trigger: "beer_trail_joined" as const, memberId: "m", businessName: "B", city: null, published: true };
-    await expect(resolveRecipient(payload, supabase)).resolves.toEqual([GUILD_NOTIFICATION_EMAIL]);
+    await expect(resolveRecipient(payload, supabase)).resolves.toEqual([GUILD_NOTICES_EMAIL]);
   });
 
   it("the draft link and approval go to the applicant's own address", async () => {
