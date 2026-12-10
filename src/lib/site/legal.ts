@@ -10,5 +10,5 @@ export const LEGAL = {
   email: "legal@iscbrewersguild.org",
   county: "San Bernardino County",
   website: "iscbrewersguild.org",
-  effectiveDate: "December 7, 2026",
+  effectiveDate: "December 9, 2026",
 } as const;
