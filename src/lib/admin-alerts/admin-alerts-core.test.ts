@@ -19,6 +19,7 @@ function make(state: AlertState | null, waiting: Partial<WaitingRows>, o: Partia
     saveState: vi.fn(async () => {}),
     sendPush: vi.fn(async () => {}),
     sendWallet: vi.fn(async () => {}),
+    claim: vi.fn(async () => true),
     ...o,
   };
   return deps;
@@ -38,8 +39,8 @@ describe("waitingKeys", () => {
 });
 
 describe("walletAlertText", () => {
-  it("formats Pacific time", () => {
-    expect(walletAlertText(NOW)).toBe("New Guild site activity at 3:45 PM");
+  it("formats Pacific date and time", () => {
+    expect(walletAlertText(NOW)).toBe("New Guild site activity Dec 11, 3:45 PM");
   });
 });
 
@@ -75,7 +76,7 @@ describe("runAdminActivityCheck", () => {
     expect(await runAdminActivityCheck(d)).toBe("alerted");
     expect(d.sendPush).toHaveBeenCalledTimes(1);
     expect(d.sendWallet).toHaveBeenCalledTimes(1);
-    expect(d.sendWallet).toHaveBeenCalledWith("New Guild site activity at 3:45 PM");
+    expect(d.sendWallet).toHaveBeenCalledWith("New Guild site activity Dec 11, 3:45 PM");
     expect(d.saveState).toHaveBeenCalledWith({
       lastCheckedAt: NOW.toISOString(),
       lastAlertAt: NOW.toISOString(),
@@ -136,6 +137,32 @@ describe("runAdminActivityCheck", () => {
     const d = make(st([]), {}, { loadWaiting: vi.fn(async () => { throw new Error("db"); }) });
     await expect(runAdminActivityCheck(d)).rejects.toThrow("db");
     expect(d.saveState).not.toHaveBeenCalled();
+  });
+
+  it("claim false sends and saves nothing", async () => {
+    const d = make(st(["inquiry:1"]), { inquiries: ["1", "2"] }, { claim: vi.fn(async () => false) });
+    expect(await runAdminActivityCheck(d)).toBe("claimed-elsewhere");
+    expect(d.claim).toHaveBeenCalledWith("2026-12-11T20:00:00.000Z", NOW.toISOString());
+    expect(d.sendPush).not.toHaveBeenCalled();
+    expect(d.sendWallet).not.toHaveBeenCalled();
+    expect(d.saveState).not.toHaveBeenCalled();
+  });
+
+  it("claim true alerts and saves all fields", async () => {
+    const d = make(st(["inquiry:1"]), { inquiries: ["1", "2"] });
+    expect(await runAdminActivityCheck(d)).toBe("alerted");
+    expect(d.claim).toHaveBeenCalledTimes(1);
+    expect(d.saveState).toHaveBeenCalledWith({
+      lastCheckedAt: NOW.toISOString(),
+      lastAlertAt: NOW.toISOString(),
+      seenKeys: ["inquiry:1", "inquiry:2"],
+    });
+  });
+
+  it("claim is not called when nothing is new", async () => {
+    const d = make(st(["inquiry:1"]), { inquiries: ["1"] });
+    await runAdminActivityCheck(d);
+    expect(d.claim).not.toHaveBeenCalled();
   });
 
   it("wallet failure does not stop push or state save", async () => {

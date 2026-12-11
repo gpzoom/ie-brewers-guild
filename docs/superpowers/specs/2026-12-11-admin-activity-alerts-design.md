@@ -63,7 +63,7 @@ notifications already exist), so for now the alerts go **only to the owner**.
   The API key is created in WalletPush business settings, attached to a template. The placeholder is a
   field on the pass template set up to show its change as a notification. Apple only shows a
   lock-screen message when the value *changes*, so the text includes the time
-  ("New Guild site activity at 3:45 PM", Pacific).
+  ("New Guild site activity Dec 11, 3:45 PM", Pacific).
   Settings on the live Worker: `WALLETPUSH_API_KEY` (secret, never printed), plus the domain,
   PassTypeID, SerialNumber and placeholder name. Missing settings → skip the Wallet step and log it.
 - **Recipients:** one constant/setting holding the owner's account only.

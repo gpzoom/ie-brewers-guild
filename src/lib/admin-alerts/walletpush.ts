@@ -31,13 +31,19 @@ export async function updateWalletPass(
   const url =
     `${base}/api/external/v1/passes/${encodeURIComponent(cfg.passTypeId)}` +
     `/${encodeURIComponent(cfg.serialNumber)}/values/${encodeURIComponent(cfg.placeholder)}`;
-  const res = await fetchFn(url, {
-    method: "PUT",
-    headers: {
-      Authorization: `Bearer ${cfg.apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ value }),
-  });
+  let res: Response;
+  try {
+    res = await fetchFn(url, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${cfg.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ value }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    throw new Error("WalletPush update failed: network error");
+  }
   if (!res.ok) throw new Error(`WalletPush update failed: HTTP ${res.status}`);
 }
