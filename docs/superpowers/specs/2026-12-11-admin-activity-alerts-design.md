@@ -57,10 +57,15 @@ notifications already exist), so for now the alerts go **only to the owner**.
   The time moves forward only after a check succeeds, so nothing is skipped after a failure.
 - **Phone notification:** reuse `src/lib/push` delivery to the owner's live `push_subscriptions`.
   Tapping it opens `/guild`.
-- **Wallet pass:** call the WalletPush API to update a field on the owner's pass. Apple only shows a
-  lock-screen message when the field's value *changes*, so the text includes the time
-  ("New Guild site activity at 3:45 PM"). Details wait on the owner's WalletPush API info:
-  API key (stored as a Worker secret, never printed), the pass's ID, and the API docs.
+- **Wallet pass:** WalletPush's REST API (owner's doc, 2026-12-11):
+  `PUT https://<owner's WalletPush domain>/api/external/v1/passes/<PassTypeID>/<SerialNumber>/values/<PlaceholderName>`
+  with header `Authorization: Bearer <API key>`, `Content-Type: application/json`, body `{"value": "<message>"}`.
+  The API key is created in WalletPush business settings, attached to a template. The placeholder is a
+  field on the pass template set up to show its change as a notification. Apple only shows a
+  lock-screen message when the value *changes*, so the text includes the time
+  ("New Guild site activity at 3:45 PM", Pacific).
+  Settings on the live Worker: `WALLETPUSH_API_KEY` (secret, never printed), plus the domain,
+  PassTypeID, SerialNumber and placeholder name. Missing settings → skip the Wallet step and log it.
 - **Recipients:** one constant/setting holding the owner's account only.
 - **Failures:** each channel is independent; a failure is logged and never blocks the other channel
   or the rest of the cron.
