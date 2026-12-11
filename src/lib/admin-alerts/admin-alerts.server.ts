@@ -5,6 +5,7 @@ import { openPushDeliver } from "@/lib/push/push-deliver.server";
 import { adminBadgeTypeFilter } from "@/lib/guild/member-alerts";
 import {
   ADMIN_ALERT_PUSH,
+  errMessage,
   runAdminActivityCheck,
   type AdminAlertDeps,
   type AlertState,
@@ -25,32 +26,35 @@ function ids(res: { data: unknown; error: unknown }): string[] {
 
 async function loadWaiting(db: Db, since: string | null, now: Date): Promise<WaitingRows> {
   const [inquiries, help, alerts, listings, offers] = await Promise.all([
-    db.from("inquiries").select("id").eq("status", "open").limit(ROW_CAP),
-    db.from("support_messages").select("id").eq("status", "waiting").limit(ROW_CAP),
+    db.from("inquiries").select("id").eq("status", "open").order("id").limit(ROW_CAP),
+    db.from("support_messages").select("id").eq("status", "waiting").order("id").limit(ROW_CAP),
     db
       .from("member_notifications")
       .select("id")
       .eq("kind", "problem")
       .eq("status", "open")
       .or(adminBadgeTypeFilter(now))
-      .limit(ROW_CAP),
+      .order("id").limit(ROW_CAP),
     db
       .from("marketplace_listings")
       .select("id")
       .eq("review_status", "pending")
       .eq("status", "open")
-      .limit(ROW_CAP),
-    db.from("tap_card_member_offers").select("id").eq("draft_status", "pending").limit(ROW_CAP),
+      .order("id").limit(ROW_CAP),
+    db.from("tap_card_member_offers").select("id").eq("draft_status", "pending").order("id").limit(ROW_CAP),
   ]);
   // First run: no `since`, so old applicants are not counted.
-  const joins = since
+  // Look back 5 minutes past `since` so a row committed late is not missed;
+  // the seen-set prevents re-alerting on the overlap.
+  const joinsSince = since ? new Date(new Date(since).getTime() - 5 * 60 * 1000).toISOString() : null;
+  const joins = joinsSince
     ? ids(
         await db
           .from("members")
           .select("id")
           .not("applied_via_join_at", "is", null)
-          .gt("applied_via_join_at", since)
-          .limit(ROW_CAP),
+          .gt("applied_via_join_at", joinsSince)
+          .order("id").limit(ROW_CAP),
       )
     : [];
   return {
@@ -116,7 +120,23 @@ export async function checkAdminActivity(): Promise<void> {
           console.error("admin-alerts: phone push keys missing -- skipping phone push");
           return;
         }
-        await sendPushToUsers(supabasePushStore(db), deliver, "live", recipients, ADMIN_ALERT_PUSH);
+        const result = await sendPushToUsers(supabasePushStore(db), deliver, "live", recipients, ADMIN_ALERT_PUSH);
+        if (result.devices === 0) {
+          console.error("Admin alert: no live phones turned on for the alert recipients");
+        }
+        if (result.failed > 0) {
+          console.error(`Admin alert: phone push failed for ${result.failed} of ${result.devices} devices`);
+        }
+      },
+      async claim(prev, nowIso) {
+        const { data, error } = await db
+          .from("admin_activity_alert_state")
+          .update({ last_checked_at: nowIso })
+          .eq("singleton", true)
+          .eq("last_checked_at", prev)
+          .select("singleton");
+        if (error) throw error;
+        return (data ?? []).length > 0;
       },
       async sendWallet(text) {
         const cfg = walletPushConfig(vars);
@@ -128,12 +148,12 @@ export async function checkAdminActivity(): Promise<void> {
           await updateWalletPass(cfg, text);
         } catch (e) {
           // Message only: never log the request or its headers.
-          console.error("admin-alerts: wallet update failed:", e instanceof Error ? e.message : "unknown error");
+          console.error("admin-alerts: wallet update failed:", errMessage(e));
         }
       },
     };
     await runAdminActivityCheck(deps);
   } catch (e) {
-    console.error("admin-alerts: check failed:", e instanceof Error ? e.message : e);
+    console.error("admin-alerts: check failed:", errMessage(e));
   }
 }

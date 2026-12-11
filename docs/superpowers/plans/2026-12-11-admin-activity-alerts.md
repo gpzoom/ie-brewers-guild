@@ -15,7 +15,7 @@
 - Live site only: run when `siteRole(SITE_ORIGIN)` is non-null and `staging === false`. Staging and live share one database.
 - At most one alert per check (the cron runs every 15 minutes), and none if the last alert was under 10 minutes ago.
 - Phone notification copy, exactly: title `ISC Brewers Guild`, body `There's new activity on the Guild site that needs your attention.`, url `/guild`.
-- Wallet copy, exactly: `New Guild site activity at <h:mm AM/PM>` in `America/Los_Angeles` (e.g. `New Guild site activity at 3:45 PM`).
+- Wallet copy, exactly: `New Guild site activity <Mon> <d>, <h:mm AM/PM>` in `America/Los_Angeles` (e.g. `New Guild site activity Dec 11, 3:45 PM`; the date keeps the text different every time so Apple always notifies).
 - WalletPush request: `PUT {WALLETPUSH_BASE_URL}/api/external/v1/passes/{PassTypeID}/{SerialNumber}/values/{Placeholder}`, headers `Authorization: Bearer {key}` and `Content-Type: application/json`, body `{"value": "<text>"}`. Path parts URI-encoded; trailing `/` on the base URL tolerated.
 - Worker settings (live Worker, set as secrets): `WALLETPUSH_API_KEY`, `WALLETPUSH_BASE_URL`, `WALLETPUSH_PASS_TYPE_ID`, `WALLETPUSH_SERIAL_NUMBER`, `WALLETPUSH_PLACEHOLDER`, `ADMIN_ALERT_USER_IDS` (comma-separated auth user ids; owner only for now). Never print or log their values.
 - No emails, no member-facing change. Never throws out of the cron.
@@ -52,7 +52,7 @@ Rules for `runAdminActivityCheck`: load state; load waiting with `since = state?
 
 - [ ] **Step 1: Write the failing tests** (fake deps recording calls):
   - `waitingKeys` prefixes, dedupes and sorts: `{inquiries:["b","a"], help:[], alerts:["a"], listings:[], offers:[], joins:["a"]}` → `["alert:a","inquiry:a","inquiry:b","join:a"]`.
-  - `walletAlertText(new Date("2026-12-11T23:45:00Z"))` → `"New Guild site activity at 3:45 PM"`.
+  - `walletAlertText(new Date("2026-12-11T23:45:00Z"))` → `"New Guild site activity Dec 11, 3:45 PM"`.
   - first run with 3 waiting → `"first-run"`, no push, no wallet, state saved with the 3 keys.
   - same keys as seen → `"nothing-new"`, no sends, lastCheckedAt updated.
   - one new key → `"alerted"`, push called once, wallet called once with the text, lastAlertAt = now.

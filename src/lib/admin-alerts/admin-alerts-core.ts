@@ -29,6 +29,11 @@ export const ADMIN_ALERT_PUSH: PushMessage = {
 /** Do not alert again within this long of the previous alert. */
 const TOO_SOON_MS = 10 * 60 * 1000;
 
+/** Message string only; never log raw error objects. */
+export function errMessage(e: unknown): string {
+  return (e as { message?: string })?.message ?? "unknown error";
+}
+
 export function waitingKeys(rows: WaitingRows): string[] {
   const keys = [
     ...rows.inquiries.map((id) => `inquiry:${id}`),
@@ -44,10 +49,12 @@ export function waitingKeys(rows: WaitingRows): string[] {
 export function walletAlertText(now: Date): string {
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Los_Angeles",
+    month: "short",
+    day: "numeric",
     hour: "numeric",
     minute: "2-digit",
   }).format(now);
-  return `New Guild site activity at ${time}`;
+  return `New Guild site activity ${time}`;
 }
 
 export interface AdminAlertDeps {
@@ -57,11 +64,16 @@ export interface AdminAlertDeps {
   saveState(s: AlertState): Promise<void>;
   sendPush(): Promise<void>;
   sendWallet(text: string): Promise<void>;
+  /**
+   * Atomically takes the right to alert: true only if last_checked_at still
+   * equals `prevLastCheckedAt`, so two overlapping checks cannot both send.
+   */
+  claim(prevLastCheckedAt: string, nowIso: string): Promise<boolean>;
 }
 
 export async function runAdminActivityCheck(
   deps: AdminAlertDeps,
-): Promise<"first-run" | "nothing-new" | "alerted" | "too-soon"> {
+): Promise<"first-run" | "nothing-new" | "alerted" | "too-soon" | "claimed-elsewhere"> {
   const state = await deps.loadState();
   // Take the check time before loading so rows arriving during the query are
   // not skipped by the next check's `since`.
@@ -86,15 +98,17 @@ export async function runAdminActivityCheck(
     return "too-soon";
   }
 
+  if (!(await deps.claim(state.lastCheckedAt, nowIso))) return "claimed-elsewhere";
+
   try {
     await deps.sendPush();
   } catch (e) {
-    console.error("admin-alerts: push failed", e);
+    console.error("admin-alerts: push failed:", errMessage(e));
   }
   try {
     await deps.sendWallet(walletAlertText(now));
   } catch (e) {
-    console.error("admin-alerts: wallet failed", e);
+    console.error("admin-alerts: wallet failed:", errMessage(e));
   }
   await deps.saveState({ lastCheckedAt: nowIso, lastAlertAt: nowIso, seenKeys: keys });
   return "alerted";

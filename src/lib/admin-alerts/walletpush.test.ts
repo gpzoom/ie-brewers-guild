@@ -52,4 +52,20 @@ describe("updateWalletPass", () => {
     await expect(p).rejects.toThrow("HTTP 401");
     await p.catch((e: Error) => expect(e.message).not.toContain("secret-key-123"));
   });
+
+  it("sets a timeout signal", async () => {
+    const fetchFn = vi.fn(async () => new Response("{}", { status: 200 }));
+    await updateWalletPass(cfg, "hi", fetchFn as unknown as typeof fetch);
+    const [, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("rethrows network errors without the key", async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError("fetch failed secret-key-123");
+    });
+    const p = updateWalletPass(cfg, "hi", fetchFn as unknown as typeof fetch);
+    await expect(p).rejects.toThrow("WalletPush update failed: network error");
+    await p.catch((e: Error) => expect(e.message).not.toContain("secret-key-123"));
+  });
 });
