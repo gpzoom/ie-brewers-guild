@@ -18,6 +18,7 @@ import type { CompletenessStep } from "@/lib/portal/section-completeness";
  *   jobs         yes    yes       yes     yes       (every member type: the Jobs board)
  *   tap-card     yes    yes       yes     --        (Producers on the trail only: bar devices, offer)
  *   marketplace  yes    yes       yes     --        (Producers only: classified ads between Producers)
+ *   collaborations yes  yes       yes     --        (Producers only: for now the member preview PDF)
  *   discount     yes    yes       yes     --        (Affiliate Members only)
  *   theme        yes    yes       yes     --
  *   people       yes    yes       --      --        (also the business manager on a handed-off location)
@@ -37,6 +38,7 @@ export const PORTAL_SECTIONS = [
   "jobs",
   "tap-card",
   "marketplace",
+  "collaborations",
   "discount",
   "theme",
   "people",
@@ -58,6 +60,7 @@ export const PORTAL_SECTION_LABELS: Record<PortalSection, { label: string; short
   jobs: { label: "Jobs", short: "Jobs" },
   "tap-card": { label: "Scan Pass", short: "Scan Pass" },
   marketplace: { label: "Marketplace", short: "Market" },
+  collaborations: { label: "Collaborations", short: "Collabs" },
   discount: { label: "Discount & supplies", short: "Discount" },
   theme: { label: "Theme", short: "Theme" },
   people: { label: "People", short: "People" },
@@ -75,6 +78,7 @@ export function canOpenPortalSection(
   if (section === "discount" && viewer.memberType !== "allied") return false;
   if (section === "food" && viewer.memberType !== "producer") return false;
   if (section === "marketplace" && viewer.memberType !== "producer") return false;
+  if (section === "collaborations" && viewer.memberType !== "producer") return false;
   if (viewer.role === "media_events") return MEDIA_EVENTS_SECTIONS.includes(section);
   if (section === "people") return isOwnerLevel(viewer.role) || viewer.isBusinessManager === true;
   return true;

@@ -39,6 +39,7 @@ describe("portalSectionsFor", () => {
       "jobs",
       "tap-card",
       "marketplace",
+      "collaborations",
       "theme",
       "people",
     ]);
@@ -100,6 +101,23 @@ describe("Marketplace section", () => {
       expect(canOpenPortalSection("marketplace", { role, memberType: "allied" })).toBe(false);
     }
     expect(canOpenPortalSection("marketplace", { role: "media_events", memberType: "producer" })).toBe(false);
+  });
+});
+
+describe("Collaborations section", () => {
+  it("opens for Producers only, and not for a Photos & events editor", () => {
+    for (const role of ["owner", "co_owner", "editor"] as const) {
+      expect(canOpenPortalSection("collaborations", { role, memberType: "producer" })).toBe(true);
+      expect(canOpenPortalSection("collaborations", { role, memberType: "mobile" })).toBe(false);
+      expect(canOpenPortalSection("collaborations", { role, memberType: "allied" })).toBe(false);
+    }
+    expect(canOpenPortalSection("collaborations", { role: "media_events", memberType: "producer" })).toBe(false);
+  });
+
+  it("sits right after Marketplace, labeled Collaborations", () => {
+    const sections = portalSectionsFor({ role: "owner", memberType: "producer" });
+    expect(sections.indexOf("collaborations")).toBe(sections.indexOf("marketplace") + 1);
+    expect(PORTAL_SECTION_LABELS.collaborations.label).toBe("Collaborations");
   });
 });
 

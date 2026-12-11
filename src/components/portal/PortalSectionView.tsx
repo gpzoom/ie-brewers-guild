@@ -22,6 +22,7 @@ import { RequestTypeChange } from "@/components/portal/RequestTypeChange";
 import { PeopleSection } from "@/components/portal/PeopleSection";
 import { NotificationsView } from "@/components/portal/NotificationsView";
 import { TapCardSection } from "@/components/portal/TapCardSection";
+import { CollaborationsSection } from "@/components/portal/CollaborationsSection";
 
 /**
  * One portal section (/portal/$section), from its loaded data. Each is the
@@ -220,6 +221,9 @@ export function PortalSectionView({
           initial={data.marketplace}
         />
       );
+
+    case "collaborations":
+      return <CollaborationsSection />;
 
     case "discount":
       return (
