@@ -1,3 +1,4 @@
+import { BROADCAST_REPLY_TO } from "@/lib/guild/broadcast-reply-to";
 import { teamUserIds } from "@/lib/guild/broadcast-audience";
 import {
   columnsToAudience,
@@ -55,11 +56,7 @@ export async function runScheduledBroadcasts(deps: {
   const rows = (await store.cronSending(site)).filter((r) => Array.isArray(r.audience_member_ids));
   for (const listed of rows) {
     if (batches >= deps.maxBatches) break;
-    const replyTo = await senderEmail(store, listed);
-    if (!replyTo) {
-      console.error("Scheduled broadcast: the sender has no email address", listed.id);
-      continue;
-    }
+    const replyTo = BROADCAST_REPLY_TO;
     const openMailer = async () => {
       if (!deps.mailer) throw new Error("Email isn't set up on this site.");
       return deps.mailer;
@@ -77,12 +74,6 @@ export async function runScheduledBroadcasts(deps: {
       }
     }
   }
-}
-
-async function senderEmail(store: BroadcastStore, row: BroadcastJobRow): Promise<string | null> {
-  if (!row.sent_by_user_id) return null;
-  const emails = await store.emailsFor([row.sent_by_user_id]);
-  return emails.get(row.sent_by_user_id)?.trim() || null;
 }
 
 async function startClaimed(

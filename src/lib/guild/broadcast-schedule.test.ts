@@ -152,6 +152,16 @@ describe("runScheduledBroadcasts", () => {
     expect(state.rows[0]).toMatchObject({ status: "sent", push_sent: 1, audience_member_ids: [M_DRAFT] });
   });
 
+  it("scheduled emails ask members to reply to webmaster@, not the admin who scheduled them", async () => {
+    const { store } = cronStore([scheduledRow()], MEMBERS, USERS);
+    const m = mailer();
+    const p = pushDeps([]);
+    await runScheduledBroadcasts({ store, mailer: m.mailer, deliver: p.deliver, pushStore: p.pushStore, site: "staging", now: NOW, maxBatches: 20 });
+    const calls = (m.mailer.sendEmails as unknown as { mock: { calls: [{ replyTo: string }][] } }).mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [arg] of calls) expect(arg.replyTo).toBe("webmaster@iscbrewersguild.org");
+  });
+
   it("a member who published after scheduling drops out", async () => {
     const published = MEMBERS.map((x) => ({ ...x, status: "published" }));
     const { store, state } = cronStore([scheduledRow()], published, USERS);

@@ -1,3 +1,4 @@
+import { BROADCAST_REPLY_TO } from "@/lib/guild/broadcast-reply-to";
 import {
   audienceLabel,
   buildRecipients,
@@ -922,7 +923,7 @@ export async function sendBroadcastTestCore(
   const mailer = await openMailer();
   const { html, text } = buildBroadcastEmail({ bodyHtml, unsubscribeUrl: "" });
   const result = await mailer.sendEmails({
-    replyTo: to,
+    replyTo: BROADCAST_REPLY_TO,
     subject,
     recipients: [{ email: to, html, text, unsubscribeUrl: null, oneClickUrl: null }],
     attachments: outgoing,
@@ -1235,7 +1236,7 @@ export async function continueBroadcastCore(
   openMailer: () => Promise<BroadcastMailer>,
 ): Promise<BroadcastContinueResult> {
   const { actor, store } = await gated(gate, "send a broadcast email");
-  const replyTo = requireActorEmail(actor);
+  const replyTo = BROADCAST_REPLY_TO;
   const id = typeof input?.id === "string" && UUID.test(input.id) ? input.id : null;
   if (!id) throw new Error(BROADCAST_NOT_FOUND);
   const row = await store.getBroadcast(id);

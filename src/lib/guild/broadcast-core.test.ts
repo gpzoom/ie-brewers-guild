@@ -800,7 +800,7 @@ describe("continueBroadcastCore", () => {
     expect(sends).toHaveLength(1);
     expect(sends[0].recipients.map((r) => r.email)).toEqual(Array.from({ length: 10 }, (_v, i) => `p${i}@example.com`));
     expect(sends[0].subject).toBe("Batch news");
-    expect(sends[0].replyTo).toBe("boss@example.com");
+    expect(sends[0].replyTo).toBe("webmaster@iscbrewersguild.org");
     expect(sends[0].attachments).toEqual([
       { filename: "agenda.pdf", path: `https://storage.example/signed/${ATTACHMENT.path}?token=t` },
     ]);
@@ -1192,7 +1192,7 @@ describe("sendBroadcastTestCore", () => {
     expect(r.oneClickUrl).toBeNull();
     expect(r.html).not.toContain("Unsubscribe");
     expect(r.html).toContain("<p>Come along</p>");
-    expect(sends[0].replyTo).toBe("boss@example.com");
+    expect(sends[0].replyTo).toBe("webmaster@iscbrewersguild.org");
     expect(sends[0].attachments).toHaveLength(1);
     expect(state.inserted).toEqual([]);
     expect(state.audits).toEqual([]);
