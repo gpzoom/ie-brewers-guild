@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSupabaseServerClientForRequest } from "@/lib/supabase/server";
+import { adminBadgeTypeFilter } from "@/lib/guild/member-alerts";
 
 export type GuildShellSummary = {
   /** Signed-in Guild admin's email, shown in the top bar (profiles has no name column). */
@@ -68,7 +69,9 @@ export const getGuildShellSummary = createServerFn({ method: "GET" }).handler(
         .from("member_notifications")
         .select("id", { count: "exact", head: true })
         .eq("kind", "problem")
-        .eq("status", "open"),
+        .eq("status", "open")
+        // Same rule as the Member alerts list: time zone alerts leave after a week.
+        .or(adminBadgeTypeFilter(new Date())),
       supabase
         .from("marketplace_listings")
         .select("id", { count: "exact", head: true })

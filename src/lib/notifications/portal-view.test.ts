@@ -207,3 +207,28 @@ describe("Guild announcements in the count", () => {
     expect(summarizeNotifications([]).unreadAnnouncements).toBe(0);
   });
 });
+
+
+describe("member portal: past closed days drop off, time zone stays", () => {
+  it("hides a closed-day alert whose date has passed, open or resolved", () => {
+    const g = shapeNotifications(
+      [
+        conflict("past", { details: { role: "own", event_id: "ev-past", other_member_id: null, closed_date: "2026-11-12", closed_note: null } }),
+        conflict("past-resolved", {
+          status: "resolved",
+          resolved_at: "2026-11-12T20:00:00Z",
+          details: { role: "own", event_id: "ev-pr", other_member_id: null, closed_date: "2026-11-11", closed_note: null },
+        }),
+        conflict("today", { details: { role: "own", event_id: "ev-t", other_member_id: null, closed_date: "2026-11-13", closed_note: null } }),
+      ],
+      NOW,
+      () => ctx,
+    );
+    expect([...g.open, ...g.history].map((i) => i.id)).toEqual(["today"]);
+  });
+
+  it("keeps an old calendar time zone alert for the member", () => {
+    const g = shapeNotifications([utc("tz", { created_at: "2026-10-01T00:00:00Z" })], NOW, () => ctx);
+    expect(g.open.map((i) => i.id)).toEqual(["tz"]);
+  });
+});

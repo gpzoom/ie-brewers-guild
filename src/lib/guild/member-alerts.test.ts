@@ -3,6 +3,8 @@ import { registerNotificationType } from "@/lib/notifications/registry";
 import type { NotificationTypeDef } from "@/lib/notifications/types";
 import {
   ALERT_EDIT_PATH,
+  ADMIN_UTC_CALENDAR_DAYS,
+  adminBadgeTypeFilter,
   ageText,
   shapeMemberAlerts,
   type MemberAlertRow,
@@ -129,5 +131,51 @@ describe("ageText", () => {
     expect(ageText(row({ kind: "message", status: "read", read_at: ago(0) }), NOW)).toBe(
       "read today",
     );
+  });
+});
+
+
+describe("what Admin stops showing", () => {
+  // NOW is 2026-11-13 04:00 in Los Angeles (12:00 UTC).
+  const closed = (date: string, over: Partial<MemberAlertRow> = {}) =>
+    row({
+      id: `c-${date}`,
+      type: "closed_day_conflict",
+      event_id: "e1",
+      details: { role: "own", event_id: "e1", other_member_id: null, closed_date: date, closed_note: null },
+      ...over,
+    });
+
+  it("drops a closed-day alert once its date has passed, open or resolved", () => {
+    const ids = shapeMemberAlerts(
+      [
+        closed("2026-11-12"),
+        closed("2026-11-11", { id: "old-resolved", status: "resolved", resolved_at: ago(1) }),
+        closed("2026-11-13"),
+        closed("2026-11-20"),
+      ],
+      names,
+      NOW,
+    ).map((r) => r.id);
+    expect(ids.sort()).toEqual(["c-2026-11-13", "c-2026-11-20"]);
+  });
+
+  it("judges 'passed' in the member's own time zone", () => {
+    // 2026-11-13 is still today in Los Angeles even though UTC is later.
+    const late = new Date("2026-11-14T07:00:00Z"); // Nov 13, 11pm Pacific
+    expect(shapeMemberAlerts([closed("2026-11-13")], names, late)).toHaveLength(1);
+    const next = new Date("2026-11-14T09:00:00Z"); // Nov 14, 1am Pacific
+    expect(shapeMemberAlerts([closed("2026-11-13")], names, next)).toHaveLength(0);
+  });
+
+  it("drops the calendar time zone alert a week after it was found", () => {
+    expect(ADMIN_UTC_CALENDAR_DAYS).toBe(7);
+    expect(shapeMemberAlerts([row({ created_at: ago(6) })], names, NOW)).toHaveLength(1);
+    expect(shapeMemberAlerts([row({ created_at: ago(8) })], names, NOW)).toHaveLength(0);
+    expect(shapeMemberAlerts([row({ created_at: ago(27), status: "open" })], names, NOW)).toHaveLength(0);
+  });
+
+  it("leaves the time zone alert out of the sidebar count after a week too", () => {
+    expect(adminBadgeTypeFilter(NOW)).toBe(`type.neq.utc_calendar,created_at.gte.${ago(7)}`);
   });
 });

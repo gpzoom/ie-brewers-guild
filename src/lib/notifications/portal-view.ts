@@ -1,4 +1,5 @@
 import type { MemberNotificationRow } from "@/lib/supabase/types";
+import { CLOSED_DAY_CONFLICT, closedDayHasPassed } from "./closed-day";
 import { typeDef } from "./registry";
 import type { NoticeContext } from "./types";
 
@@ -76,13 +77,16 @@ export function shapeNotifications(
     const isHistory = row.status === "resolved" || row.status === "read";
     const when = isHistory ? historyTime(row) : row.created_at;
     if (isHistory && Date.parse(when) < cutoff) continue;
+    const ctx = ctxFor(row);
+    // A closed day that has passed is over: drop its alert (open or resolved).
+    if (row.type === CLOSED_DAY_CONFLICT && closedDayHasPassed(row.details, ctx.timezone, now)) continue;
     const item: NotificationItem = {
       id: row.id,
       type: row.type,
       kind: row.kind,
       status: row.status,
       when,
-      ...wording(row, ctxFor(row)),
+      ...wording(row, ctx),
     };
     if (row.status === "open") groups.open.push(item);
     else if (row.status === "unread") groups.unread.push(item);
