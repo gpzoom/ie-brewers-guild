@@ -69,6 +69,7 @@ import { Route as AdminHoursRouteImport } from './routes/admin.hours'
 import { Route as AdminFoodRouteImport } from './routes/admin.food'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as AdminDiscountRouteImport } from './routes/admin.discount'
+import { Route as AdminCollaborationsRouteImport } from './routes/admin.collaborations'
 import { Route as AdminBasicsRouteImport } from './routes/admin.basics'
 import { Route as PortalSetupIndexRouteImport } from './routes/portal.setup.index'
 import { Route as PortalSetupStepRouteImport } from './routes/portal.setup.$step'
@@ -378,6 +379,11 @@ const AdminDiscountRoute = AdminDiscountRouteImport.update({
   path: '/discount',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCollaborationsRoute = AdminCollaborationsRouteImport.update({
+  id: '/collaborations',
+  path: '/collaborations',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminBasicsRoute = AdminBasicsRouteImport.update({
   id: '/basics',
   path: '/basics',
@@ -444,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
+  '/admin/collaborations': typeof AdminCollaborationsRoute
   '/admin/discount': typeof AdminDiscountRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/food': typeof AdminFoodRoute
@@ -512,6 +519,7 @@ export interface FileRoutesByTo {
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
+  '/admin/collaborations': typeof AdminCollaborationsRoute
   '/admin/discount': typeof AdminDiscountRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/food': typeof AdminFoodRoute
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/survey-results': typeof SurveyResultsRoute
   '/terms': typeof TermsRoute
   '/admin/basics': typeof AdminBasicsRoute
+  '/admin/collaborations': typeof AdminCollaborationsRoute
   '/admin/discount': typeof AdminDiscountRoute
   '/admin/events': typeof AdminEventsRoute
   '/admin/food': typeof AdminFoodRoute
@@ -653,6 +662,7 @@ export interface FileRouteTypes {
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
+    | '/admin/collaborations'
     | '/admin/discount'
     | '/admin/events'
     | '/admin/food'
@@ -721,6 +731,7 @@ export interface FileRouteTypes {
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
+    | '/admin/collaborations'
     | '/admin/discount'
     | '/admin/events'
     | '/admin/food'
@@ -789,6 +800,7 @@ export interface FileRouteTypes {
     | '/survey-results'
     | '/terms'
     | '/admin/basics'
+    | '/admin/collaborations'
     | '/admin/discount'
     | '/admin/events'
     | '/admin/food'
@@ -1301,6 +1313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDiscountRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/collaborations': {
+      id: '/admin/collaborations'
+      path: '/collaborations'
+      fullPath: '/admin/collaborations'
+      preLoaderRoute: typeof AdminCollaborationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/basics': {
       id: '/admin/basics'
       path: '/basics'
@@ -1362,6 +1381,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminBasicsRoute: typeof AdminBasicsRoute
+  AdminCollaborationsRoute: typeof AdminCollaborationsRoute
   AdminDiscountRoute: typeof AdminDiscountRoute
   AdminEventsRoute: typeof AdminEventsRoute
   AdminFoodRoute: typeof AdminFoodRoute
@@ -1377,6 +1397,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminBasicsRoute: AdminBasicsRoute,
+  AdminCollaborationsRoute: AdminCollaborationsRoute,
   AdminDiscountRoute: AdminDiscountRoute,
   AdminEventsRoute: AdminEventsRoute,
   AdminFoodRoute: AdminFoodRoute,

@@ -59,6 +59,14 @@ const MARKETPLACE_NAV_ITEM: ShellNavItem = {
   match: ["/admin/marketplace"],
 };
 
+// Producers only, right after Marketplace: for now the member preview PDF.
+const COLLABORATIONS_NAV_ITEM: ShellNavItem = {
+  to: "/admin/collaborations",
+  label: "Collaborations",
+  short: "Collabs",
+  match: ["/admin/collaborations"],
+};
+
 // /admin has no People page of its own; this goes to the portal's, which
 // opens for the owner and for a Guild admin editing as the member.
 const PEOPLE_NAV_ITEM: ShellNavItem = {
@@ -70,7 +78,7 @@ const PEOPLE_NAV_ITEM: ShellNavItem = {
 
 /**
  * /admin's sections for this member: a producer also gets Food, after
- * Events, and Marketplace, after Jobs; `people` (canInvitePeople) adds People at the end.
+ * Events, and Marketplace + Collaborations, after Jobs; `people` (canInvitePeople) adds People at the end.
  */
 export function adminNavItemsFor(
   memberType: MemberType | null | undefined,
@@ -85,6 +93,7 @@ export function adminNavItemsFor(
       FOOD_NAV_ITEM,
       ...NAV_ITEMS.slice(events + 1, jobs + 1),
       MARKETPLACE_NAV_ITEM,
+      COLLABORATIONS_NAV_ITEM,
       ...NAV_ITEMS.slice(jobs + 1),
     ];
   }
