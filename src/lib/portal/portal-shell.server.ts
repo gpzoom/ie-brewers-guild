@@ -162,7 +162,8 @@ export type PortalSectionData =
   | ({ section: "jobs" } & Loaded<typeof loadJobsSection>)
   | { section: "marketplace"; marketplace: Awaited<ReturnType<typeof loadMarketplaceSection>> }
   | ({ section: "discount" } & Loaded<typeof loadDiscountSection>)
-  | ({ section: "people" } & Loaded<typeof loadPeople>);
+  | ({ section: "people" } & Loaded<typeof loadPeople>)
+  | { section: "collaborations" };
 
 export const getPortalSectionData = createServerFn({ method: "GET" })
   .inputValidator((data: { section: string }) => {
@@ -220,6 +221,9 @@ export const getPortalSectionData = createServerFn({ method: "GET" })
         return { section: "marketplace", marketplace: await loadMarketplaceSection(supabase, id) };
       case "discount":
         return { section: "discount", ...(await loadDiscountSection(supabase, id)) };
+      case "collaborations":
+        // For now just the member preview PDF; nothing to load.
+        return { section: "collaborations" };
       case "people": {
         // canOpenPortalSection has already checked the caller is the owner,
         // a co-owner, the business manager, or a Guild admin editing as them.
