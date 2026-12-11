@@ -1,7 +1,34 @@
-import { InfoBox, primaryButtonClass } from "@/components/admin/basics/ui";
+import { InfoBox, primaryButtonClass, secondaryButtonClass } from "@/components/admin/basics/ui";
 
 /** The member preview sent in the Collaborations Broadcast (docs/collaborations/). */
 export const COLLABORATIONS_PREVIEW_PDF = "/collaborations-preview.pdf";
+
+/** Where members' answers go (the Reply button). */
+export const COLLABORATIONS_REPLY_TO = "webmaster@iscbrewersguild.org";
+
+// The PDF's questions, numbered the same, with room to answer under each.
+const REPLY_BODY = [
+  "My answers about Collaborations (short answers are perfect):",
+  "",
+  "1. Would you use it?",
+  "",
+  "",
+  "2. Is the proposed brew date enough to tell whether you can take part?",
+  "",
+  "",
+  "3. Would you also want to message one brewer privately?",
+  "",
+  "",
+  "4. How would you like to hear about new ideas?",
+  "",
+  "",
+  "5. Anything missing?",
+  "",
+].join("\n");
+
+const REPLY_HREF = `mailto:${COLLABORATIONS_REPLY_TO}?subject=${encodeURIComponent(
+  "Collaborations feedback",
+)}&body=${encodeURIComponent(REPLY_BODY)}`;
 
 /**
  * Collaborations, for now: the preview PDF members also got by email, while
@@ -32,8 +59,8 @@ export function CollaborationsSection() {
 
       <InfoBox>
         <p className="text-[13px]">
-          <b className="text-ink">To answer the questions,</b> reply to the Guild's email about Collaborations.
-          The questions are on the last page.
+          <b className="text-ink">To answer the questions</b> (on the PDF's last page), tap{" "}
+          <b className="text-ink">Reply with your answers</b> at the bottom of this page.
         </p>
       </InfoBox>
 
@@ -42,6 +69,18 @@ export function CollaborationsSection() {
         title="Collaborations preview (PDF)"
         className="hidden h-[80vh] min-h-[560px] w-full rounded-[11px] border border-[#DED7CB] bg-white md:block"
       />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <a href={REPLY_HREF} className={primaryButtonClass}>
+          Reply with your answers
+        </a>
+        <a href={COLLABORATIONS_PREVIEW_PDF} target="_blank" rel="noopener noreferrer" className={secondaryButtonClass}>
+          Open the PDF
+        </a>
+        <p className="text-[12px] text-ink-muted">
+          Opens your email with the questions filled in, addressed to {COLLABORATIONS_REPLY_TO}.
+        </p>
+      </div>
     </div>
   );
 }
