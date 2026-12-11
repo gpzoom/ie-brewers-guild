@@ -51,6 +51,15 @@ export function localDate(ms: number, timeZone: string): string {
   }).format(new Date(ms));
 }
 
+/**
+ * Whether a closed-day alert's day is behind us, in the member's own time
+ * zone. Such an alert is over: the Guild and the member stop seeing it.
+ */
+export function closedDayHasPassed(details: unknown, timeZone: string, now: Date): boolean {
+  const date = (details as { closed_date?: unknown } | null)?.closed_date;
+  return typeof date === "string" && date < localDate(now.getTime(), timeZone);
+}
+
 /** Only published producers and allied (Affiliate) members can be closed; Mobile members never. */
 function canBeClosed(m: ClosedMember | undefined): m is ClosedMember {
   return !!m && m.published && (m.type === "producer" || m.type === "allied");

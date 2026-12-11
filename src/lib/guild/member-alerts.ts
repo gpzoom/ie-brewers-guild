@@ -2,6 +2,7 @@ import type { MemberNotificationRow } from "@/lib/supabase/types";
 import { typeDef } from "@/lib/notifications/registry";
 import { NOTIFICATION_HISTORY_DAYS } from "@/lib/notifications/portal-view";
 import type { NoticeContext } from "@/lib/notifications/types";
+import { CLOSED_DAY_CONFLICT, closedDayHasPassed } from "@/lib/notifications/closed-day";
 
 /**
  * The Guild's Member alerts page as pure logic (spec 2026-11-13, "The
@@ -14,6 +15,23 @@ export const LAUNCH_LABEL = "Found at launch, not emailed";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_TZ = "America/Los_Angeles";
+
+/**
+ * The calendar time zone alert leaves the Guild's list (and the sidebar
+ * count) this many days after it was found. The member keeps seeing it in
+ * their portal until their calendar is fixed (owner, 2026-12-11).
+ */
+export const ADMIN_UTC_CALENDAR_DAYS = 7;
+const UTC_CALENDAR = "utc_calendar";
+
+function utcCutoff(now: Date): string {
+  return new Date(now.getTime() - ADMIN_UTC_CALENDAR_DAYS * DAY_MS).toISOString();
+}
+
+/** PostgREST `or` filter for the sidebar count: no time zone alerts older than a week. */
+export function adminBadgeTypeFilter(now: Date): string {
+  return `type.neq.${UTC_CALENDAR},created_at.gte.${utcCutoff(now)}`;
+}
 
 export type MemberAlertRow = Pick<
   MemberNotificationRow,
@@ -98,9 +116,14 @@ export function shapeMemberAlerts(
     if (!def.guildSees) continue;
     const date = dateOf(row);
     if (isHistory(row) && Date.parse(date) < cutoff) continue;
+    if (row.type === UTC_CALENDAR && Date.parse(row.created_at) < Date.parse(utcCutoff(now))) continue;
 
     const d = row.details as { other_member_id?: unknown; event_id?: unknown } | null;
     const self = names.members.get(row.member_id);
+    // A closed day that has passed is over: drop its alert (open or resolved).
+    if (row.type === CLOSED_DAY_CONFLICT && closedDayHasPassed(row.details, self?.timezone || DEFAULT_TZ, now)) {
+      continue;
+    }
     const otherId = typeof d?.other_member_id === "string" ? d.other_member_id : null;
     const eventId = row.event_id ?? (typeof d?.event_id === "string" ? d.event_id : null);
     const ctx: NoticeContext = {
