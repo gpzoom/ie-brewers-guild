@@ -63,8 +63,10 @@ export async function runAdminActivityCheck(
   deps: AdminAlertDeps,
 ): Promise<"first-run" | "nothing-new" | "alerted" | "too-soon"> {
   const state = await deps.loadState();
-  const rows = await deps.loadWaiting(state?.lastCheckedAt ?? null);
+  // Take the check time before loading so rows arriving during the query are
+  // not skipped by the next check's `since`.
   const now = deps.now();
+  const rows = await deps.loadWaiting(state?.lastCheckedAt ?? null);
   const nowIso = now.toISOString();
   const keys = waitingKeys(rows);
 
