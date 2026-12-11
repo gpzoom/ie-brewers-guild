@@ -116,6 +116,10 @@ export default {
       // this site's own only; independent of the calendar chain above.
       const { sendScheduledBroadcasts } = await import("./lib/guild/broadcast-cron.server");
       ctx.waitUntil(sendScheduledBroadcasts());
+      // Owner phone + Wallet alert when new items wait on the Guild site (live only);
+      // independent of the calendar chain above.
+      const { checkAdminActivity } = await import("./lib/admin-alerts/admin-alerts.server");
+      ctx.waitUntil(checkAdminActivity());
     } else if (controller.cron === "0 13 * * *") {
       const { sendHoursStaleNotices } = await import("./lib/hours/hours-stale-cron.server");
       ctx.waitUntil(sendHoursStaleNotices());
