@@ -85,19 +85,43 @@ describe("runAdminActivityCheck", () => {
 
   it("an item that left and came back alerts again", async () => {
     let s: AlertState | null = st([], "2026-12-01T00:00:00.000Z");
-    const save = vi.fn(async (n: AlertState) => {
-      s = n;
-    });
-    const run = (listings: string[]) =>
-      runAdminActivityCheck(
-        make(null, { listings }, { loadState: async () => s, saveState: save }),
+    let clock = new Date("2026-12-11T10:00:00Z").getTime();
+    const run = (listings: string[]) => {
+      clock += 15 * 60 * 1000; // more than 10 minutes between checks
+      return runAdminActivityCheck(
+        make(null, { listings }, {
+          now: () => new Date(clock),
+          loadState: async () => s,
+          saveState: async (n: AlertState) => {
+            s = n;
+          },
+        }),
       );
-    // check 1: listing:x seen (alerted since new), check 2: gone, check 3: back
-    await run(["x"]);
-    s = { ...s!, lastAlertAt: "2026-12-01T00:00:00.000Z" };
+    };
+    // check 1: listing:x is new; check 2: gone; check 3: back again
+    expect(await run(["x"])).toBe("alerted");
     expect(await run([])).toBe("nothing-new");
     expect(s!.seenKeys).toEqual([]);
     expect(await run(["x"])).toBe("alerted");
+  });
+
+  it("captures the check time before loading waiting rows", async () => {
+    const t1 = new Date("2026-12-11T23:45:00Z");
+    const t2 = new Date("2026-12-11T23:45:07Z");
+    let calls = 0;
+    let nowCallsAtLoad = -1;
+    const d = make(st([]), { joins: ["j"] }, {
+      now: () => (calls++ === 0 ? t1 : t2),
+    });
+    d.loadWaiting = vi.fn(async () => {
+      nowCallsAtLoad = calls;
+      return { ...empty, joins: ["j"] };
+    });
+    await runAdminActivityCheck(d);
+    expect(nowCallsAtLoad).toBe(1);
+    expect(d.saveState).toHaveBeenCalledWith(
+      expect.objectContaining({ lastCheckedAt: t1.toISOString(), lastAlertAt: t1.toISOString() }),
+    );
   });
 
   it("too soon after a recent alert saves nothing", async () => {
