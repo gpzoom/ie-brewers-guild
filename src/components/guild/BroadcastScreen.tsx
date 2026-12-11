@@ -30,6 +30,7 @@ import { BroadcastEditor } from "@/components/guild/BroadcastEditor";
 import { ReachabilityPanel } from "@/components/guild/ReachabilityPanel";
 import { DEFAULT_PUSH_TITLE, PUSH_BODY_MAX, PUSH_TITLE_MAX } from "@/lib/guild/broadcast-push-limits";
 import { formatWhen } from "@/components/guild/format-when";
+import { BROADCAST_REPLY_TO } from "@/lib/guild/broadcast-reply-to";
 import {
   audienceFromForm,
   BROADCAST_FROM_LABEL,
@@ -853,7 +854,7 @@ export function BroadcastScreen({ page }: { page: BroadcastPage }) {
         <p className="max-w-[820px] text-[12px] leading-[1.6] text-ink-subtle">
           From <strong className="font-semibold text-[#6B6156]">{BROADCAST_FROM_LABEL}</strong> ·
           replies go to{" "}
-          <strong className="break-all font-semibold text-[#6B6156]">{page.superAdminEmail}</strong>{" "}
+          <strong className="break-all font-semibold text-[#6B6156]">{BROADCAST_REPLY_TO}</strong>{" "}
           · an unsubscribe link is added automatically, as required for bulk email.
         </p>
         </>
