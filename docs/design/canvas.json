@@ -540,6 +540,34 @@
       "w": 3000,
       "h": 1704,
       "title": "P7 · Breweries by region and city (/breweries, /breweries/$slug)"
+    },
+    "CollabBoard.dc.html": {
+      "x": 0,
+      "y": 38480,
+      "w": 1280,
+      "h": 990,
+      "title": "CB1 · Collaborations — the board (mockup for member feedback)"
+    },
+    "CollabPost.dc.html": {
+      "x": 1360,
+      "y": 38480,
+      "w": 1280,
+      "h": 1310,
+      "title": "CB2 · Collaborations — Post an idea (proposed brew date: pick or type)"
+    },
+    "CollabIdea.dc.html": {
+      "x": 2720,
+      "y": 38480,
+      "w": 1280,
+      "h": 1140,
+      "title": "CB3 · Collaborations — one idea: I’m in, replies, poster’s tools"
+    },
+    "CollabPhone.dc.html": {
+      "x": 4080,
+      "y": 38480,
+      "w": 390,
+      "h": 1180,
+      "title": "CB4 · Collaborations — phone"
     }
   },
   "createdOnFiles": {
@@ -644,6 +672,13 @@
       "text": "Screens built since November (added Dec 10, 2026)",
       "kind": "title1",
       "maxW": 11580
+    },
+    "hdrCollab": {
+      "x": 0,
+      "y": 38200,
+      "text": "Collaborations — Collab Board mockup for member feedback (Dec 11, 2026, not built)",
+      "kind": "title1",
+      "maxW": 4470
     }
   },
   "order": [
@@ -723,7 +758,11 @@
     "Unsubscribe.dc.html",
     "MembershipFaq.dc.html",
     "PublicFaq.dc.html",
-    "Breweries.dc.html"
+    "Breweries.dc.html",
+    "CollabBoard.dc.html",
+    "CollabPost.dc.html",
+    "CollabIdea.dc.html",
+    "CollabPhone.dc.html"
   ],
   "pages": [],
   "title": "ISC Brewers Guild — Member Profile"
